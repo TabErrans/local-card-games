@@ -2,10 +2,17 @@
 
 [English](README.md) · **Español**
 
+![Cartas conectadas a una red neuronal](code/docs/images/cards-neural-cover.png)
+
 Juega contra una IA local, sin cuentas ni conexión durante las partidas.
 Incluye Shithead, Brisca, barajas francesa y española, y español e inglés.
 
+<details>
+<summary>Captura del juego</summary>
+
 <img src="code/docs/images/mobile-game.png" alt="Partida de Shithead en vertical" width="300">
+
+</details>
 
 ## Abrir y jugar
 
@@ -26,6 +33,21 @@ historial; tú decides si compartes el archivo y con quién.
 El código está en `code/`. [Instalación y pruebas](code/docs/ci.es.md) ·
 [Exportar partidas](code/docs/history-transfer.es.md) ·
 [Créditos](code/interface/CREDITS.es.md).
+
+## Jugadores neuronales locales
+
+Las redes usan **Python y NumPy**, con entrenamiento e inferencia implementados
+en el proyecto: no Keras, TensorFlow ni un servicio remoto de IA. La red Base de
+Shithead tiene **52 → 32 → 1** unidades; Estratega y Adaptativo usan **78 → 32 → 1**,
+incluyendo las cartas conservadas tras cada posible jugada. Cada acción legal
+recibe una puntuación y se juega la de mayor valor.
+
+El objetivo de entrenamiento seleccionado premia ganar y penaliza ligeramente
+las tablas. Su candidato ganó **683 de 1.000 partidas contra Base** en la
+comparativa registrada. Adaptativo sigue aprendiendo de partidas humanas
+elegibles, pero cada actualización se comprueba por error de predicción, no con
+un torneo nuevo: más reciente no garantiza mejor juego.
+[Modelos, entrenamiento y pruebas de selección](code/docs/models.es.md).
 
 ## Licencia
 

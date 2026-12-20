@@ -1,0 +1,6 @@
+# Cover generation
+
+Generated with the built-in image_gen tool, using the imagegen skill.
+Concept artwork, not a diagram of the exact model architecture.
+
+Use case: stylized-concept. Asset type: wide cinematic GitHub README cover banner for Local Card Games, an offline card game with small neural networks trained from simulated games and human matches. Create a polished, sophisticated editorial illustration: tangible ivory French playing cards and traditional Spanish playing cards floating just above a dark green felt card table, subtly transforming into a layered neural network of delicate connected nodes. Glowing signal paths connect card choices to successive neural layers, suggesting learning through play. Elegant tactile paper, engraved traditional suit symbols (hearts, spades, cups, coins), precise geometry, selective luminous accents, atmospheric depth, restrained composition, crisp cards in foreground and softly receding network. Wide panoramic 3:1 composition designed to look clear as a repository header, with generous margins and one coherent focal composition. No text, no lettering other than normal card ranks, no logos, no robots, no human brains, no casino chips, no fake charts or UI, no watermark. Premium visual quality, readable at a smaller width, complements an emerald felt card-game UI.

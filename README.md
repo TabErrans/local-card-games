@@ -2,10 +2,17 @@
 
 **English** · [Español](README.es.md)
 
+![Playing cards connected to a neural network](code/docs/images/cards-neural-cover.png)
+
 Play against a local AI, with no account or connection needed during games.
 Includes Shithead, Brisca, French and Spanish decks, and English and Spanish UI.
 
+<details>
+<summary>In-game screenshot</summary>
+
 <img src="code/docs/images/mobile-game.png" alt="Shithead in portrait mode" width="300">
+
+</details>
 
 ## Open and play
 
@@ -26,6 +33,20 @@ where to share the file.
 Source code lives in `code/`. [Installation and CI](code/docs/ci.md) ·
 [History export](code/docs/history-transfer.md) ·
 [Third-party credits](code/interface/CREDITS.md).
+
+## Local neural players
+
+The networks use **Python and NumPy**, with training and inference implemented
+in the project—not Keras, TensorFlow or a remote AI service. Shithead's Base
+network has **52 → 32 → 1** units; Estratega and Adaptive use **78 → 32 → 1**,
+including the cards retained after each possible move. Each legal move receives
+a score, and the highest score is played.
+
+The selected training objective rewards wins and mildly penalizes draws.
+Its candidate won **683 of 1,000 games against Base** in the recorded comparison.
+Adaptive continues learning from eligible human matches, but each update is
+checked by prediction error, not a new tournament: newer does not guarantee
+stronger. [Models, training and selection evidence](code/docs/models.md).
 
 ## License
 
