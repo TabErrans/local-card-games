@@ -1,6 +1,11 @@
 # Local Card Games
 
+[![Linux · Windows · Android](https://github.com/TabErrans/local-card-games/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TabErrans/local-card-games/actions/workflows/ci.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+
 **English** · [Español](README.es.md)
+
+[Download Android APK](https://github.com/TabErrans/local-card-games/releases/tag/v0.4.0) · [Build an APK](code/android/README.md)
 
 ![Playing cards connected to a neural network](code/docs/images/cards-neural-cover.png)
 

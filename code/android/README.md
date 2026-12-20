@@ -1,85 +1,111 @@
-# Cartas locales · Android
+# Local Card Games · Android
 
-APK local para Android 7.0 o posterior, ARM de 64 bits. Incluye Godot 4.5.1,
-Python 3.13, NumPy 1.26.2, las barajas y el modelo adaptativo seleccionado al
-empaquetar. El teléfono no necesita instalar Python, Godot ni usar un servidor.
+**English** · [Español](README.es.md)
 
-La APK ARM64 corresponde al Pixel 7 indicado por el usuario. No necesita Google
-Play. Aún requiere una prueba en el dispositivo con GrapheneOS. Si se ha activado
-el bloqueo opcional de carga dinámica desde almacenamiento, las extensiones
-nativas de Python pueden provocar una notificación de bloqueo; revisa el aviso
-concreto antes de cambiar ajustes. No hace falta desactivar protecciones globales.
-Referencia: [protecciones de GrapheneOS](https://grapheneos.org/features).
+## Download and install
 
-## Instalar y jugar
+Download **Cartas-locales-0.4.0.apk** from the [release page](https://github.com/TabErrans/local-card-games/releases/tag/v0.4.0).
+This repository is private: sign in with an account that has access to see its releases.
 
-1. Copia `Cartas-locales-0.4.0.apk` al teléfono y ábrela.
-2. Si Android lo pide, permite instalar desde la aplicación que abre el archivo.
-3. Abre **Cartas locales**, elige Español o English y pulsa **Jugar**.
+1. Transfer the APK to your phone and open it.
+2. If Android asks, allow installation from the application opening the file.
+3. Open **Cartas locales**, choose English or Spanish, and play.
 
-Shithead abre en vertical en Android, con cartas grandes y controles táctiles.
-La mano se desplaza horizontalmente arrastrando a izquierda o derecha. Sus valores
-quedan visibles y las cartas seleccionadas se levantan. El montón muestra solo la
-última carta; al tocarlo se abre el contenido completo con su contador. Los mensajes
-de jugadas se consultan en Developer, sin ocupar el centro de la mesa.
-En Menú puedes seleccionar **Vista PC** o **Móvil · vertical**, también en el ordenador.
-Brisca y el catálogo conservan su vista horizontal; al volver a Shithead se recupera
-la vista elegida. Las partidas y los modelos aprendidos se guardan
-en el almacenamiento privado de la aplicación. Esta primera versión no importa
-ni sincroniza el historial del ordenador. Incluye sus pesos entrenados.
+The phone package supports Android 7.0 or later on ARM64, including Pixel 7.
+It bundles Godot, Python, NumPy, decks and a trained model. No separate runtime,
+Google Play account or game server is needed. The installed app has no Internet permission.
 
-El historial empieza en **Low (10 MB)** y permite Medium (100 MB) y High (500 MB).
-Cuando alcanza el límite deja de guardar nuevas partidas: no borra las anteriores.
-Cada partida identifica exactamente el modelo rival. Solo las partidas contra el
-modelo adaptativo incluido y sus sucesores entran en su aprendizaje.
+For an update, install the new APK over the existing app. Keep the same signing
+identity; uninstalling or clearing app data can remove your games and learned models.
+CI/debug APKs use a separate application ID and do not update the normal game.
 
-El entrenamiento usa un trabajador local mientras el proceso de la aplicación
-está vivo; si Android lo termina, las partidas guardadas pendientes se vuelven a
-procesar en el siguiente arranque. No hay un servicio de entrenamiento permanente.
-El límite de historial limita las partidas; no es una cuota para toda la aplicación
-ni para todos los checkpoints de modelos.
+Shithead supports portrait mode, a horizontally scrolling hand, and a tappable pile.
+Use Menu for statistics, history export, language and layout. History starts at
+Low (10 MB); Medium is 100 MB and High is 500 MB. At the limit, new matches stop
+being recorded; old matches are retained. This is a history limit, not a limit on
+all app files or model checkpoints. Training runs locally while the app process
+is alive; saved pending matches resume processing on the next launch.
 
-Actualiza instalando una APK con la misma firma, sin desinstalar. Borrar los datos
-de la aplicación o desinstalarla puede eliminar el historial y los modelos locales.
+## Build your own APK
 
-## Compilar
+The commands below run from the repository's `code/` directory. They use a POSIX
+shell (Linux/macOS); on Windows, set the equivalent environment variables in
+PowerShell and use the full Python and Godot executable paths.
 
-Herramientas: JDK 21, Gradle 8.13, Android SDK plataforma 36/build-tools 35.0.0,
-Python 3.13 y Godot 4.5.1. AGP 8.13.2 y Chaquopy 17.2.0 quedan fijados en Gradle.
-La primera compilación descarga dependencias; la aplicación instalada no solicita
-permiso de Internet.
+Install these build tools first:
 
-Desde `code/`, con esas herramientas disponibles:
+| Tool | Version |
+| --- | --- |
+| JDK | 21 |
+| Gradle | 8.13 |
+| Python | 3.13 |
+| Godot editor | 4.5.1 |
+| Android SDK | Command-line tools, platform 36, build-tools 35.0.0, platform-tools |
+
+Gradle pins Android Gradle Plugin 8.13.2, Chaquopy 17.2.0 and Godot's Android
+library 4.5.1. Android NumPy 1.26.2 is installed by Chaquopy automatically.
+The first build needs Internet to download dependencies; playing does not.
+No Android emulator is required to build the phone APK.
+
+Set `JAVA_HOME` to your JDK directory and `ANDROID_HOME` to your SDK directory.
+Add the JDK `bin`, Gradle `bin`, and SDK `cmdline-tools/latest/bin` directories
+to PATH. Then install SDK components and accept their licenses:
 
 ```sh
-python3 android/prepare.py /ruta/a/Godot_v4.5.1-stable_linux.x86_64
-python3 android/create_signing_key.py
-gradle -p android assemblePhoneRelease assembleEmulatorRelease
+sdkmanager 'platform-tools' 'platforms;android-36' 'build-tools;35.0.0'
+sdkmanager --licenses
+export CARDS_BUILD_PYTHON="$(command -v python3.13)"
+python3.13 android/prepare.py /absolute/path/to/godot
 ```
 
-El script de firma está preparado para el JDK 21 del contenedor Fedora utilizado.
-Las APK quedan bajo `android/app/build/outputs/apk/`.
-`phoneRelease` usa ARM64; `emulatorRelease` usa x86_64 y el mismo código.
-No se incluyen partidas privadas, sesiones ni informes del ordenador.
+`prepare.py` packages the game and its trained weights without copying desktop
+match histories. A clean checkout uses the bundled seed model. A local checkout
+with an active learned model packages those weights instead.
 
-**Conserva una copia privada de `android/.signing/`** para firmar actualizaciones.
-La carpeta está excluida de Git y nunca debe publicarse con el código.
-
-## Validación
+### Test build
 
 ```sh
-OPENBLAS_NUM_THREADS=1 python3 -m unittest discover -s games/shithead -t .
-OPENBLAS_NUM_THREADS=1 python3 android/test_runtime.py
+gradle -p android assemblePhoneDebug
+```
+
+Output: `android/app/build/outputs/apk/phone/debug/app-phone-debug.apk`.
+Copy it to your phone and open it. This installs **Cartas locales · CI** alongside
+the distribution app and uses Android's local debug signing identity.
+
+### Signed distribution build
+
+For an existing distribution, restore its private `android/.signing/` directory
+before building. For your own new distribution, the following script creates a
+local signing identity once; it reuses an existing one:
+
+```sh
+python3.13 android/create_signing_key.py
+gradle -p android assemblePhoneRelease
+```
+
+Output: `android/app/build/outputs/apk/phone/release/app-phone-release.apk`.
+Keep a private backup of `android/.signing/` to sign future updates. It is excluded
+from Git and must not be uploaded with source or release assets. An APK signed
+with your own new key cannot update an app signed with the project's release key.
+The script finds `keytool` through PATH or `JAVA_HOME`.
+
+For an x86_64 emulator build, use `assembleEmulatorDebug`; this is not the ARM64
+phone package. Automated boot and update checks are described in
+[Installation and CI](../docs/ci.md) and [Updating](../docs/updates.md).
+
+## Validate the local runtime
+
+With NumPy installed in your desktop Python environment:
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3.13 -m unittest discover -s games/shithead -t .
+OPENBLAS_NUM_THREADS=1 python3.13 android/test_runtime.py
 godot --headless --path interface --script tests/test_shithead.gd --quit-after 600
 ```
 
-`test_runtime.py` debe ejecutarse en un proceso separado: instala el paquete móvil
-en una carpeta temporal, juega una partida completa, comprueba el historial y el
-modelo rival, reentrena y verifica que otro arranque conserva el progreso.
+Runtime tests use temporary folders: they play and save a match, train locally,
+and check that restart and source updates preserve personal data.
 
-Los créditos gráficos se incluyen en los assets de la APK, junto con la licencia
-MIT del framework. Fuentes técnicas:
-[Godot Android](https://docs.godotengine.org/en/stable/tutorials/platform/android/embedding_in_android_projects.html)
-y [Chaquopy](https://chaquo.com/chaquopy/doc/current/android.html).
-
-En 0.4.0: menú táctil ampliado, estadísticas, exportación local y selector Android de guardar/compartir; pausa al revelar una oculta antes de recoger. La APK de CI usa otro identificador y no sustituye la APK de distribución.
+Artwork credits and third-party licenses are bundled in the APK.
+See [Godot Android embedding](https://docs.godotengine.org/en/stable/tutorials/platform/android/embedding_in_android_projects.html)
+and [Chaquopy](https://chaquo.com/chaquopy/doc/current/android.html) for upstream documentation.
