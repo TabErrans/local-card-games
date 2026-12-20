@@ -1,34 +1,37 @@
-# Instalación y CI
+# Installation and CI
 
-Los ZIP de escritorio se generan con `python tools/package.py --platform linux`
-o `--platform windows` desde `code/`. El paquete Linux requiere un compilador C
-al **construirlo**, no al instalarlo. Ambos paquetes requieren Python 3.11+ en el
-equipo de destino; en Linux también debe estar disponible el módulo `venv`.
-No es necesario instalar Godot ni NumPy previamente. La descarga de Godot se
-comprueba contra la suma publicada por su distribución oficial.
+**English** · [Español](ci.es.md)
 
-GitHub Actions prepara tres comprobaciones:
+Build desktop ZIPs from `code/` with `python tools/package.py --platform linux`
+or `--platform windows`. Building the Linux launcher requires a C compiler;
+installing it does not. Both packages require Python 3.11+ on the target machine.
+Linux also needs the `venv` module. Godot and NumPy do not need to be installed
+in advance. The Godot download is checked against its official release checksum.
 
-- **Linux y Windows nativos:** extraer el ZIP en una carpeta temporal con espacios,
-  ejecutar el instalador, probar el motor y las escenas, y abrir el mismo lanzador
-  del doble clic en modo sin ventana. No sustituye una prueba manual de la interfaz.
-- **Android:** construir para ARM64 y x86_64; instalar en un emulador con KVM,
-  abrir el juego con Python/NumPy integrados, capturar la pantalla y volver a abrirlo.
-  El emulador utiliza 2 núcleos y 2 GB. No se ejecuta en el PC del desarrollador.
+GitHub Actions runs these checks:
 
-Los trabajos tienen límite de tiempo y conservan sus paquetes y registros 7 días.
-El repositorio privado puede consumir la cuota de Actions del propietario;
-no se configura facturación ni se habilita gasto adicional desde este proyecto.
+- **Native Linux and Windows:** extract the ZIP into a temporary folder whose
+  path contains spaces, run the installer, test the engine and scenes, and start
+  the same launcher used by double-clicking, in headless mode. This does not
+  replace manual testing of the graphical interface.
+- **Android:** build ARM64 and x86_64 APKs, install on a KVM emulator, open the
+  game with embedded Python/NumPy, capture a screenshot, and reopen the app.
+  The emulator uses two CPU cores and 2 GB of RAM on GitHub's runner, not the
+  developer's computer.
 
-La APK de CI se llama **Cartas locales · CI** y tiene otro identificador: se instala
-como aplicación de pruebas separada. No actualiza la aplicación habitual.
-Las APK de distribución deben conservar la clave privada original para actualizar
-la aplicación y mantener sus datos. Esa clave nunca se incluye en Git ni en CI.
+Jobs have time limits and retain packages and logs for seven days. Private
+repository runs may consume the owner's Actions allowance. This project does
+not configure billing or enable additional spending.
 
-Antes de publicar una versión, comprobar el estado real de los trabajos de CI.
-La existencia del archivo de configuración no significa que las pruebas hayan pasado.
+The CI APK is named **Cartas locales · CI** and has a separate application ID.
+It installs alongside the regular app rather than updating it. Distribution
+APKs must keep the original private signing key to update the app and preserve
+its data. That key is never included in Git or CI.
 
-Para verificar un ZIP localmente: `python tools/ci_desktop.py dist/ARCHIVO.zip`.
-El código de este repositorio no incluye partidas personales, exportaciones,
-claves de firma ni los entornos instalados. Incluye un modelo inicial congelado;
-instalar de nuevo no reemplaza el modelo activo de una instalación existente.
+Check the actual CI results before publishing a release. Having a workflow
+file alone does not mean the tests have passed.
+
+To verify a ZIP locally: `python tools/ci_desktop.py dist/PACKAGE.zip`.
+The repository excludes personal matches, exports, signing keys and installed
+runtimes. It includes a frozen initial model; reinstalling does not replace
+an existing installation's active model.

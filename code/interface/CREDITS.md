@@ -1,25 +1,27 @@
-# Recursos y revisión
+# Third-party credits and review
 
-- Framework: https://github.com/chun92/card-framework, versión declarada 1.4.0,
-  Hyunjoon Park, licencia MIT conservada en addons/card-framework/LICENSE.
-  Copia del archivo ZIP de la rama main descargado durante esta sesión.
-  Se reutilizan Card, CardContainer, CardManager y su lógica de movimiento.
-  No se ha ejecutado ningún instalador ni descargador del repositorio.
-- Baraja española: https://github.com/gjenkins20/spanish-playing-cards-svg,
-  ilustraciones originales de Basquetteur (Wikimedia Commons), vectorización
-  publicada por gjenkins20, CC BY-SA 3.0. SVG sin modificaciones.
-  Licencia: https://creativecommons.org/licenses/by-sa/3.0/
-  README original conservado en assets/spanish/README.md.
-- Baraja francesa: imágenes sencillas generadas localmente para este prototipo,
-  con símbolos y letras renderizados mediante DejaVu Sans. No son las imágenes
-  de Kenney (esa descarga falló).
+**English** · [Español](CREDITS.es.md)
 
-Revisión estática realizada de los scripts y escenas incluidos del framework:
-no se encontraron llamadas de red, descargas, ejecución de procesos, carga de
-bibliotecas nativas ni escritura de archivos. JsonCardFactory lee JSON e imágenes
-locales desde rutas configuradas; este visor usa rutas fijas de su propio proyecto.
-Los SVG españoles se analizaron y no contenían scripts, foreignObject, imágenes
-externas ni referencias href a recursos externos. Esto no es una auditoría formal
-ni una garantía absoluta de ausencia de defectos.
+- [Card Framework](https://github.com/chun92/card-framework), declared version
+  1.4.0, by Hyunjoon Park. MIT license retained in
+  [addons/card-framework/LICENSE](addons/card-framework/LICENSE).
+  Vendored from the upstream main-branch ZIP. The game reuses Card,
+  CardContainer, CardManager and their movement logic. No upstream installer
+  or download script was executed.
+- [Spanish playing cards](https://github.com/gjenkins20/spanish-playing-cards-svg):
+  original artwork by Basquetteur (Wikimedia Commons), vector distribution by
+  gjenkins20, licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+  SVG files are unmodified. The upstream [README](assets/spanish/README.md)
+  is retained.
+- French deck: simple images generated locally for this prototype, with symbols
+  and lettering rendered using DejaVu Sans. These are not Kenney assets.
 
-La aplicación no consulta GitHub al abrirse: todos los recursos están en disco.
+A static review of the included framework scripts and scenes found no network
+calls, downloads, process execution, native library loading or file writes.
+JsonCardFactory reads local JSON and images from configured paths; this game
+uses fixed paths within its project. The Spanish SVGs were inspected for scripts,
+foreignObject elements, external images and external href references; none were
+found. This was not a formal security audit or a guarantee of defect-free code.
+
+The game uses bundled resources and does not contact GitHub during play.
+The desktop installer may download missing dependencies during initial setup.

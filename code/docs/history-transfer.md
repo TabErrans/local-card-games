@@ -1,29 +1,32 @@
-# Historial local y entrenamiento
+# Local history and training
 
-**Menú → Exportar historial** crea un JSON local. En Android se puede guardar una
-copia mediante el selector del sistema o abrir Compartir. No se envía nada hasta
-que el jugador elige un destino; también puede cancelar. En PC se puede guardar
-una copia en la carpeta elegida.
+**English** · [Español](history-transfer.es.md)
 
-El formato `local-cards-history`, versión 1, conserva semillas, movimientos,
-baraja, variante, versión de reglas, resultado e identificación del modelo rival.
-Las estadísticas cuentan solo las partidas terminadas del historial conservado;
-las tablas se cuentan aparte. No son un contador permanente de todas las partidas
-si se han eliminado registros o se ha alcanzado el límite de almacenamiento.
+**Menu → Export history** creates a local JSON file. On Android, you can save a
+copy using the system file picker or open the Share chooser. Nothing is sent
+until you choose a destination, and you can cancel. On desktop, you can save
+a copy to a folder of your choice.
 
-Desde `code/`, usando el Python de la instalación:
+The `local-cards-history` format, version 1, preserves seeds, moves, deck,
+variant, rules version, result and opponent model identity. Statistics count
+only completed matches in the retained history, with draws counted separately.
+They are not lifetime totals if records have been deleted or the storage limit
+has stopped new matches from being saved.
+
+From `code/`, using the installation's Python:
 
 ```sh
-python -m games.shithead.transfer import /ruta/al/historial.json
+python -m games.shithead.transfer import /path/to/history.json
 python -m games.shithead.transfer stats
 ```
 
-La importación valida y reconstruye las partidas antes de escribirlas, evita
-duplicados y respeta el límite del historial. No cambia pesos ni inicia entrenamiento.
-El filtro de entrenamiento sigue vigente: importar una partida contra un modelo
-desconocido no la hace elegible automáticamente. Para mantener la selección de
-partidas contra el mejor modelo, también debe conocerse su identidad y linaje local.
+Import validates and replays matches before writing them, avoids duplicates
+and respects the history limit. It does not change model weights or start
+training. The existing training filter still applies: importing a match against
+an unknown model does not automatically make it eligible. Selecting matches
+against the best model also requires its identity and local model lineage
+to be known.
 
-Los archivos exportados son copias independientes: no se borran con el historial
-ni están incluidos en su límite. Pueden contener tus decisiones y resultados;
-comparte únicamente las copias que quieras entregar.
+Exports are independent copies. They are not deleted with the history and do
+not count towards its storage limit. They can contain your decisions and
+results; share only the copies you intend to give to others.
