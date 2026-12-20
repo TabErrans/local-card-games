@@ -51,8 +51,9 @@ def package(target_platform=None):
                 archive.write(launcher, 'LocalCards/Play')
             else:
                 archive.writestr('LocalCards/Play.cmd', '@echo off\r\ncall "%~dp0code\\Play.cmd"\r\n')
-            readme = ROOT.parent / 'README.md'
-            if readme.exists(): archive.write(readme, 'LocalCards/README.md')
+            for name in ('README.md', 'README.es.md', 'LICENSE', 'NOTICE'):
+                document = ROOT.parent / name
+                if document.exists(): archive.write(document, 'LocalCards/' + name)
     return target
 
 

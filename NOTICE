@@ -1,0 +1,19 @@
+Local Card Games
+Copyright (C) 2026 Brian Herreño
+
+The original code in this project is free software: you can redistribute it
+and/or modify it under the terms of the GNU General Public License, version 3,
+as published by the Free Software Foundation (SPDX: GPL-3.0-only).
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License in LICENSE.
+
+Third-party components are not relicensed by this notice:
+- code/interface/addons/card-framework: Copyright Hyunjoon Park, MIT.
+  The original LICENSE is retained in that directory.
+- code/interface/assets/spanish: artwork by Basquetteur, vector distribution
+  by gjenkins20, CC BY-SA 3.0; see the original README in that directory.
+- Runtime dependencies retain their upstream licenses.
+
+See code/interface/CREDITS.md for sources and attribution.

@@ -1,26 +1,34 @@
-# Cartas locales · TabErrans
+# Local Card Games
 
-Juega contra una IA local, sin cuentas ni conexión durante las partidas.
-Incluye Shithead, Brisca, barajas francesa y española, y español e inglés.
+**English** · [Español](README.es.md)
 
-![Partida de Shithead en vista móvil](code/docs/images/mobile-game.png)
+Play against a local AI, with no account or connection needed during games.
+Includes Shithead, Brisca, French and Spanish decks, and English and Spanish UI.
 
-## Abrir y jugar
+<img src="code/docs/images/mobile-game.png" alt="Shithead in portrait mode" width="300">
 
-Descarga y descomprime el paquete de tu plataforma en una carpeta propia:
+## Open and play
 
-- **Linux:** doble clic en **Play**.
-- **Windows:** doble clic en **Play.cmd**.
-- **Android:** instala la APK y abre **Cartas locales**.
+Download and extract your platform's package into its own folder:
 
-En PC necesitas Python 3.11 o posterior. El primer inicio permite elegir idioma
-e instalar lo que falte: Godot y NumPy. Esa instalación necesita Internet;
-después puedes jugar sin conexión. La APK ya incluye sus dependencias.
+- **Linux:** double-click **Play**.
+- **Windows:** double-click **Play.cmd**.
+- **Android:** install the APK and open **Cartas locales**.
 
-La IA viene entrenada. Tus partidas se guardan localmente, con un límite de
-almacenamiento configurable. En **Menú** puedes ver estadísticas y exportar el
-historial; tú decides si compartes el archivo y con quién.
+On desktop, you need Python 3.11 or newer. The first launch lets you choose a
+language and install missing dependencies: Godot and NumPy. Installation needs
+Internet; playing afterwards does not. The APK includes its dependencies.
 
-El código está en `code/`. [Instalación y pruebas](code/docs/ci.md) ·
-[Exportar partidas](code/docs/history-transfer.md) ·
-[Créditos de las cartas y del framework](code/interface/CREDITS.md).
+The AI comes trained. Games are saved locally with a configurable storage limit.
+Use **Menu** to view your stats or export your history; you decide whether and
+where to share the file.
+
+Source code lives in `code/`. [Installation and CI](code/docs/ci.md) ·
+[History export](code/docs/history-transfer.md) ·
+[Third-party credits](code/interface/CREDITS.md).
+
+## License
+
+Copyright © 2026 Brian Herreño. Original project code is licensed under
+[GNU GPL v3.0](LICENSE) (`GPL-3.0-only`). Third-party code and artwork retain
+their respective licenses; see [NOTICE](NOTICE).

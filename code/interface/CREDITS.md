@@ -9,7 +9,7 @@
   ilustraciones originales de Basquetteur (Wikimedia Commons), vectorización
   publicada por gjenkins20, CC BY-SA 3.0. SVG sin modificaciones.
   Licencia: https://creativecommons.org/licenses/by-sa/3.0/
-  README original conservado en assets/espanola/README.md.
+  README original conservado en assets/spanish/README.md.
 - Baraja francesa: imágenes sencillas generadas localmente para este prototipo,
   con símbolos y letras renderizados mediante DejaVu Sans. No son las imágenes
   de Kenney (esa descarga falló).
