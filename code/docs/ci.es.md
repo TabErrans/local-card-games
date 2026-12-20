@@ -16,7 +16,8 @@ GitHub Actions prepara tres comprobaciones:
   del doble clic en modo sin ventana. No sustituye una prueba manual de la interfaz.
 - **Android:** construir para ARM64 y x86_64; instalar en un emulador con KVM,
   abrir el juego con Python/NumPy integrados, capturar la pantalla y volver a abrirlo.
-  El emulador utiliza 2 núcleos y 2 GB. No se ejecuta en el PC del desarrollador.
+  El emulador utiliza 2 núcleos, 2,5 GiB de RAM y una partición de datos de 2 GiB.
+  No se ejecuta en el PC del desarrollador.
 
 Los trabajos tienen límite de tiempo y conservan sus paquetes y registros 7 días.
 El repositorio privado puede consumir la cuota de Actions del propietario;
