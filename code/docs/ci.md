@@ -19,6 +19,10 @@ GitHub Actions runs these checks:
   The emulator uses two CPU cores, 2.5 GiB of RAM and a 6 GiB userdata partition
   on GitHub's runner, not the developer's computer. The job removes the unused
   .NET installation from that disposable runner to make space for the system image.
+  Rendering uses the emulator's ANGLE/SwiftShader (`swangle`) backend. The test
+  rejects Godot errors and blank or obscured screenshots, checking for the felt
+  table and visible cards. Pillow is used only by this CI image check.
+  [Android rendering options](https://developer.android.com/studio/run/emulator-acceleration).
 
 Jobs have time limits and retain packages and logs for seven days. Private
 repository runs may consume the owner's Actions allowance. This project does

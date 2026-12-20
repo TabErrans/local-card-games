@@ -87,7 +87,7 @@ jobs:
           cache-disabled: true
       - name: Prepare embedded runtime and assets
         run: |
-          python -m pip install 'numpy>=2.3.5,<3'
+          python -m pip install 'numpy>=2.3.5,<3' 'pillow>=11,<13'
           python -c "from installer.install import godot; from pathlib import Path; print(godot(Path('.runtime')))" > godot-path.txt
           python android/prepare.py "$(tail -1 godot-path.txt)"
           python android/test_runtime.py

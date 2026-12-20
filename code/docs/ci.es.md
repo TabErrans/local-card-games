@@ -19,6 +19,10 @@ GitHub Actions prepara tres comprobaciones:
   El emulador utiliza 2 núcleos, 2,5 GiB de RAM y una partición de datos de 6 GiB.
   Se elimina .NET, que no se usa, del runner desechable de GitHub para liberar
   espacio. No se ejecuta ni se elimina nada en el PC del desarrollador.
+  Se usa ANGLE/SwiftShader (`swangle`) para dibujar. La prueba rechaza errores
+  de Godot y capturas vacías u ocultas, comprobando que aparecen el tapete y las
+  cartas. Pillow se usa solo para esa comprobación de imagen en CI.
+  [Opciones gráficas de Android](https://developer.android.com/studio/run/emulator-acceleration).
 
 Los trabajos tienen límite de tiempo y conservan sus paquetes y registros 7 días.
 El repositorio privado puede consumir la cuota de Actions del propietario;
