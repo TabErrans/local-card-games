@@ -31,6 +31,7 @@ almacenamiento configurable. En **Menú** puedes ver estadísticas y exportar el
 historial; tú decides si compartes el archivo y con quién.
 
 El código está en `code/`. [Instalación y pruebas](code/docs/ci.es.md) ·
+[Actualizaciones](code/docs/updates.es.md) ·
 [Exportar partidas](code/docs/history-transfer.es.md) ·
 [Créditos](code/interface/CREDITS.es.md).
 

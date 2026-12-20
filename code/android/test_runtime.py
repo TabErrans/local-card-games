@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 
@@ -10,6 +11,27 @@ import mobile_bootstrap as runtime
 
 
 class MobileRuntimeTest(unittest.TestCase):
+    def test_update_refreshes_code_and_preserves_user_state(self):
+        code = Path(__file__).resolve().parents[1]
+        helper = code / 'tools/upgrade_fixture.py'
+        runtime_path = code / 'android/app/src/main/python'
+        with tempfile.TemporaryDirectory(prefix='cards-update-') as directory:
+            root = Path(directory) / 'cards'
+            report = Path(directory) / 'report'
+            subprocess.run([sys.executable, str(helper), 'create', str(root), str(report),
+                            '--bundle', str(runtime_path / 'engine.zip')], check=True)
+            (root / 'decks/deck.py').write_text("raise RuntimeError('Old code was not updated')\n")
+            child = '''import sys,json
+sys.path.insert(0,sys.argv[1])
+import mobile_bootstrap
+result=json.loads(mobile_bootstrap.request(sys.argv[2],'setup','{}'))
+assert result.get('ready'),result
+from engine.mobile_tasks import _pending
+_pending['learning'].result(timeout=60)
+'''
+            subprocess.run([sys.executable, '-c', child, str(runtime_path), directory], check=True)
+            subprocess.run([sys.executable, str(helper), 'verify', str(root), str(report)], check=True)
+
     def test_play_save_learn_and_preserve(self):
         with tempfile.TemporaryDirectory() as directory:
             def call(game, data):

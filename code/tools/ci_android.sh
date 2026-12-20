@@ -59,7 +59,9 @@ adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 sleep 10
 adb shell am force-stop com.android.launcher3
-adb install android/app/build/outputs/apk/emulator/debug/app-emulator-debug.apk
+adb install android/generated/upgrade/previous-fixture.apk
+adb shell dumpsys package org.localcards.play.ci > reports/ci-android/package-before.txt
+grep -q 'versionCode=3 ' reports/ci-android/package-before.txt
 adb logcat -c
 adb shell am start -n org.localcards.play.ci/org.localcards.play.MainActivity --ez cards_ci_smoke true
 for attempt in $(seq 1 40); do
@@ -74,6 +76,12 @@ adb exec-out screencap -p > reports/ci-android/game.png
 if grep -E 'SCRIPT ERROR:|FATAL EXCEPTION:|E godot.*ERROR:' reports/ci-android/logcat.txt; then exit 1; fi
 python tools/check_android_frame.py reports/ci-android/game.png
 adb shell am force-stop org.localcards.play.ci
+python tools/upgrade_fixture.py create "$RUNNER_TEMP/cards-upgrade-fixture" reports/ci-android/upgrade \
+  --bundle android/app/src/main/python/engine.zip
+python tools/upgrade_fixture.py android-seed "$RUNNER_TEMP/cards-upgrade-fixture" reports/ci-android/upgrade
+adb install -r android/generated/upgrade/current.apk
+adb shell dumpsys package org.localcards.play.ci > reports/ci-android/package-after.txt
+grep -q 'versionCode=4 ' reports/ci-android/package-after.txt
 adb logcat -c
 adb shell am start -n org.localcards.play.ci/org.localcards.play.MainActivity --ez cards_ci_smoke true
 for attempt in $(seq 1 40); do
@@ -88,4 +96,6 @@ adb exec-out screencap -p > reports/ci-android/restart-game.png
 if grep -E 'SCRIPT ERROR:|FATAL EXCEPTION:|E godot.*ERROR:' reports/ci-android/restart-logcat.txt; then exit 1; fi
 python tools/check_android_frame.py reports/ci-android/restart-game.png
 adb shell am force-stop org.localcards.play.ci
-echo 'Android install, embedded Python/NumPy, Godot scene and restart path validated.'
+python tools/upgrade_fixture.py android-verify "$RUNNER_TEMP/cards-upgrade-fixture" reports/ci-android/upgrade \
+  | tee reports/ci-android/upgrade-result.txt
+echo 'Android install, rendering and version 3-to-4 update with preserved user state validated.'

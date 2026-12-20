@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -37,6 +38,13 @@ def verify(archive, output):
             package.extractall(directory)
         app = directory / 'LocalCards'
         code = app / 'code'
+        def isolate_user_data():
+            project=code/'interface/project.godot'
+            text=project.read_text(encoding='utf-8')
+            text,count=re.subn(r'^config/name=.*$', 'config/name="LocalCards-CI-'+directory.name+'"',text,flags=re.M)
+            assert count==1
+            project.write_text(text,encoding='utf-8')
+        isolate_user_data()
         assert not (code / '.runtime').exists()
         run([sys.executable, 'installer/install.py', '--no-launch'], code, env, output / 'installation.log')
         settings = json.loads((code / '.runtime/installed.json').read_text(encoding='utf-8'))
@@ -55,8 +63,30 @@ def verify(archive, output):
             launcher.chmod(0o755)
             command = [str(launcher)]
         run(command, app, env, output / 'double-click-entry.log')
+        # Update the same folder, retaining a genuine synthetic match and custom weights.
+        fixture=output/'upgrade'
+        run([python,str(ROOT/'tools/upgrade_fixture.py'),'create',str(code),str(fixture)],
+            code,env,output/'upgrade-fixture.log')
+        state_command=[godot,'--headless','--path','interface','--script','tests/test_update_state.gd','--']
+        run(state_command+['write',str(fixture/'userdata')],code,env,output/'user-state-before.log')
+        (code/'decks/deck.py').write_text("raise RuntimeError('Stale source')\n")
+        (code/'.runtime/interface-import.sha256').write_text('previous-build')
+        with zipfile.ZipFile(archive) as package:
+            package.extractall(directory)
+        isolate_user_data()
+        if os.name!='nt':(app/'Play').chmod(0o755)
+        run(command,app,env,output/'update-launcher.log')
+        assert (code/'.runtime/interface-import.sha256').read_text()!='previous-build'
+        run([python,str(ROOT/'tools/upgrade_fixture.py'),'verify',str(code),str(fixture)],
+            code,env,output/'update-preservation.log')
+        run([python,'installer/install.py','--no-launch'],code,env,output/'reinstall.log')
+        run([python,str(ROOT/'tools/upgrade_fixture.py'),'verify',str(code),str(fixture)],
+            code,env,output/'reinstall-preservation.log')
+        run(state_command+['verify',str(fixture/'userdata')],code,env,output/'user-state-after.log')
         (output / 'result.json').write_text(json.dumps(dict(platform=sys.platform, install='passed',
-            launcher='passed-headless', game_tests='passed', fresh_directory=True), indent=2))
+            launcher='passed-headless', game_tests='passed', fresh_directory=True,
+            update='preserved-synthetic-history-model-settings', reinstall='preserved',
+            import_cache='refreshed'), indent=2))
     print('Clean install, packaged tests and launcher passed:', sys.platform)
 
 

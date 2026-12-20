@@ -31,6 +31,7 @@ Use **Menu** to view your stats or export your history; you decide whether and
 where to share the file.
 
 Source code lives in `code/`. [Installation and CI](code/docs/ci.md) ·
+[Updating](code/docs/updates.md) ·
 [History export](code/docs/history-transfer.md) ·
 [Third-party credits](code/interface/CREDITS.md).
 

@@ -14,8 +14,9 @@ android {
         applicationId 'org.localcards.play'
         minSdk 24
         targetSdk 35
-        versionCode 4
-        versionName '0.4.0'
+        // CI builds an explicitly labelled lower-version fixture for install -r.
+        versionCode project.hasProperty('cardsCiPrevious') ? 3 : 4
+        versionName project.hasProperty('cardsCiPrevious') ? '0.3.0-ci-fixture' : '0.4.0'
         resValue 'string', 'app_name', 'Cartas locales'
     }
     compileOptions {

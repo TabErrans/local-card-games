@@ -72,6 +72,10 @@ architectures/x86_64=true
         archive.extractall(assets)
     shutil.copyfile(ROOT / 'interface/CREDITS.md', assets / 'CREDITS.md')
     shutil.copyfile(ROOT / 'interface/addons/card-framework/LICENSE', assets / 'CARD_FRAMEWORK_LICENSE.txt')
+    for name in ('LICENSE', 'NOTICE'):
+        source = ROOT.parent / name
+        if source.exists():
+            shutil.copyfile(source, assets / (name + '.txt'))
     icons = HERE / 'app/src/main/res/drawable'
     icons.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / 'interface/assets/play-icon.png', icons / 'play_icon.png')

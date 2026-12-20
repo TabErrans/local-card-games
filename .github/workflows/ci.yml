@@ -98,6 +98,10 @@ jobs:
           sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
           export CARDS_BUILD_PYTHON="$(command -v python)"
           gradle -p android assemblePhoneDebug assembleEmulatorDebug
+          mkdir -p android/generated/upgrade
+          cp android/app/build/outputs/apk/emulator/debug/app-emulator-debug.apk android/generated/upgrade/current.apk
+          gradle -p android assembleEmulatorDebug -PcardsCiPrevious=true
+          cp android/app/build/outputs/apk/emulator/debug/app-emulator-debug.apk android/generated/upgrade/previous-fixture.apk
       - name: Android test APK
         uses: actions/upload-artifact@v7
         with:

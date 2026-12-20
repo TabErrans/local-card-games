@@ -16,7 +16,7 @@ func _ready() -> void:
 	code_root = ProjectSettings.globalize_path("res://..").simplify_path()
 	build()
 	if OS.get_name() == "Android" and "--cards-ci-smoke" in OS.get_cmdline_user_args():
-		choose_language("es")
+		choose_language(Locale.language)
 		if installed: finish.call_deferred()
 
 func build() -> void:
