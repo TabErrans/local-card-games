@@ -11,7 +11,7 @@ Python runs the rules and models, embedded inside the APK on Android.
 | --- | --- | --- |
 | Base | 52 inputs → 32 tanh units → 1 linear score | Preserved baseline |
 | Estratega | 78 → 32 → 1 | Adds rank counts before and after a candidate move |
-| Adaptive | 78 → 32 → 1 | Continues training from the selected model lineage |
+
 
 The engine supplies legal actions. The network scores each action using the
 player's own hand and observable information, including hand sizes, pile, deck
@@ -64,9 +64,11 @@ of previously played cards. See the [78-input encoder](../games/shithead/network
 
 ## Estratega versus Adaptive
 
-**Estratega is the fixed 78-input reference policy. Adaptive is the learning mode
-using that architecture**, starting from the selected stronger Estratega lineage.
-They receive the same input features, but their weights and update behavior differ:
+**Estratega is the model: 78 inputs, one hidden layer of 32 tanh units and one
+linear output. Adaptive is its learning mode, not a separate model.** Retraining
+updates the weights of Estratega; saved checkpoints are weight versions of that
+same model. Match histories are training data, separate from those weights.
+The Hard mode uses fixed weights; Adaptive uses the latest accepted weight version.
 
 - **Base / Easy:** preserved 52-input weights (`initial_v6.npz`).
 - **Estratega / Hard:** fixed 78-input weights (`estratega_v1.npz`).
@@ -86,7 +88,7 @@ matches resume processing on next launch if the app process was stopped.
 A full history allowance prevents saving further matches and therefore learning
 from those unsaved matches.
 
-“Best model” refers to the lineage selected by the comparison below. Adaptive
+“Best weight version” refers to the lineage selected by the comparison below. Adaptive
 does **not** run a tournament after every human match: its automatic acceptance
 check uses validation error. More retraining can improve play, but is not a
 promise that every accepted checkpoint wins more often.
@@ -100,13 +102,13 @@ card-count bonus. Historical experiments also tested progress-based rewards.
 
 The recorded experiment compared draw rewards 0, −0.1, −0.2 and −0.5 using the
 same 10,000 simulated games, 1,000 validation games and 20 training epochs.
-It selected −0.1 by total screening wins against Base and the previous model,
+It selected −0.1 by total screening wins against Base and the previous weight version,
 then tested on fresh seeds with paired seats:
 
 | Matchup | Wins | Losses | Draws | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Selected candidate vs Base | 683 | 265 | 52 | 1,000 |
-| Selected candidate vs previous model | 651 | 276 | 73 | 1,000 |
+| Selected candidate vs previous weight version | 651 | 276 | 73 | 1,000 |
 | Previous model vs Base | 543 | 315 | 142 | 1,000 |
 
 See the [aggregate report](model-selection.json) and
@@ -122,8 +124,14 @@ match produce training examples.
 
 Updates run for 12 epochs, choose the trained checkpoint with the lowest
 validation MSE, and activate it only if weights changed and MSE is no more than
-3% above the previous model's. **This is a tolerance check, not proof of more
-wins.** A new head-to-head benchmark is needed to call an updated model stronger.
+3% above the previous weight version's. **This is a tolerance check, not proof of more
+wins.** A new head-to-head benchmark is needed to call an updated weight version stronger.
 Weights stay fixed during a match. See [training](../games/shithead/training.py),
 [inputs](../games/shithead/network_inventory.py) and
 [update acceptance](../games/shithead/learning.py).
+
+The 3% threshold compares candidate validation MSE with the **last accepted**
+Adaptive weights, not the last attempted training run, an individual match or
+win rate. Acceptance requires changed weights and `MSE_new <= 1.03 * MSE_active`.
+Rejected weights do not become active; eligible matches remain available for
+later retraining. The architecture stays Estratega throughout this process.

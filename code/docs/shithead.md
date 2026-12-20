@@ -206,7 +206,7 @@ Menú → Dificultad ofrece Fácil · Base (modelo original fijo), Difícil · E
 (inventario de 78 entradas, checkpoint fijo `estratega_v1.npz`) y Adaptativo · tus
 partidas (Estratega con aprendizaje incremental). Cambiar de nivel requiere empezar
 una partida nueva; cada partida conserva el modelo que tenía al comenzar.
-Developer → Ranking de modelos muestra el enfrentamiento Base–Estratega de
+Developer → Modelos y versiones de pesos muestra el enfrentamiento Base–Estratega de
 1.000 partidas, con porcentajes sobre las terminadas, sin convertirlo en Elo.
 Las nuevas partidas se siguen guardando para aprendizaje adaptativo; los dos
 niveles fijos no cambian de pesos automáticamente.

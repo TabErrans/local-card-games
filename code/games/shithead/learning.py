@@ -1,4 +1,4 @@
-"""Local incremental learning: new versions preserve older models."""
+"""Local incremental learning: new weight versions preserve earlier checkpoints."""
 import contextlib
 from engine.file_lock import exclusive
 import hashlib
@@ -134,8 +134,8 @@ def learn():
                          validation_mse=history,activated=accept,rejected=rejected)
             write_json((MODEL_FILES/name).with_suffix('.json'),report)
             write_json(ACTIVE,dict(model=name if accept else current['model'],processed=included,family='inventory',objective=objective,training_scope=current.get('training_scope',{}),human_only=human_only))
-            message=(f'Learned from {len(included)} matches. New model ready for the next match.' if accept
-                     else f'Trained on {len(included)} matches; validation retained the previous model.')
+            message=(f'Learned from {len(included)} matches. Updated weights ready for the next match.' if accept
+                     else f'Trained on {len(included)} matches; validation retained the previously accepted weights.')
             write_json(STATE,dict(state='ready',message=message,**report))
         except Exception as exc:
             write_json(STATE,dict(state='error',message='Learning did not finish: '+str(exc)))

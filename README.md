@@ -49,7 +49,7 @@ Source code lives in `code/`. [Installation and CI](code/docs/ci.md) ·
 
 The networks use **Python and NumPy**, with training and inference implemented
 in the project—not Keras, TensorFlow or a remote AI service. Shithead's Base
-network has **52 → 32 → 1** units; Estratega and Adaptive use **78 → 32 → 1**,
+network has **52 → 32 → 1** units; Estratega uses **78 → 32 → 1** in both fixed and Adaptive learning modes,
 including the cards retained after each possible move. Each legal move receives
 a score, and the highest score is played.
 
@@ -58,6 +58,44 @@ Its candidate won **683 of 1,000 games against Base** in the recorded comparison
 Adaptive continues learning from eligible human matches, but each update is
 checked by prediction error, not a new tournament: newer does not guarantee
 stronger. [Models, training and selection evidence](code/docs/models.md).
+
+## Learning experiment and contributing games
+
+**Hypothesis:** does continuing to train Estratega on accumulated human matches
+improve its Shithead play compared with its frozen starting weights? Improvement
+is an open question, not a promised feature. Adaptive updates weights of the same
+78 → 32 → 1 model; match histories are its training data.
+
+Mobile learning stays lightweight: all accumulated eligible matches remain in
+training. Updated weights are accepted only if they change and validation MSE is
+no more than 3% above the last accepted weights. Otherwise those accepted weights
+remain active. This does **not** guarantee the best historical win rate, and a
+rejected update does not identify a bad match or automatically exclude matches.
+
+With enough histories (for example 500–1,000 matches), we plan separate PC
+experiments: grouped cross-validation by complete match, repeated training from
+the same starting weights, and evaluation on held-out deals against fixed rivals
+with alternating seats. Histories from multiple volunteers would broaden the
+experience. Analyses can compare training with and without particular match
+groups, retaining records and tagging exclusions rather than deleting them.
+These are planned research tools, not extra work performed by the mobile app.
+
+Want to contribute? Use **Menu → Export history → Save a copy…** (or **Share…** on
+Android). Review the file, then open a [GitHub issue](https://github.com/TabErrans/local-card-games/issues/new)
+titled “Training history contribution” and attach the JSON in a ZIP, stating that
+you permit its use for this project's training and evaluation. Sharing is optional
+and manual. Files include moves, results, timestamps and weight identifiers;
+a public GitHub contribution is linked to your account, so we do not promise
+complete anonymity. [Export steps and data details](code/docs/history-transfer.md).
+
+Research context: [Singh's Briscola thesis](https://thesis.unipd.it/handle/20.500.12608/45650)
+studies DQN/PPO for two-player card selection against random and rule-based
+opponents. Its abstract establishes the setup; we have not verified the full
+results. [Deep Q-learning from Demonstrations (Hester et al., 2018)](https://arxiv.org/abs/1704.03732)
+studies learning from human demonstrations in Atari, not cards. The first relates
+to the game setting; the second to using human experience. Neither establishes
+our Shithead hypothesis, and our NumPy training is not an implementation of DQN,
+PPO or DQfD.
 
 ## License
 

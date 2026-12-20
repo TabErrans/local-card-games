@@ -49,7 +49,7 @@ El código está en `code/`. [Instalación y pruebas](code/docs/ci.es.md) ·
 
 Las redes usan **Python y NumPy**, con entrenamiento e inferencia implementados
 en el proyecto: no Keras, TensorFlow ni un servicio remoto de IA. La red Base de
-Shithead tiene **52 → 32 → 1** unidades; Estratega y Adaptativo usan **78 → 32 → 1**,
+Shithead tiene **52 → 32 → 1** unidades; Estratega usa **78 → 32 → 1**, tanto con pesos fijos como en modo Adaptativo,
 incluyendo las cartas conservadas tras cada posible jugada. Cada acción legal
 recibe una puntuación y se juega la de mayor valor.
 
@@ -59,6 +59,44 @@ comparativa registrada. Adaptativo sigue aprendiendo de partidas humanas
 elegibles, pero cada actualización se comprueba por error de predicción, no con
 un torneo nuevo: más reciente no garantiza mejor juego.
 [Modelos, entrenamiento y pruebas de selección](code/docs/models.es.md).
+
+## Experimento de aprendizaje y aportación de partidas
+
+**Hipótesis:** ¿continuar entrenando Estratega con partidas humanas acumuladas
+mejora su juego en Shithead frente a sus pesos iniciales congelados? Es una
+pregunta abierta, no una mejora garantizada. Adaptativo actualiza los pesos del
+mismo modelo 78 → 32 → 1; los historiales son sus datos de entrenamiento.
+
+En móvil se mantiene el aprendizaje ligero con todas las partidas elegibles
+acumuladas. Se aceptan pesos distintos si su MSE de validación no supera en más
+del 3 % al de los últimos pesos aceptados; en caso contrario se conservan estos.
+Eso **no** garantiza la mejor tasa histórica de victorias. Rechazar una
+actualización tampoco identifica partidas malas ni las excluye automáticamente.
+
+Con suficientes historiales (por ejemplo 500–1.000 partidas), planteamos análisis
+separados en PC: validación cruzada agrupando partidas completas, entrenamientos
+repetidos desde los mismos pesos y evaluación con repartos reservados, rivales
+fijos y posiciones alternadas. Los historiales de varios voluntarios aportarían
+variedad. Se podrá estudiar el efecto de incluir o excluir grupos, conservando
+los registros y etiquetando exclusiones sin borrar partidas. Son herramientas
+futuras de investigación, no trabajo adicional que ejecute el móvil.
+
+Para contribuir: **Menú → Exportar historial → Guardar copia…**, o **Compartir…**
+en Android. Revisa el archivo y abre una [incidencia en GitHub](https://github.com/TabErrans/local-card-games/issues/new)
+con título “Training history contribution”, adjuntando el JSON dentro de un ZIP
+e indicando que permites usarlo para entrenar y evaluar este proyecto. Es
+voluntario y manual. Incluye jugadas, resultados, fechas e identificadores de
+pesos; publicar en GitHub vincula la aportación a tu cuenta, por lo que no
+prometemos anonimato completo. [Guía de exportación](code/docs/history-transfer.es.md).
+
+Referencias: la [tesis de Singh sobre Briscola](https://thesis.unipd.it/handle/20.500.12608/45650)
+estudia DQN/PPO para elegir cartas contra rivales aleatorios y de reglas. Hemos
+verificado el planteamiento del resumen, no los resultados completos.
+[Deep Q-learning from Demonstrations (Hester y otros, 2018)](https://arxiv.org/abs/1704.03732)
+estudia demostraciones humanas en Atari, no cartas. Una referencia aporta el
+contexto del juego y otra el del aprendizaje con experiencia humana; ninguna
+demuestra nuestra hipótesis en Shithead. Nuestro entrenamiento NumPy no implementa
+DQN, PPO ni DQfD.
 
 ## Licencia
 

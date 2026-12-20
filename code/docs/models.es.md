@@ -11,7 +11,7 @@ interfaz; Python ejecuta reglas y modelos, integrado en la APK en Android.
 | --- | --- | --- |
 | Base | 52 entradas → 32 unidades tanh → 1 puntuación lineal | Referencia conservada |
 | Estratega | 78 → 32 → 1 | Añade cantidades de cartas por valor antes y después de jugar |
-| Adaptativo | 78 → 32 → 1 | Continúa aprendiendo del linaje seleccionado |
+
 
 El motor proporciona las acciones legales. La red puntúa cada acción con la
 mano propia y la información observable: tamaños de manos, montón, cartas por
@@ -65,9 +65,11 @@ ya jugadas. [Codificador de 78 entradas](../games/shithead/network_inventory.py)
 
 ## Diferencia entre Estratega y Adaptativo
 
-**Estratega es la referencia fija de 78 entradas. Adaptativo es el modo que aprende
-con esa arquitectura**, partiendo del linaje más fuerte seleccionado de Estratega.
-Reciben las mismas variables, pero cambian sus pesos y su forma de actualizarse:
+**Estratega es el modelo: 78 entradas, una capa oculta de 32 unidades tanh y
+una salida lineal. Adaptativo es su modo de aprendizaje, no otro modelo.**
+Reentrenar actualiza los pesos de Estratega; los checkpoints son versiones de
+pesos del mismo modelo. Los historiales son datos de entrenamiento, distintos de
+los pesos. Difícil usa pesos fijos; Adaptativo usa la última versión aceptada.
 
 - **Base / Fácil:** pesos conservados de 52 entradas (`initial_v6.npz`).
 - **Estratega / Difícil:** pesos fijos de 78 entradas (`estratega_v1.npz`).
@@ -86,7 +88,7 @@ se usarán en una partida posterior, nunca a mitad de la actual. En Android, si 
 cierra el proceso, las partidas guardadas pendientes se procesan al volver a abrir.
 Si se llena el límite de historial, las partidas nuevas no se guardan ni entrenan.
 
-«Mejor modelo» se refiere al linaje elegido en la comparación siguiente.
+«Mejor versión de pesos» se refiere al linaje elegido en la comparación siguiente.
 Adaptativo **no celebra un torneo después de cada partida humana**: acepta
 actualizaciones según el error de validación. Reentrenar puede mejorar el juego,
 pero no garantiza que cada checkpoint aceptado consiga más victorias.
@@ -129,3 +131,9 @@ mejor. Los pesos no cambian durante una partida. Código de
 [entrenamiento](../games/shithead/training.py),
 [entradas](../games/shithead/network_inventory.py) y
 [aceptación de actualizaciones](../games/shithead/learning.py).
+
+El umbral del 3 % compara el MSE de validación candidato con los **últimos pesos
+aceptados** de Adaptativo, no con el último intento de entrenamiento, una partida
+individual ni el porcentaje de victorias. Se requieren pesos distintos y
+`MSE_nuevo <= 1,03 * MSE_activo`. Los pesos rechazados no se activan; las partidas
+elegibles siguen disponibles para reentrenar. El modelo sigue siendo Estratega.
