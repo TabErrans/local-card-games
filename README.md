@@ -59,6 +59,15 @@ Adaptive continues learning from eligible human matches, but each update is
 checked by prediction error, not a new tournament: newer does not guarantee
 stronger. [Models, training and selection evidence](code/docs/models.md).
 
+<details>
+<summary>Export your history</summary>
+
+![Export history](code/docs/images/history-export-en.png)
+
+Desktop dialog with example data. Android also offers **Share…**.
+
+</details>
+
 ## Learning experiment and contributing games
 
 **Hypothesis:** does continuing to train Estratega on accumulated human matches

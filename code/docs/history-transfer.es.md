@@ -35,6 +35,10 @@ las versiones 1 y 2, conservando los identificadores para evitar duplicados.
 
 ## Exportar y aportar paso a paso
 
+![Export history](images/history-export-es.png)
+
+Ventana real de exportación en PC, con datos de ejemplo (12 partidas). En Android aparece además **Compartir…**, que abre el selector del sistema.
+
 1. Termina la partida y abre **Menú → Exportar historial**.
 2. Comprueba el número de partidas de la ventana del historial.
 3. Pulsa **Guardar copia…** y elige una carpeta. En Android también puedes

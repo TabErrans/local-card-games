@@ -36,6 +36,10 @@ results; share only the copies you intend to give to others.
 
 ## Export and contribute, step by step
 
+![Export history](images/history-export-en.png)
+
+Actual desktop export dialog, shown with example data (12 matches). On Android, an additional **Share…** button opens the system share chooser.
+
 1. Finish your match and open **Menu → Export history**.
 2. Check the match count shown in **Training history**.
 3. Choose **Save a copy…** and select a folder. Android also offers **Share…**;

@@ -60,6 +60,15 @@ elegibles, pero cada actualización se comprueba por error de predicción, no co
 un torneo nuevo: más reciente no garantiza mejor juego.
 [Modelos, entrenamiento y pruebas de selección](code/docs/models.es.md).
 
+<details>
+<summary>Exportar tu historial</summary>
+
+![Export history](code/docs/images/history-export-es.png)
+
+Ventana de PC con datos de ejemplo. Android también ofrece **Compartir…**.
+
+</details>
+
 ## Experimento de aprendizaje y aportación de partidas
 
 **Hipótesis:** ¿continuar entrenando Estratega con partidas humanas acumuladas
