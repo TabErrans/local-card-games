@@ -70,7 +70,7 @@ Desktop dialog with example data. Android also offers **Share…**.
 
 ## Learning experiment and contributing games
 
-**Hypothesis:** does continuing to train Estratega on accumulated human matches
+**Hypothesis:** does continuing to train the simple Estratega MLP on accumulated human matches
 improve its Shithead play compared with its frozen starting weights? Improvement
 is an open question, not a promised feature. Adaptive updates weights of the same
 78 → 32 → 1 model; match histories are its training data.
@@ -97,14 +97,7 @@ and manual. Files include moves, results, timestamps and weight identifiers;
 a public GitHub contribution is linked to your account, so we do not promise
 complete anonymity. [Export steps and data details](code/docs/history-transfer.md).
 
-Research context: [Singh's Briscola thesis](https://thesis.unipd.it/handle/20.500.12608/45650)
-studies DQN/PPO for two-player card selection against random and rule-based
-opponents. Its abstract establishes the setup; we have not verified the full
-results. [Deep Q-learning from Demonstrations (Hester et al., 2018)](https://arxiv.org/abs/1704.03732)
-studies learning from human demonstrations in Atari, not cards. The first relates
-to the game setting; the second to using human experience. Neither establishes
-our Shithead hypothesis, and our NumPy training is not an implementation of DQN,
-PPO or DQfD.
+The current experiment uses only the simple Estratega MLP. [Reading and possible future PC experiments](code/docs/models.md#reading-for-future-pc-experiments) are separate from the implemented game.
 
 ## License
 

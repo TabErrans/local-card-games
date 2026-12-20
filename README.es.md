@@ -71,7 +71,7 @@ Ventana de PC con datos de ejemplo. Android también ofrece **Compartir…**.
 
 ## Experimento de aprendizaje y aportación de partidas
 
-**Hipótesis:** ¿continuar entrenando Estratega con partidas humanas acumuladas
+**Hipótesis:** ¿continuar entrenando la MLP sencilla de Estratega con partidas humanas acumuladas
 mejora su juego en Shithead frente a sus pesos iniciales congelados? Es una
 pregunta abierta, no una mejora garantizada. Adaptativo actualiza los pesos del
 mismo modelo 78 → 32 → 1; los historiales son sus datos de entrenamiento.
@@ -98,14 +98,7 @@ voluntario y manual. Incluye jugadas, resultados, fechas e identificadores de
 pesos; publicar en GitHub vincula la aportación a tu cuenta, por lo que no
 prometemos anonimato completo. [Guía de exportación](code/docs/history-transfer.es.md).
 
-Referencias: la [tesis de Singh sobre Briscola](https://thesis.unipd.it/handle/20.500.12608/45650)
-estudia DQN/PPO para elegir cartas contra rivales aleatorios y de reglas. Hemos
-verificado el planteamiento del resumen, no los resultados completos.
-[Deep Q-learning from Demonstrations (Hester y otros, 2018)](https://arxiv.org/abs/1704.03732)
-estudia demostraciones humanas en Atari, no cartas. Una referencia aporta el
-contexto del juego y otra el del aprendizaje con experiencia humana; ninguna
-demuestra nuestra hipótesis en Shithead. Nuestro entrenamiento NumPy no implementa
-DQN, PPO ni DQfD.
+El experimento actual usa únicamente la MLP sencilla de Estratega. Las [lecturas y posibles pruebas futuras en PC](code/docs/models.es.md#lecturas-para-futuras-pruebas-en-pc) quedan separadas del juego implementado.
 
 ## Licencia
 

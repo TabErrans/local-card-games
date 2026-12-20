@@ -153,3 +153,25 @@ la evaluación. Probar DQN o aprendizaje con demostraciones cambiaría además e
 procedimiento de entrenamiento y requeriría experimentos separados. Un dashboard
 y validación cruzada por partidas podrían ayudar a estudiar los resultados.
 La arquitectura y el entrenamiento actuales del móvil permanecen sin cambios.
+
+## Lecturas para futuras pruebas en PC
+
+Son lecturas relacionadas y posibles líneas futuras, no métodos implementados ni
+pruebas de que nuestro reentrenamiento humano mejore el juego en Shithead.
+
+Referencias: la [tesis de Singh sobre Briscola](https://thesis.unipd.it/handle/20.500.12608/45650)
+estudia DQN/PPO para elegir cartas contra rivales aleatorios y de reglas. Hemos
+verificado el planteamiento del resumen, no los resultados completos.
+[Deep Q-learning from Demonstrations (Hester y otros, 2018)](https://arxiv.org/abs/1704.03732)
+estudia demostraciones humanas en Atari, no cartas. Una referencia aporta el
+contexto del juego y otra el del aprendizaje con experiencia humana; ninguna
+demuestra nuestra hipótesis en Shithead. Nuestro entrenamiento NumPy no implementa
+DQN, PPO ni DQfD.
+
+Otra arquitectura que podría probarse, solo si resulta útil recordar turnos, es
+[LSTM (Hochreiter y Schmidhuber, 1997)](https://pubmed.ncbi.nlm.nih.gov/9377276/):
+una red recurrente que conserva información de secuencias. Requeriría entradas y
+entrenamiento basados en secuencias de información observable. No tiene por qué
+superar a nuestra MLP y no se plantea para la versión móvil actual. Primero se
+pueden comparar MLP más anchas o profundas; DQN/PPO/DQfD cambiarían el algoritmo
+de aprendizaje, no designan por sí mismos una arquitectura.

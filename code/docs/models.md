@@ -151,3 +151,25 @@ Testing DQN or a demonstration-based method would change the learning procedure
 as well, so those should be separate controlled experiments. A future dashboard
 and match-group cross-validation could help inspect results. The current mobile
 architecture and training behavior remain unchanged.
+
+## Reading for future PC experiments
+
+These are related reading and possible future directions, not methods currently
+implemented or evidence that our human-game retraining improves Shithead play.
+
+Research context: [Singh's Briscola thesis](https://thesis.unipd.it/handle/20.500.12608/45650)
+studies DQN/PPO for two-player card selection against random and rule-based
+opponents. Its abstract establishes the setup; we have not verified the full
+results. [Deep Q-learning from Demonstrations (Hester et al., 2018)](https://arxiv.org/abs/1704.03732)
+studies learning from human demonstrations in Atari, not cards. The first relates
+to the game setting; the second to using human experience. Neither establishes
+our Shithead hypothesis, and our NumPy training is not an implementation of DQN,
+PPO or DQfD.
+
+Another architecture to consider only if turn-by-turn memory proves useful is
+[LSTM (Hochreiter and Schmidhuber, 1997)](https://pubmed.ncbi.nlm.nih.gov/9377276/),
+a recurrent network designed to retain information across sequences. Testing it
+would require a sequence-based input and training pipeline, using only observable
+history. It is not necessarily better than our MLP and is not planned for the
+current mobile version. Start with controlled comparisons of wider/deeper MLPs;
+DQN/PPO/DQfD would instead change the learning algorithm.
