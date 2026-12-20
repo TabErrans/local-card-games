@@ -137,3 +137,19 @@ aceptados** de Adaptativo, no con el último intento de entrenamiento, una parti
 individual ni el porcentaje de victorias. Se requieren pesos distintos y
 `MSE_nuevo <= 1,03 * MSE_activo`. Los pesos rechazados no se activan; las partidas
 elegibles siguen disponibles para reentrenar. El modelo sigue siendo Estratega.
+
+## Nombre de la arquitectura e ideas futuras para PC
+
+Estratega es un **perceptrón multicapa (MLP)**: una red hacia delante con
+78 entradas, una capa oculta de 32 unidades tanh y una salida lineal por jugada
+legal. Base también es una MLP, con 52 entradas. El entrenamiento actual ajusta
+puntuaciones a resultados descontados de partidas mediante MSE y Adam, en NumPy.
+DQN, PPO y DQfD son algoritmos de aprendizaje, no arquitecturas; pueden utilizar
+una MLP internamente. Este proyecto no implementa ninguno de esos algoritmos.
+
+Como ideas futuras **solo para experimentar en PC**, se podría comparar una MLP
+más ancha o con dos capas ocultas, manteniendo las entradas, historiales y
+la evaluación. Probar DQN o aprendizaje con demostraciones cambiaría además el
+procedimiento de entrenamiento y requeriría experimentos separados. Un dashboard
+y validación cruzada por partidas podrían ayudar a estudiar los resultados.
+La arquitectura y el entrenamiento actuales del móvil permanecen sin cambios.

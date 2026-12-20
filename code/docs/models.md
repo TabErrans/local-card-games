@@ -135,3 +135,19 @@ Adaptive weights, not the last attempted training run, an individual match or
 win rate. Acceptance requires changed weights and `MSE_new <= 1.03 * MSE_active`.
 Rejected weights do not become active; eligible matches remain available for
 later retraining. The architecture stays Estratega throughout this process.
+
+## Architecture name and future PC experiments
+
+Estratega is a **multilayer perceptron (MLP)**: a feed-forward network with
+78 inputs, one 32-unit tanh hidden layer and one linear output per legal action.
+Base is also an MLP, with 52 inputs. The current learning procedure regresses
+scores toward discounted game outcomes using MSE and Adam, implemented in NumPy.
+DQN, PPO and DQfD name learning algorithms, not network architectures; an MLP can
+be used inside them. This project currently implements none of those algorithms.
+
+Future **PC-only experiments**, not committed mobile changes, could compare a
+wider MLP or two hidden layers using the same features, histories and evaluation.
+Testing DQN or a demonstration-based method would change the learning procedure
+as well, so those should be separate controlled experiments. A future dashboard
+and match-group cross-validation could help inspect results. The current mobile
+architecture and training behavior remain unchanged.
