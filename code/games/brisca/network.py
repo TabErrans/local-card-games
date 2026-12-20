@@ -1,32 +1,32 @@
-"""Red neuronal pequeña: predice puntos netos de la próxima baza por carta."""
+"""Small neural network predicting next-trick net points for each card."""
 from pathlib import Path
 import numpy as np
-from .rules import gana_segunda
+from .rules import second_card_wins
 
-MODELO = Path(__file__).parent / 'modelo_brisca.npz'
+MODEL = Path(__file__).parent / 'modelo_brisca.npz'
 
 
-def entradas(vista, carta):
-    salida = vista.mesa[0][1] if vista.mesa else None
+def inputs(view, card):
+    lead = view.table[0][1] if view.table else None
     return np.array([
-        carta.puntos / 11, carta.fuerza / 10, float(carta.palo == vista.triunfo),
-        float(salida is not None), salida.puntos / 11 if salida else 0,
-        salida.fuerza / 10 if salida else 0,
-        float(salida.palo == vista.triunfo) if salida else 0,
-        float(salida.palo == carta.palo) if salida else 0,
-        float(gana_segunda(salida, carta, vista.triunfo)) if salida else 0,
-        vista.cartas_por_robar / 34,
-        sum(c.puntos for c in vista.mano) / 33,
-        sum(c.palo == vista.triunfo for c in vista.mano) / 3,
+        card.points / 11, card.strength / 10, float(card.suit == view.trump),
+        float(lead is not None), lead.points / 11 if lead else 0,
+        lead.strength / 10 if lead else 0,
+        float(lead.suit == view.trump) if lead else 0,
+        float(lead.suit == card.suit) if lead else 0,
+        float(second_card_wins(lead, card, view.trump)) if lead else 0,
+        view.cards_to_draw / 34,
+        sum(c.points for c in view.hand) / 33,
+        sum(c.suit == view.trump for c in view.hand) / 3,
     ], dtype=np.float64)
 
 
-class Red:
-    def __init__(self, ruta=MODELO):
-        with np.load(ruta, allow_pickle=False) as m:
+class Network:
+    def __init__(self, path=MODEL):
+        with np.load(path, allow_pickle=False) as m:
             self.w1, self.b1, self.w2, self.b2 = [m[k].copy() for k in ('w1','b1','w2','b2')]
 
-    def elegir(self, vista):
-        x = np.stack([entradas(vista,c) for c in vista.mano])
-        valores = np.tanh(x @ self.w1 + self.b1) @ self.w2 + self.b2
-        return vista.mano[int(np.argmax(valores))]
+    def choose(self, view):
+        x = np.stack([inputs(view,c) for c in view.hand])
+        values = np.tanh(x @ self.w1 + self.b1) @ self.w2 + self.b2
+        return view.hand[int(np.argmax(values))]

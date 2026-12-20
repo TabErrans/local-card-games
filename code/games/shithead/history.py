@@ -1,9 +1,10 @@
 """Bounded, append-only human game history. Full means stop saving, never prune."""
-import json,time,uuid
+import time, uuid
+from engine import serialization as json
 from pathlib import Path
 from engine.file_lock import exclusive
 from .network import BASE
-from .learning import escribir_json
+from .learning import write_json
 ROOT=BASE/'data'
 CONFIG=ROOT/'history-settings.json'
 CAPACITIES={"low":10,"medium":100,"high":500}
@@ -19,12 +20,12 @@ def configure(limit):
         if limit not in CAPACITIES:raise ValueError("Capacity must be low, medium or high")
         limit=CAPACITIES[limit]
     if isinstance(limit,bool) or int(limit)!=limit or not 1<=limit<=10000:raise ValueError('History limit must be 1..10000 MiB')
-    with exclusive(ROOT/'history.lock'):escribir_json(CONFIG,dict(limit_mib=int(limit)))
+    with exclusive(ROOT/'history.lock'):write_json(CONFIG,dict(limit_mib=int(limit)))
     return status()
 def save(record,destination):
     payload=json.dumps(record,ensure_ascii=False,indent=2).encode()
     with exclusive(ROOT/'history.lock'):
-        target=destination/f"partida-{record['semilla']}.json"
+        target=destination/f"partida-{record['seed']}.json"
         if target.exists():return dict(saved=True,new=False,**status())
         current=status()
         if current['used_bytes']+len(payload)>current['limit_mib']*1024*1024:
@@ -36,13 +37,13 @@ def save(record,destination):
         return dict(saved=True,new=True,**status())
 
 def enrich(record,game_class):
-    game=game_class(record['semilla'],record.get('baraja','francesa'))
-    initial=dict(hands=game.manos,face_up=game.visibles,face_down=game.ocultas)
+    game=game_class(record['seed'],record.get('deck','french'))
+    initial=dict(hands=game.hands,face_up=game.face_up,face_down=game.face_down)
     initial=json.loads(json.dumps(initial))
     actions=[]
-    for index,a in enumerate(record['movimientos']):
-        actions.append(dict(index=index,player=0 if a['tipo']=='bloqueo' else game.turno,phase=game.fase(game.turno),action=a))
-        game.jugar(a)
+    for index,a in enumerate(record['moves']):
+        actions.append(dict(index=index,player=0 if a['kind']=='blocked' else game.turn,phase=game.phase(game.turn),action=a))
+        game.play(a)
     return dict(record,history_schema=1,created_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),
-                initial=initial,actions=actions,completed=game.terminada,training_eligible=game.terminada,
-                automatic_discards=getattr(game,'descartes',[]),automatic_pickups=getattr(game,'automatic_pickups',[]))
+                initial=initial,actions=actions,completed=game.finished,training_eligible=game.finished,
+                automatic_discards=getattr(game,'discards',[]),automatic_pickups=getattr(game,'automatic_pickups',[]))

@@ -1,35 +1,35 @@
-"""Shithead v2: 7 exige menos de 7; 8 exige continuar en el mismo turno.
+"""Shithead v2: 7 requires less than 7; 8 requires continuing the same turn.
 
-El 2 y el 10 conservan sus excepciones. El robo hasta tres sigue precediendo
-al turno extra. Cuatro iguales queman antes de aplicar el efecto del ocho.
-Si la última carta termina el juego, se gana también cuando sea un ocho.
+2 and 10 retain their exceptions. Refill to three still precedes
+the extra turn. Four matching cards burn before applying the eight's effect.
+A final card wins the game even when it is an eight.
 """
-from .rules_v1 import Partida as BasePartida, CARTAS, ficha, rango
+from .rules_v1 import Game as BaseGame, CARDS, card_info, card_rank
 
 RULES='seven-eight-v2'
 
 
-class Partida(BasePartida):
-    def supera(self,c):
-        if not self.monton or rango(c) in (2,10) or rango(self.monton[-1])==2:
+class Game(BaseGame):
+    def beats_pile(self,c):
+        if not self.pile or card_rank(c) in (2,10) or card_rank(self.pile[-1])==2:
             return True
-        if rango(self.monton[-1])==7:
-            return rango(c)<7
-        return rango(c)>=rango(self.monton[-1])
+        if card_rank(self.pile[-1])==7:
+            return card_rank(c)<7
+        return card_rank(c)>=card_rank(self.pile[-1])
 
-    def jugar(self,accion):
-        jugador=self.turno
-        super().jugar(accion)
-        if self.terminada or accion['tipo']=='recoger' or not self.monton:
+    def play(self,action):
+        player=self.turn
+        super().play(action)
+        if self.finished or action['kind']=='pickup' or not self.pile:
             return
-        if rango(self.monton[-1])==8:
-            self.turno=jugador
-            self.mensaje+=' El ocho obliga a continuar con 8 o más (o 2/10).'
-            if self.fase(jugador)!='ocultas' and not any(a['tipo']=='jugar' for a in self.legales()):
-                cantidad=len(self.monton)
-                self.manos[jugador].extend(self.monton)
-                self.monton=[]
-                self.turno=1-jugador
-                self.mensaje+=f' No puede continuar: recoge {cantidad} cartas, incluido el ocho.'
-        elif rango(self.monton[-1])==7:
-            self.mensaje+=' Ahora hay que jugar menos de 7 (o un 10).'
+        if card_rank(self.pile[-1])==8:
+            self.turn=player
+            self.message+=' The eight requires another 8 or higher (or 2/10).'
+            if self.phase(player)!='face_down' and not any(a['kind']=='play' for a in self.legal_actions()):
+                count=len(self.pile)
+                self.hands[player].extend(self.pile)
+                self.pile=[]
+                self.turn=1-player
+                self.message+=f' Cannot continue: picks up {count} cards, including the eight.'
+        elif card_rank(self.pile[-1])==7:
+            self.message+=' Now play less than 7 (or a 10).'

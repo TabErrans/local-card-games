@@ -65,7 +65,7 @@ def install(launch=True):
     env=os.environ.copy();env['CARD_PYTHON']=str(python);env['CARD_GODOT']=executable;env['OPENBLAS_NUM_THREADS']='1';env['PYTHONUTF8']='1';env['PYTHONIOENCODING']='utf-8'
     subprocess.run([executable,'--headless','--editor','--path',str(ROOT/'interface'),'--import','--quit'],env=env,check=True)
     subprocess.run([str(python),'-c','from engine.setup import check; import json; r=check(); print(json.dumps(r)); assert r["ready"]'],cwd=ROOT,env=env,check=True)
-    print('Instalación terminada. Pulsa Abrir juego.',flush=True)
+    print('Installation complete. Click Open game.',flush=True)
     if launch:subprocess.Popen([executable,'--path',str(ROOT/'interface')],env=env,cwd=ROOT)
 
 if __name__=='__main__':

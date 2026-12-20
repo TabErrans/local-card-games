@@ -4,21 +4,21 @@ from pathlib import Path
 from collections import Counter
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from games.shithead.rules import Partida,RULES
+from games.shithead.rules import Game,RULES
 from games.shithead.network import load_policy
-from games.shithead.network_inventory import Red,entradas
-from games.shithead.learning import activo,ruta_modelo
-from games.shithead.training import ajustar,guardar
+from games.shithead.network_inventory import Network,inputs
+from games.shithead.learning import active,model_path
+from games.shithead.training import fit,save
 
 
 def state_key(g):
     # Full transition-relevant state. Move counters/messages affect only logs, not rules/policy.
-    return (g.turno,tuple(g.preparadas),tuple(map(tuple,g.manos)),tuple(map(tuple,g.visibles)),
-            tuple(map(tuple,g.ocultas)),tuple(g.mazo),tuple(g.monton),tuple(g.quemadas),tuple(g.monton_jugadores))
+    return (g.turn,tuple(g.prepared),tuple(map(tuple,g.hands)),tuple(map(tuple,g.face_up)),
+            tuple(map(tuple,g.face_down)),tuple(g.stock),tuple(g.pile),tuple(g.burned),tuple(g.pile_owners))
 
 
 def config(seed,n):
-    return Partida(seed,['francesa','espanola','espanola48'][n%3],['classic','auto_four'][(n//3)%2],three_mode=['transparent','copy_effect'][(n//6)%2])
+    return Game(seed,['french','spanish','spanish48'][n%3],['classic','auto_four'][(n//3)%2],three_mode=['transparent','copy_effect'][(n//6)%2])
 
 
 def generate(root,name,total,start,policy):
@@ -32,16 +32,16 @@ def generate(root,name,total,start,policy):
                 if key in seen:
                     reason='cycle';cycle_period=turn-seen[key];break
                 seen[key]=turn
-                j=g.turno;v=g.observar(j);before=g.restantes(j);a=policy.elegir(v)
-                x=entradas(v,a);g.jugar(a);moves.append(a)
-                trajectories[j].append((x,.04*(before-g.restantes(j))))
-                if g.terminada:reason='finished';break
+                j=g.turn;v=g.observe(j);before=g.remaining(j);a=policy.choose(v)
+                x=inputs(v,a);g.play(a);moves.append(a)
+                trajectories[j].append((x,.04*(before-g.remaining(j))))
+                if g.finished:reason='finished';break
             stats[reason]+=1
-            log.write(json.dumps(dict(seed=seed,deck=g.tipo,variant=g.variante,three_mode=g.three_mode,winner=g.ganador,reason=reason,cycle_period=cycle_period,moves=moves))+'\n')
-            if not g.terminada:continue
+            log.write(json.dumps(dict(seed=seed,deck=g.kind,variant=g.variant,three_mode=g.three_mode,winner=g.winner,reason=reason,cycle_period=cycle_period,moves=moves))+'\n')
+            if not g.finished:continue
             done+=1;ex=[];target=[]
             for j,trajectory in enumerate(trajectories):
-                value=1.0 if g.ganador==j else -1.0
+                value=1.0 if g.winner==j else -1.0
                 for x,reward in reversed(trajectory):
                     value=reward+.97*value;ex.append(x);target.append([value])
             ix=rng.sample(range(len(ex)),min(32,len(ex)))
@@ -60,10 +60,10 @@ def evaluate(a,b,start):
         for turn in range(1200):
             key=state_key(g)
             if key in seen:reason='cycle';break
-            seen.add(key);policy=a if g.turno==seat else b
-            g.jugar(policy.elegir(g.observar(g.turno)))
-            if g.terminada:reason='finished';break
-        result='unfinished' if not g.terminada else 'a_wins' if g.ganador==seat else 'b_wins'
+            seen.add(key);policy=a if g.turn==seat else b
+            g.play(policy.choose(g.observe(g.turn)))
+            if g.finished:reason='finished';break
+        result='unfinished' if not g.finished else 'a_wins' if g.winner==seat else 'b_wins'
         counts[result]+=1;reasons[reason]+=1
         rows.append(dict(seed=start+i//2,a_seat=seat,result=result,reason=reason,turns=turn+1))
     return dict(games=1000,counts=counts,reasons=reasons,paired_seeds=True,rows=rows)
@@ -71,7 +71,7 @@ def evaluate(a,b,start):
 
 def main():
     started=time.perf_counter();root=Path('reports')/('greedy-1k-10k-'+time.strftime('%Y%m%d-%H%M%S'));root.mkdir()
-    source=ruta_modelo(activo()['modelo']).resolve();original=load_policy(source);guardar(root/'original.npz',original.parametros)
+    source=model_path(active()['model']).resolve();original=load_policy(source);save(root/'original.npz',original.parameters)
     print('OUTPUT',root,'SOURCE',source,flush=True)
     x,y,train,n1,train1=generate(root,'training',10000,5000000,original)
     xv,yv,validation,_,_=generate(root,'validation',1000,6000000,original)
@@ -80,8 +80,8 @@ def main():
     candidates={}
     for label,count in [('1k',n1),('10k',len(x))]:
         print('Training',label,flush=True)
-        ps,h=ajustar(original.parametros,x[:count],y[:count],xv,yv,epocas=20,tasa=.0003,include_initial=False)
-        guardar(root/(label+'.npz'),ps);candidates[label]=Red(root/(label+'.npz'))
+        ps,h=fit(original.parameters,x[:count],y[:count],xv,yv,epochs=20,rate=.0003,include_initial=False)
+        save(root/(label+'.npz'),ps);candidates[label]=Network(root/(label+'.npz'))
         report[label]=dict(mse=h,best_epoch=int(np.argmin(h[1:]))+1)
     (root/'training.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
     for label,a,b in [('1k_vs_original',candidates['1k'],original),('10k_vs_original',candidates['10k'],original),('10k_vs_1k',candidates['10k'],candidates['1k'])]:

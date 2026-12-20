@@ -104,17 +104,17 @@ func check_requirements() -> void:
 		var result = Locale.local_request("setup", {})
 		checked = result.get("ready", false)
 		installed = checked
-		status.text = tr("Todo listo. Tu modelo y tus partidas se conservan.") if checked else str(result.get("error", "Runtime unavailable"))
-		proceed.text = tr("Jugar")
+		status.text = tr("Ready. Your model and saved games are preserved.") if checked else str(result.get("error", "Runtime unavailable"))
+		proceed.text = tr("Play")
 		proceed.disabled = not checked
 		return
 	var output: Array = []
 	var code = OS.execute(Locale.python_command(), PackedStringArray([ProjectSettings.globalize_path("res://run_bridge.py"), "setup", Marshalls.utf8_to_base64("{}")]), output, true)
-	var result = JSON.parse_string("".join(output))
+	var result = Locale.decode_json("".join(output))
 	checked = code == 0 and result is Dictionary and result.get("ready", false)
 	installed = checked and FileAccess.file_exists(code_root.path_join(".runtime/installed.json"))
-	status.text = tr("Todo listo. Tu modelo y tus partidas se conservan.") if installed else tr("Instala el juego para empezar. Incluye la IA ya entrenada y conserva tus partidas. Solo se descargarán dependencias si faltan.")
-	proceed.text = tr("Jugar") if installed else tr("Instalar")
+	status.text = tr("Ready. Your model and saved games are preserved.") if installed else tr("Install the game to begin. The trained AI is included and your games are preserved. Only missing dependencies will be downloaded.")
+	proceed.text = tr("Play") if installed else tr("Install")
 	proceed.disabled = false
 
 func activate() -> void:
@@ -123,10 +123,10 @@ func activate() -> void:
 		return
 	proceed.disabled = true
 	progress.show()
-	status.text = tr("Instalando… Puedes dejar esta ventana abierta. No se está entrenando la IA.")
+	status.text = tr("Installing… Leave this window open. The AI is not being trained.")
 	install_pid = OS.create_process(Locale.python_command(), PackedStringArray([code_root.path_join("installer/install.py"), "--no-launch", "--in-game"]))
 	if install_pid < 0:
-		status.text = tr("No se pudo iniciar la instalación. Tus partidas no se han modificado.")
+		status.text = tr("Could not start installation. Your games have not been changed.")
 		progress.hide()
 		proceed.disabled = false
 		return
@@ -139,13 +139,13 @@ func poll_install() -> void:
 	install_pid = -1
 	progress.hide()
 	var path = code_root.path_join(".runtime/install-status.json")
-	var result = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
+	var result = Locale.decode_json(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 	if result is Dictionary and result.get("state", "") == "done":
-		var config = JSON.parse_string(FileAccess.get_file_as_string(code_root.path_join(".runtime/installed.json")))
+		var config = Locale.decode_json(FileAccess.get_file_as_string(code_root.path_join(".runtime/installed.json")))
 		OS.set_environment("CARD_PYTHON", config.python)
 		check_requirements()
 	else:
-		status.text = tr("No se completó la instalación. Tus partidas se conservan. Puedes volver a intentarlo.")
+		status.text = tr("Installation did not finish. Your games are preserved. You can try again.")
 		if result is Dictionary:
 			status.text += "\n" + str(result.get("error", ""))
 		proceed.disabled = false

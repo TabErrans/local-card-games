@@ -36,9 +36,9 @@ def initialize(files_dir):
             temporary.replace(target)
     sys.path.insert(0, str(root))
     # Resume pending local learning after Android has reclaimed the app process.
-    from games.shithead.learning import aprender
+    from games.shithead.learning import learn
     from engine.mobile_tasks import submit
-    submit('learning', aprender)
+    submit('learning', learn)
     _ready = True
 
 
@@ -46,15 +46,16 @@ def request(files_dir, game, payload):
     with _lock:
         try:
             initialize(files_dir)
+            from engine import serialization as game_json
             if game == 'setup':
                 import numpy
                 return json.dumps({'ready': True, 'runtime': 'embedded', 'numpy': numpy.__version__})
             if game == 'shithead':
-                from games.shithead.bridge import procesar
+                from games.shithead.bridge import process
             elif game == 'brisca':
-                from games.brisca.bridge import procesar
+                from games.brisca.bridge import process
             else:
                 raise ValueError('Unknown game')
-            return json.dumps(procesar(json.loads(payload)), ensure_ascii=False)
+            return game_json.dumps(process(game_json.loads(payload)), ensure_ascii=False)
         except Exception as error:
             return json.dumps({'error': str(error)}, ensure_ascii=False)

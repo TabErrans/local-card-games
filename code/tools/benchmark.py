@@ -7,25 +7,25 @@ sys.path.insert(0,str(ROOT))
 def size(path):return sum(p.stat().st_size for p in path.rglob('*') if p.is_file())
 def worker(kind):
     import numpy as np
-    from games.shithead.rules import Partida,RULES
-    from games.shithead.network import Red,basico,MODELO_BASE,FEATURE_COUNT
-    from games.shithead.training import generar,ajustar,guardar
+    from games.shithead.rules import Game,RULES
+    from games.shithead.network import Network,basic,BASE_MODEL,FEATURE_COUNT
+    from games.shithead.training import generate,fit,save
     start=time.perf_counter();cpu=time.process_time();result={}
     with tempfile.TemporaryDirectory(prefix='cards-benchmark-') as tmp:
         out=Path(tmp)
         if kind in ('games','incremental'):
-            red=Red();records=[];durations=[];truncated=0
+            red=Network();records=[];durations=[];truncated=0
             for seed in range(300000,300100):
-                t=time.perf_counter();p=Partida(seed,variante=('classic' if seed%2 else 'auto_four'));moves=[]
+                t=time.perf_counter();p=Game(seed,variant=('classic' if seed%2 else 'auto_four'));moves=[]
                 for _ in range(1200):
-                    v=p.observar(p.turno);a=red.elegir(v) if p.turno==0 else basico(v)
-                    moves.append(a);p.jugar(a)
-                    if p.terminada:break
+                    v=p.observe(p.turn);a=red.choose(v) if p.turn==0 else basic(v)
+                    moves.append(a);p.play(a)
+                    if p.finished:break
                 durations.append(time.perf_counter()-t)
-                if not p.terminada:truncated+=1;continue
+                if not p.finished:truncated+=1;continue
                 from functools import partial
                 from games.shithead.history import enrich
-                records.append(enrich(dict(juego='shithead',reglas=RULES,semilla=seed,baraja='francesa',variante=p.variante,movimientos=moves,ganador=p.ganador,modelo='inicial'),partial(Partida,variante=p.variante)))
+                records.append(enrich(dict(game_name='shithead',rules=RULES,seed=seed,deck='french',variant=p.variant,moves=moves,winner=p.winner,model='initial'),partial(Game,variant=p.variant)))
             lengths=[len(json.dumps(r).encode()) for r in records]
             result.update(completed=len(records),truncated=truncated,match_json_bytes_mean=float(np.mean(lengths)),match_json_bytes_max=max(lengths),engine_match_seconds_mean=float(np.mean(durations)))
             if kind=='incremental':
@@ -34,18 +34,18 @@ def worker(kind):
                 data=out/'data';matches=data/'matches';models=out/'models';matches.mkdir(parents=True)
                 (matches/'match.json').write_text(json.dumps(records[0]))
                 baseline=time.perf_counter()
-                with patch.multiple(l,DATOS=data,PARTIDAS=matches,MODELOS=models,ACTIVO=data/'active.json',ESTADO=data/'status.json'):
-                    with contextlib.redirect_stdout(io.StringIO()):l.aprender()
+                with patch.multiple(l,DATA=data,MATCHES=matches,MODEL_FILES=models,ACTIVE=data/'active.json',STATE=data/'status.json'):
+                    with contextlib.redirect_stdout(io.StringIO()):l.learn()
                 result['incremental_seconds']=time.perf_counter()-baseline
                 result['incremental_disk_bytes']=size(out)
                 result['incremental_report']=json.loads((data/'status.json').read_text())
         elif kind=='base':
             with contextlib.redirect_stdout(io.StringIO()):
-                x,y,counts=generar(1000,10000);xv,yv,valid=generar(100000,500,20000)
+                x,y,counts=generate(1000,10000);xv,yv,valid=generate(100000,500,20000)
                 rng=np.random.default_rng(42)
                 ps=[rng.normal(0,.2,(FEATURE_COUNT,32)).astype(np.float32),np.zeros(32,dtype=np.float32),rng.normal(0,.15,(32,1)).astype(np.float32),np.zeros(1,dtype=np.float32)]
-                ps,h=ajustar(ps,x,y,xv,yv,epocas=40)
-                guardar(out/'model.npz',ps)
+                ps,h=fit(ps,x,y,xv,yv,epochs=40)
+                save(out/'model.npz',ps)
                 np.savez_compressed(out/'experience.npz',x=x,y=y,xv=xv,yv=yv)
             result.update(matches=counts,validation=valid,epochs=40,samples=len(x),checkpoint_bytes=(out/'model.npz').stat().st_size,replay_bytes=(out/'experience.npz').stat().st_size)
         result.update(wall_seconds=time.perf_counter()-start,cpu_seconds=time.process_time()-cpu,peak_rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024)

@@ -7,7 +7,8 @@ copy using the system file picker or open the Share chooser. Nothing is sent
 until you choose a destination, and you can cancel. On desktop, you can save
 a copy to a folder of your choice.
 
-The `local-cards-history` format, version 1, preserves seeds, moves, deck,
+The current source exports `local-cards-history` version 2 with English fields.
+The published 0.4.0 APK exports version 1; imports accept both versions. Both preserve seeds, moves, deck,
 variant, rules version, result and opponent model identity. Statistics count
 only completed matches in the retained history, with draws counted separately.
 They are not lifetime totals if records have been deleted or the storage limit
@@ -20,7 +21,9 @@ python -m games.shithead.transfer import /path/to/history.json
 python -m games.shithead.transfer stats
 ```
 
-Import validates and replays matches before writing them, avoids duplicates
+Import accepts both version 1 (historical Spanish fields) and version 2. Match
+identities remain stable across both formats. It validates and replays matches
+before writing them, avoids duplicates
 and respects the history limit. It does not change model weights or start
 training. The existing training filter still applies: importing a match against
 an unknown model does not automatically make it eligible. Selecting matches

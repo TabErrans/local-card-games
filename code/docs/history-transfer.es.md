@@ -29,3 +29,6 @@ partidas contra el mejor modelo, también debe conocerse su identidad y linaje l
 Los archivos exportados son copias independientes: no se borran con el historial
 ni están incluidos en su límite. Pueden contener tus decisiones y resultados;
 comparte únicamente las copias que quieras entregar.
+
+El formato actual es la versión 2, con campos en inglés. La importación acepta
+las versiones 1 y 2, conservando los identificadores para evitar duplicados.

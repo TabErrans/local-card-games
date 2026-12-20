@@ -4,67 +4,68 @@ func _initialize() -> void:
 	check.call_deferred()
 
 func check() -> void:
+	root.get_node("Locale").choose("en")
 	var locale = root.get_node("Locale")
 	locale.mobile_view = true
 	locale.apply_view()
 	var scene = load("res://scenes/shithead.tscn").instantiate()
-	scene.persistir = false
+	scene.persist = false
 	root.add_child(scene)
 	current_scene = scene
 	await process_frame
-	scene.temporizador.stop()
-	scene.semilla = 800000
-	scene.movimientos = []
-	scene.solicitar("estado")
+	scene.timer.stop()
+	scene.seed = 800000
+	scene.moves = []
+	scene.request_action("state")
 	assert(root.content_scale_size == Vector2i(720, 1440))
-	assert(scene.gestor.card_size == Vector2(120, 185))
-	assert(scene.jugar.position.y + scene.jugar.size.y <= 1440)
-	assert(scene.mano_scroll.position.x + scene.mano_scroll.size.x <= 720)
+	assert(scene.manager.card_size == Vector2(120, 185))
+	assert(scene.play.position.y + scene.play.size.y <= 1440)
+	assert(scene.hand_scroll.position.x + scene.hand_scroll.size.x <= 720)
 	for label in scene.desktop_labels:
 		assert(not label.visible)
-	scene.jugar_seleccion()
-	assert(scene.colocando)
-	scene.seleccionar("mano", scene.vivo.mano[0])
-	scene.seleccionar("visibles", scene.vivo.visibles[0][0])
-	assert(scene.es_legal(scene.accion_jugar()))
+	scene.play_selection()
+	assert(scene.arranging)
+	scene.select_card("hand", scene.live.hand[0])
+	scene.select_card("face_up", scene.live.face_up[0][0])
+	assert(scene.is_legal(scene.action_play()))
 	# A large hand stays in one horizontal row, wider than the viewport.
-	var cards = scene.vivo.mano.duplicate(true)
+	var cards = scene.live.hand.duplicate(true)
 	for i in range(24):
 		var card = cards[i % cards.size()].duplicate()
 		card.id = 200 + i
-		card.valor = 4 + i / 2
-		scene.vivo.mano.append(card)
-	scene.mostrar()
-	var positions = scene.zonas.mano.positions()
+		card.value = 4 + i / 2
+		scene.live.hand.append(card)
+	scene.render_state()
+	var positions = scene.zones.hand.positions()
 	for pos in positions:
 		assert(pos.y == 12)
-	assert(scene.mano_lienzo.custom_minimum_size.x > scene.mano_scroll.size.x)
+	assert(scene.hand_canvas.custom_minimum_size.x > scene.hand_scroll.size.x)
 	await process_frame
 	var press = InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
-	press.position = scene.mano_scroll.global_position + Vector2(220, 60)
-	scene.mano_scroll._input(press)
+	press.position = scene.hand_scroll.global_position + Vector2(220, 60)
+	scene.hand_scroll._input(press)
 	var move = InputEventMouseMotion.new()
 	move.position = press.position - Vector2(160, 0)
-	scene.mano_scroll._input(move)
-	assert(scene.mano_scroll.did_drag)
-	assert(scene.mano_scroll.scroll_horizontal > 0)
+	scene.hand_scroll._input(move)
+	assert(scene.hand_scroll.did_drag)
+	assert(scene.hand_scroll.scroll_horizontal > 0)
 	press.pressed = false
 	press.position = move.position
-	scene.mano_scroll._input(press)
-	scene.vivo.mano = cards
-	scene.mostrar()
+	scene.hand_scroll._input(press)
+	scene.live.hand = cards
+	scene.render_state()
 	await process_frame
 	await process_frame
-	assert(scene.mano_scroll.scroll_horizontal == 0)
-	scene.vivo.monton = cards.duplicate()
-	scene.vivo.monton_completo = cards + cards + cards
-	scene.vivo.tam_monton = 9
-	scene.mostrar()
-	assert(scene.zonas.monton._held_cards.size() == 1)
-	assert(not scene.conteos.visible)
-	assert(not scene.mensaje.visible)
+	assert(scene.hand_scroll.scroll_horizontal == 0)
+	scene.live.pile = cards.duplicate()
+	scene.live.full_pile = cards + cards + cards
+	scene.live.pile_size = 9
+	scene.render_state()
+	assert(scene.zones.pile._held_cards.size() == 1)
+	assert(not scene.counts.visible)
+	assert(not scene.message.visible)
 	scene.show_pile()
 	await process_frame
 	var count = scene.pile_content.get_child(1).get_child(0).get_child_count()

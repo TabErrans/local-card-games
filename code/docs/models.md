@@ -19,6 +19,78 @@ count and phase. It does not see the opponent's hidden card identities.
 The largest score wins; scores are **not probabilities**. Brisca has a separate
 NumPy network predicting net points in the next trick, not this Shithead policy.
 
+## What do 52 → 32 → 1 and 78 → 32 → 1 mean?
+
+Each **candidate legal action** gets its own input vector. The 32 hidden units
+combine those numbers through `tanh` (each hidden output lies between −1 and 1).
+The final **1** means one output number, not a score out of one. Its linear output
+is unbounded and is compared with the scores of the other legal actions.
+
+## What each model sees
+
+Base's 52 inputs are grouped below, using **one-based positions**:
+
+| Positions | Information |
+| --- | --- |
+| 1–8 | Own and opponent hand counts, face-up counts and remaining hidden-card counts; stock count and pile size |
+| 9–10 | Effective pile rank and number of matching printed ranks at the top of the pile |
+| 11–13 | Whether the current phase uses hand, face-up or face-down cards |
+| 14–15 | Whether the candidate picks up the pile or reveals a hidden card |
+| 16–20 | Candidate rank, number of cards, whether its rank is 2 or 10, and whether it burns the pile |
+| 21–24 | Own hand's count of special cards (2/3/10), average rank, and each player's total remaining cards |
+| 25–51 | Setup-action flag, then two 13-rank counts describing the proposed face-up cards and retained hand; zero outside setup |
+| 52 | Whether automatic four-of-a-kind removal from the hand is enabled |
+
+Counts and ranks are scaled by fixed constants in
+[Base's input encoder](../games/shithead/network.py); they are not probabilities.
+The setup rank buckets use Ace, 2, …, King, and counts are divided by three.
+
+**Estratega keeps all 52 inputs and adds 26:**
+
+| Positions | Extra information |
+| --- | --- |
+| 53–65 | Counts of each rank in the currently playable known cards: hand, or face-up cards when the hand is empty |
+| 66–78 | Counts of each rank retained after the candidate action |
+
+These two histograms use **2, 3, 4, …, King, Ace**, with each count divided by four.
+For example, with two threes, the current three bucket is `0.5`. Playing one
+leaves `0.25`; playing both leaves `0`. This gives Estratega an explicit description
+of what it keeps when splitting a group, which Base lacks during normal play.
+During setup it considers the proposed retained hand; for pickup it includes the
+known pile. This is measured **before unknown draws, hidden-card reveals and
+automatic four-card removals**, not a prediction of the entire next turn.
+It neither reveals the opponent's hidden identities nor supplies a full memory
+of previously played cards. See the [78-input encoder](../games/shithead/network_inventory.py).
+
+## Estratega versus Adaptive
+
+**Estratega is the fixed 78-input reference policy. Adaptive is the learning mode
+using that architecture**, starting from the selected stronger Estratega lineage.
+They receive the same input features, but their weights and update behavior differ:
+
+- **Base / Easy:** preserved 52-input weights (`initial_v6.npz`).
+- **Estratega / Hard:** fixed 78-input weights (`estratega_v1.npz`).
+- **Adaptive:** the active local 78-input checkpoint. New installations start with
+  `taberrans_v1.npz`, a frozen descendant of the selected lineage, rather than a
+  fresh copy of the original Hard checkpoint. Existing installations keep their
+  own accepted updates.
+
+After an eligible completed human match against Adaptive, the game automatically
+saves it and queues local retraining. No manual training button is required.
+Only matches against the selected lineage enter this learning scope; both players'
+moves supply examples. A new eligible match triggers training on **all accumulated
+eligible saved matches**, not only the latest one. Previously processed matches
+do not trigger another run by themselves. One training job runs at a time. Accepted weights apply to
+a later match, never halfway through the current one. On Android, pending saved
+matches resume processing on next launch if the app process was stopped.
+A full history allowance prevents saving further matches and therefore learning
+from those unsaved matches.
+
+“Best model” refers to the lineage selected by the comparison below. Adaptive
+does **not** run a tournament after every human match: its automatic acceptance
+check uses validation error. More retraining can improve play, but is not a
+promise that every accepted checkpoint wins more often.
+
 Training reconstructs completed games, assigns discounted outcome targets and
 minimizes mean squared error (MSE) using Adam. The selected objective is win +1,
 loss −1, verified blocked-game draw −0.1, with discount 0.97 and no intermediate

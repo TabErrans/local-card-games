@@ -9,8 +9,13 @@
 
 ![Playing cards connected to a neural network](code/docs/images/cards-neural-cover.png)
 
-Play against a local AI, with no account or connection needed during games.
-Includes Shithead, Brisca, French and Spanish decks, and English and Spanish UI.
+Play **Shithead** against a local AI, with no account or connection needed during games.
+French and Spanish decks are available, with an English or Spanish interface.
+
+**Experimental games:** Brisca is an agent-playground prototype for future
+development, not the main supported game. It includes a rules engine, a random-agent
+replay and a separate neural-player prototype. The replay is not a match between
+two neural networks.
 
 <details>
 <summary>In-game screenshot</summary>

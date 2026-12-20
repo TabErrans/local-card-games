@@ -1,184 +1,184 @@
 extends Control
 
 const Grid = preload("res://scripts/card_grid.gd")
-var datos: Dictionary
-var gestor: CardManager
-var catalogo: CardContainer
-var zonas: Array[CardContainer] = []
-var tipo: OptionButton
-var estado: Label
-var detalle: Label
-var puntos_a: Label
-var puntos_b: Label
-var informacion: Label
-var boton_play: Button
-var boton_atras: Button
-var boton_siguiente: Button
-var capa_catalogo: Control
-var capa_partida: Control
-var temporizador: Timer
-var paso: int = 0
-var modo: String = "catalogo"
-var texturas: Dictionary = {}
+var data: Dictionary
+var manager: CardManager
+var catalog: CardContainer
+var zones: Array[CardContainer] = []
+var kind: OptionButton
+var state: Label
+var detail: Label
+var points_a: Label
+var points_b: Label
+var information: Label
+var play_button: Button
+var back_button: Button
+var next_button: Button
+var catalog_layer: Control
+var game_layer: Control
+var timer: Timer
+var step: int = 0
+var mode: String = "catalog"
+var textures: Dictionary = {}
 
-func texto(contenedor: Node, contenido: String, pos: Vector2, tam: int = 18) -> Label:
+func text(container: Node, content: String, pos: Vector2, font_size: int = 18) -> Label:
 	var label = Label.new()
-	label.text = contenido
+	label.text = content
 	label.position = pos
-	label.add_theme_font_size_override("font_size", tam)
-	contenedor.add_child(label)
+	label.add_theme_font_size_override("font_size", font_size)
+	container.add_child(label)
 	return label
 
-func boton(contenido: String, pos: Vector2, accion: Callable) -> Button:
+func button(content: String, pos: Vector2, action: Callable) -> Button:
 	var b = Button.new()
-	b.text = contenido
+	b.text = content
 	b.position = pos
 	b.custom_minimum_size = Vector2(150, 42)
-	b.pressed.connect(accion)
-	gestor.add_child(b)
+	b.pressed.connect(action)
+	manager.add_child(b)
 	return b
 
 func _ready() -> void:
 	Locale.apply_view(true)
-	datos = JSON.parse_string(FileAccess.get_file_as_string("res://data/brisca_replay.json"))
-	gestor = CardManager.new()
-	gestor.card_size = Vector2(86, 133)
-	gestor.card_factory_scene = preload("res://scenes/card_factory.tscn")
-	add_child(gestor)
-	texto(gestor, tr("BARAJAS / MESA LOCAL"), Vector2(32, 18), 14)
-	texto(gestor, tr("Las cartas, sobre la mesa"), Vector2(32, 45), 30)
-	boton(tr("Ver barajas"), Vector2(32, 100), func(): cambiar_modo("catalogo"))
-	boton(tr("Partida de brisca"), Vector2(198, 100), func(): cambiar_modo("partida"))
-	tipo = OptionButton.new()
-	tipo.position = Vector2(390, 100)
-	tipo.size = Vector2(260, 42)
-	for nombre in [tr("Española · 40 cartas"), tr("Española · 48 cartas"), tr("Francesa · 52 cartas")]:
-		tipo.add_item(nombre)
-	tipo.item_selected.connect(func(_i): mostrar_baraja())
-	gestor.add_child(tipo)
-	detalle = texto(gestor, "", Vector2(32, 152), 17)
-	capa_catalogo = Control.new()
-	gestor.add_child(capa_catalogo)
-	catalogo = crear_zona(capa_catalogo, Vector2(32, 202), 10, true)
-	catalogo.seleccionada.connect(func(info): detalle.text = tr("%s de %s · Los puntos los define cada juego") % [info.nombre, info.palo])
-	capa_partida = Control.new()
-	gestor.add_child(capa_partida)
-	puntos_a = texto(capa_partida, "", Vector2(32, 212), 24)
-	puntos_b = texto(capa_partida, "", Vector2(32, 654), 24)
-	informacion = texto(capa_partida, "", Vector2(32, 442), 18)
-	zonas.append(crear_zona(capa_partida, Vector2(460, 208), 3, false))
-	zonas.append(crear_zona(capa_partida, Vector2(510, 420), 2, false))
-	zonas.append(crear_zona(capa_partida, Vector2(460, 650), 3, false))
-	estado = texto(capa_partida, "", Vector2(32, 810), 18)
-	estado.size.x = 1200
-	estado.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	boton_atras = boton(tr("Anterior"), Vector2(690, 100), func(): pausar(); avanzar(-1))
-	boton_play = boton(tr("Reproducir"), Vector2(860, 100), reproducir)
-	boton_siguiente = boton(tr("Siguiente"), Vector2(1030, 100), func(): pausar(); avanzar(1))
-	temporizador = Timer.new()
-	temporizador.wait_time = 1.3
-	temporizador.timeout.connect(func(): avanzar(1))
-	add_child(temporizador)
-	mostrar_baraja()
-	cambiar_modo("catalogo")
+	data = Locale.decode_json(FileAccess.get_file_as_string("res://data/brisca_replay.json"))
+	manager = CardManager.new()
+	manager.card_size = Vector2(86, 133)
+	manager.card_factory_scene = preload("res://scenes/card_factory.tscn")
+	add_child(manager)
+	text(manager, tr("DECKS / LOCAL TABLE"), Vector2(32, 18), 14)
+	text(manager, tr("Cards on the table"), Vector2(32, 45), 30)
+	button(tr("View decks"), Vector2(32, 100), func(): change_mode("catalog"))
+	button(tr("Brisca game"), Vector2(198, 100), func(): change_mode("game"))
+	kind = OptionButton.new()
+	kind.position = Vector2(390, 100)
+	kind.size = Vector2(260, 42)
+	for name in [tr("Spanish · 40 cards"), tr("Spanish · 48 cards"), tr("French · 52 cards")]:
+		kind.add_item(name)
+	kind.item_selected.connect(func(_i): show_deck())
+	manager.add_child(kind)
+	detail = text(manager, "", Vector2(32, 152), 17)
+	catalog_layer = Control.new()
+	manager.add_child(catalog_layer)
+	catalog = create_zone(catalog_layer, Vector2(32, 202), 10, true)
+	catalog.selected_card.connect(func(info): detail.text = tr("%s of %s · Each game defines its points") % [info.name, info.suit])
+	game_layer = Control.new()
+	manager.add_child(game_layer)
+	points_a = text(game_layer, "", Vector2(32, 212), 24)
+	points_b = text(game_layer, "", Vector2(32, 654), 24)
+	information = text(game_layer, "", Vector2(32, 442), 18)
+	zones.append(create_zone(game_layer, Vector2(460, 208), 3, false))
+	zones.append(create_zone(game_layer, Vector2(510, 420), 2, false))
+	zones.append(create_zone(game_layer, Vector2(460, 650), 3, false))
+	state = text(game_layer, "", Vector2(32, 810), 18)
+	state.size.x = 1200
+	state.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	back_button = button(tr("Previous"), Vector2(690, 100), func(): pause(); advance(-1))
+	play_button = button(tr("Play"), Vector2(860, 100), replay)
+	next_button = button(tr("Next"), Vector2(1030, 100), func(): pause(); advance(1))
+	timer = Timer.new()
+	timer.wait_time = 1.3
+	timer.timeout.connect(func(): advance(1))
+	add_child(timer)
+	show_deck()
+	change_mode("catalog")
 
-func crear_zona(padre: Node, pos: Vector2, columnas: int, interactiva: bool) -> CardContainer:
-	var zona = Grid.new()
-	zona.position = pos
-	zona.columnas = columnas
-	zona.interactiva = interactiva
-	zona.enable_drop_zone = false
-	padre.add_child(zona)
-	return zona
+func create_zone(parent: Node, pos: Vector2, columns: int, interactive: bool) -> CardContainer:
+	var zone = Grid.new()
+	zone.position = pos
+	zone.columns = columns
+	zone.interactive = interactive
+	zone.enable_drop_zone = false
+	parent.add_child(zone)
+	return zone
 
-func textura(ruta: String) -> Texture2D:
-	if not texturas.has(ruta):
-		texturas[ruta] = load(ruta)
-	return texturas[ruta]
+func texture(path: String) -> Texture2D:
+	if not textures.has(path):
+		textures[path] = load(path)
+	return textures[path]
 
-func agregar_carta(info: Dictionary, zona: CardContainer) -> Card:
-	# Reutiliza Card y sus animaciones/arrastre del framework revisado.
-	var carta = Card.new()
-	for nombre in ["FrontFace", "BackFace"]:
-		var cara = Control.new()
-		cara.name = nombre
-		cara.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var imagen = TextureRect.new()
-		imagen.name = "TextureRect"
-		imagen.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		imagen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		imagen.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		cara.add_child(imagen)
-		carta.add_child(cara)
-	carta.card_size = gestor.card_size
-	carta.size = gestor.card_size
-	carta.card_info = info
-	carta.card_name = tr("%s de %s") % [info.nombre, info.palo]
-	carta.tooltip_text = carta.card_name
-	zona.cards_node.add_child(carta)
-	carta.set_faces(textura(info.imagen), textura("res://assets/spanish/card_back.svg"))
-	zona.add_card(carta)
-	return carta
+func add_card(info: Dictionary, zone: CardContainer) -> Card:
+	# Reuse Card and its animations/dragging from the reviewed framework.
+	var card = Card.new()
+	for name in ["FrontFace", "BackFace"]:
+		var face = Control.new()
+		face.name = name
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var image = TextureRect.new()
+		image.name = "TextureRect"
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		face.add_child(image)
+		card.add_child(face)
+	card.card_size = manager.card_size
+	card.size = manager.card_size
+	card.card_info = info
+	card.card_name = tr("%s of %s") % [info.name, info.suit]
+	card.tooltip_text = card.card_name
+	zone.cards_node.add_child(card)
+	card.set_faces(texture(info.image), texture("res://assets/spanish/card_back.svg"))
+	zone.add_card(card)
+	return card
 
-func mostrar_baraja() -> void:
-	catalogo.clear_cards()
+func show_deck() -> void:
+	catalog.clear_cards()
 	Card.hovering_card_count = 0
 	Card.holding_card_count = 0
-	var clave = ["espanola", "espanola48", "francesa"][tipo.selected]
-	catalogo.columnas = [10, 12, 13][tipo.selected]
-	for info in datos.barajas[clave]:
-		agregar_carta(info, catalogo)
-	detalle.text = tr("Todas las cartas · Pulsa para identificar; arrastra y suelta para probar el movimiento")
+	var key = ["spanish", "spanish48", "french"][kind.selected]
+	catalog.columns = [10, 12, 13][kind.selected]
+	for info in data.decks[key]:
+		add_card(info, catalog)
+	detail.text = tr("All cards · Click to identify; drag and drop to try moving them")
 
-func cambiar_modo(nuevo: String) -> void:
-	pausar()
-	modo = nuevo
-	var partida = modo == "partida"
-	capa_catalogo.visible = not partida
-	capa_partida.visible = partida
-	tipo.visible = not partida
-	boton_play.visible = partida
-	boton_atras.visible = partida
-	boton_siguiente.visible = partida
-	if partida:
-		mostrar_paso()
+func change_mode(new_mode: String) -> void:
+	pause()
+	mode = new_mode
+	var game = mode == "game"
+	catalog_layer.visible = not game
+	game_layer.visible = game
+	kind.visible = not game
+	play_button.visible = game
+	back_button.visible = game
+	next_button.visible = game
+	if game:
+		show_step()
 	else:
-		detalle.text = tr("Todas las cartas · Pulsa para identificar; arrastra y suelta para probar el movimiento")
+		detail.text = tr("All cards · Click to identify; drag and drop to try moving them")
 
-func pausar() -> void:
-	if temporizador:
-		temporizador.stop()
-	if boton_play:
-		boton_play.text = tr("Reproducir")
+func pause() -> void:
+	if timer:
+		timer.stop()
+	if play_button:
+		play_button.text = tr("Play")
 
-func reproducir() -> void:
-	if temporizador.is_stopped():
-		temporizador.start()
-		boton_play.text = tr("Pausar")
+func replay() -> void:
+	if timer.is_stopped():
+		timer.start()
+		play_button.text = tr("Pause")
 	else:
-		pausar()
+		pause()
 
-func avanzar(delta: int) -> void:
-	paso = clampi(paso + delta, 0, datos.estados.size() - 1)
-	mostrar_paso()
+func advance(delta: int) -> void:
+	step = clampi(step + delta, 0, data.states.size() - 1)
+	show_step()
 
-func mostrar_paso() -> void:
-	var s = datos.estados[paso]
-	for zona in zonas:
-		zona.clear_cards()
-	for info in s.manos[0]:
-		agregar_carta(info, zonas[0])
-	for jugada in s.mesa:
-		agregar_carta(jugada.carta, zonas[1])
-	for info in s.manos[1]:
-		agregar_carta(info, zonas[2])
-	puntos_a.text = tr("Agente A · %d puntos") % s.puntos[0]
-	puntos_b.text = tr("Agente B · %d puntos") % s.puntos[1]
-	informacion.text = tr("Triunfo: %s\nMazo: %d cartas\nBazas: %d / 20") % [datos.triunfo, s.mazo, s.bazas]
-	estado.text = s.mensaje
-	detalle.text = tr("Partida calculada por Python · Agentes aleatorios · Reproducción %d / 40") % paso
-	boton_atras.disabled = paso == 0
-	boton_siguiente.disabled = paso == datos.estados.size() - 1
-	boton_play.disabled = boton_siguiente.disabled
-	if boton_siguiente.disabled:
-		pausar()
+func show_step() -> void:
+	var s = data.states[step]
+	for zone in zones:
+		zone.clear_cards()
+	for info in s.hands[0]:
+		add_card(info, zones[0])
+	for move in s.table:
+		add_card(move.card, zones[1])
+	for info in s.hands[1]:
+		add_card(info, zones[2])
+	points_a.text = tr("Agent A · %d points") % s.points[0]
+	points_b.text = tr("Agent B · %d points") % s.points[1]
+	information.text = tr("Trump: %s\nDraw pile: %d cards\nTricks: %d / 20") % [data.trump, s.stock, s.tricks]
+	state.text = s.message
+	detail.text = tr("Game calculated by Python · Random agents · Replay %d / 40") % step
+	back_button.disabled = step == 0
+	next_button.disabled = step == data.states.size() - 1
+	play_button.disabled = next_button.disabled
+	if next_button.disabled:
+		pause()

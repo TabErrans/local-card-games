@@ -1,45 +1,45 @@
-"""Shithead v3: preparación inicial y reglas del siete y del ocho."""
+"""Shithead v3: initial setup and seven/eight rules."""
 from itertools import combinations
-from .rules_v2 import Partida as PreviousGame, CARTAS, ficha, rango
+from .rules_v2 import Game as PreviousGame, CARDS, card_info, card_rank
 
 RULES='initial-swap-v3'
 
 
-class Partida(PreviousGame):
-    def __init__(self,semilla,tipo='francesa'):
-        super().__init__(semilla,tipo)
-        self.turno_inicial=self.turno
-        self.preparadas=[False,False]
-        self.turno=0
-        self.mensaje='Puedes intercambiar cartas de tu mano con tus visibles. Confirma cuando estés listo.'
+class Game(PreviousGame):
+    def __init__(self,seed,kind='french'):
+        super().__init__(seed,kind)
+        self.starting_turn=self.turn
+        self.prepared=[False,False]
+        self.turn=0
+        self.message='Swap hand and face-up cards. Confirm when ready.'
 
     @property
-    def preparando(self):return not all(self.preparadas)
+    def preparing(self):return not all(self.prepared)
 
-    def fase(self,j):
-        return 'preparacion' if self.preparando else super().fase(j)
+    def phase(self,j):
+        return 'preparation' if self.preparing else super().phase(j)
 
-    def legales(self):
-        if self.preparando:
-            cartas=sorted(self.manos[self.turno]+self.visibles[self.turno])
-            return [dict(tipo='preparar',visibles=list(c)) for c in combinations(cartas,3)]
-        return super().legales()
+    def legal_actions(self):
+        if self.preparing:
+            cards=sorted(self.hands[self.turn]+self.face_up[self.turn])
+            return [dict(kind='setup',face_up=list(c)) for c in combinations(cards,3)]
+        return super().legal_actions()
 
-    def observar(self,j):
-        vista=super().observar(j)
-        vista.update(preparando=self.preparando,preparadas=tuple(self.preparadas))
-        return vista
+    def observe(self,j):
+        view=super().observe(j)
+        view.update(preparing=self.preparing,prepared=tuple(self.prepared))
+        return view
 
-    def jugar(self,accion):
-        if self.preparando:
-            if accion not in self.legales():raise ValueError('Elige tres visibles entre tu mano y tus visibles originales')
-            j=self.turno
-            disponibles=self.manos[j]+self.visibles[j]
-            self.visibles[j]=list(accion['visibles'])
-            self.manos[j]=[c for c in disponibles if c not in self.visibles[j]]
-            self.preparadas[j]=True
-            self.pasos+=1
-            self.turno=1 if not self.preparadas[1] else self.turno_inicial
-            self.mensaje=('Preparación lista. Empieza la partida.' if not self.preparando else 'Tus cartas están preparadas. La red elige sus visibles.')
+    def play(self,action):
+        if self.preparing:
+            if action not in self.legal_actions():raise ValueError('Choose three face-up cards from your original hand and face-up cards')
+            j=self.turn
+            available=self.hands[j]+self.face_up[j]
+            self.face_up[j]=list(action['face_up'])
+            self.hands[j]=[c for c in available if c not in self.face_up[j]]
+            self.prepared[j]=True
+            self.steps+=1
+            self.turn=1 if not self.prepared[1] else self.starting_turn
+            self.message=('Setup complete. The match begins.' if not self.preparing else 'Your cards are ready. The network chooses its face-up cards.')
             return
-        return super().jugar(accion)
+        return super().play(action)

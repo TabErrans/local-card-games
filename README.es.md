@@ -9,8 +9,13 @@
 
 ![Cartas conectadas a una red neuronal](code/docs/images/cards-neural-cover.png)
 
-Juega contra una IA local, sin cuentas ni conexión durante las partidas.
-Incluye Shithead, Brisca, barajas francesa y española, y español e inglés.
+Juega a **Shithead** contra una IA local, sin cuentas ni conexión durante las partidas.
+Puedes elegir baraja francesa o española, e interfaz en inglés o español.
+
+**Juegos experimentales:** Brisca queda como prototipo para experimentar con agentes
+y ampliarlo en el futuro, fuera del juego principal soportado. Incluye motor de
+reglas, reproducción entre agentes aleatorios y un prototipo neuronal separado.
+La reproducción no representa una partida entre dos redes neuronales.
 
 <details>
 <summary>Captura del juego</summary>

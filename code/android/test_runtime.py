@@ -39,41 +39,41 @@ _pending['learning'].result(timeout=60)
                 self.assertNotIn('error', result)
                 return result
             self.assertTrue(call('setup', {})['ready'])
-            self.assertEqual(call('shithead', {'accion': 'history'})['matches'], 0)
-            from games.shithead.rules import Partida
+            self.assertEqual(call('shithead', {'action': 'history'})['matches'], 0)
+            from games.shithead.rules import Game
             from games.shithead.network import load_policy
-            from games.shithead.learning import activo, ruta_modelo, training_files, ESTADO
+            from games.shithead.learning import active, model_path, training_files, STATE
             from engine.mobile_tasks import _pending
             seed = 123
-            model_name = activo()['modelo']
-            model = load_policy(ruta_modelo(model_name))
-            game = Partida(seed)
+            model_name = active()['model']
+            model = load_policy(model_path(model_name))
+            game = Game(seed)
             actions = []
             for _ in range(1200):
-                action = model.elegir(game.observar(game.turno))
+                action = model.choose(game.observe(game.turn))
                 actions.append(action)
-                game.jugar(action)
-                if game.terminada:
+                game.play(action)
+                if game.finished:
                     break
                 if game.can_claim_block:
-                    action = {'tipo': 'bloqueo'}
+                    action = {'kind': 'blocked'}
                     actions.append(action)
-                    game.jugar(action)
+                    game.play(action)
                     break
-            self.assertTrue(game.terminada)
-            result = call('shithead', {'accion': 'estado', 'semilla': seed,
-                                      'movimientos': actions, 'difficulty': 'adaptive'})
-            self.assertTrue(result['terminada'])
+            self.assertTrue(game.finished)
+            result = call('shithead', {'action': 'state', 'seed': seed,
+                                      'moves': actions, 'difficulty': 'adaptive'})
+            self.assertTrue(result['finished'])
             _pending['learning'].result(timeout=60)
             self.assertEqual(len(training_files()), 1)
             record = json.loads(training_files()[0].read_text())
-            self.assertEqual(record['modelo'], model_name)
-            self.assertEqual(json.loads(ESTADO.read_text())['estado'], 'listo')
-            before = activo()
+            self.assertEqual(record['model'], model_name)
+            self.assertEqual(json.loads(STATE.read_text())['state'], 'ready')
+            before = active()
             runtime._ready = False
             call('setup', {})
-            self.assertEqual(activo(), before)
-            self.assertEqual(call('shithead', {'accion': 'history'})['matches'], 1)
+            self.assertEqual(active(), before)
+            self.assertEqual(call('shithead', {'action': 'history'})['matches'], 1)
             _pending['learning'].result(timeout=60)
 
 

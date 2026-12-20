@@ -1,5 +1,5 @@
 """Stage a mobile release without copying desktop history or personal paths."""
-import json
+
 from pathlib import Path
 import shutil
 import subprocess
@@ -8,6 +8,8 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0, str(ROOT))
+from engine import serialization as json
 
 
 def stage_engine():
@@ -26,15 +28,15 @@ def stage_engine():
         for path in (ROOT / 'games/brisca').glob('*.npz'):
             out.write(path, path.relative_to(ROOT))
         active_path = ROOT / 'games/shithead/data/blocked-faceup-v8/activo.json'
-        active = json.loads(active_path.read_text()) if active_path.exists() else dict(modelo='taberrans_v1', family='inventory', objective='terminal_draw_01')
-        name = active['modelo']
+        active = json.loads(active_path.read_text()) if active_path.exists() else dict(model='taberrans_v1', family='inventory', objective='terminal_draw_01')
+        name = active['model']
         model = models / 'taberrans_v1.npz' if name == 'taberrans_v1' else models / 'blocked-faceup-v8' / name
         out.write(model, model.relative_to(ROOT))
         # Mobile starts a new lineage from these exact weights. No private histories.
         out.writestr(str(model.with_suffix('.json').relative_to(ROOT)), json.dumps({
-            'modelo': name, 'family': 'inventory', 'mobile_seed': True,
+            'model': name, 'family': 'inventory', 'mobile_seed': True,
             'objective': active.get('objective', 'terminal_draw_01')}))
-        active.update(procesadas=[], human_only=True,
+        active.update(processed=[], human_only=True,
                       training_scope={'id': 'android-v1', 'root_model': name})
         out.writestr('games/shithead/data/blocked-faceup-v8/activo.json', json.dumps(active))
         out.writestr('games/shithead/data/history-settings.json', '{"limit_mib":10}')

@@ -50,7 +50,7 @@ def verify(archive, output):
         settings = json.loads((code / '.runtime/installed.json').read_text(encoding='utf-8'))
         python, godot = settings['python'], settings['godot']
         env.update(CARD_PYTHON=python, CARD_GODOT=godot)
-        run([python, '-m', 'unittest', 'discover', '-s', 'games/shithead', '-t', '.'], code, env, output / 'engine.log')
+        run([python, '-m', 'unittest', 'discover'], code, env, output / 'engine.log')
         for test in ('test_shithead', 'test_mobile_layout', 'test_batch_features', 'test_hand_layout', 'test_brisca', 'test_startup'):
             run([godot, '--headless', '--path', 'interface', '--script', f'tests/{test}.gd', '--quit-after', '600'],
                 code, env, output / (test + '.log'))

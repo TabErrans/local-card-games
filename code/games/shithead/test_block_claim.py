@@ -1,57 +1,57 @@
 import copy,unittest
 import numpy as np
-from .rules import Partida,RULES
-from .network import Red
-from .network_inventory import entradas
-from .dataset import ejemplos_partida
-from .bridge import procesar
+from .rules import Game,RULES
+from .network import Network
+from .network_inventory import inputs
+from .dataset import match_examples
+from .bridge import process
 from .history import enrich
 
 class BlockClaimTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        g=Partida(1);net=Red();moves=[];second=None
+        g=Game(1);net=Network();moves=[];second=None
         for _ in range(600):
-            a=net.elegir(g.observar(g.turno));moves.append(a);g.jugar(a)
+            a=net.choose(g.observe(g.turn));moves.append(a);g.play(a)
             if g.repetitions==2 and second is None:second=copy.deepcopy(g)
             if g.can_claim_block:break
-            if g.terminada:raise AssertionError('Expected repetition fixture')
+            if g.finished:raise AssertionError('Expected repetition fixture')
         assert g.can_claim_block
         cls.game=g;cls.moves=moves;cls.second=second
 
     def test_second_occurrence_cannot_be_claimed(self):
         g=copy.deepcopy(self.second);before=repr(g.__dict__)
-        with self.assertRaises(ValueError):g.jugar(dict(tipo='bloqueo'))
+        with self.assertRaises(ValueError):g.play(dict(kind='blocked'))
         self.assertEqual(before,repr(g.__dict__))
-        self.assertFalse(g.terminada)
+        self.assertFalse(g.finished)
 
     def test_claim_has_no_winner_and_replays_into_history(self):
-        result=procesar(dict(accion='bloqueo',reglas=RULES,semilla=1,movimientos=self.moves),guardar=False)
-        self.assertTrue(result['terminada'] and result['bloqueada'])
-        self.assertIsNone(result['ganador']);self.assertFalse(result['legales'])
+        result=process(dict(action='blocked',rules=RULES,seed=1,moves=self.moves),save=False)
+        self.assertTrue(result['finished'] and result['blocked'])
+        self.assertIsNone(result['winner']);self.assertFalse(result['legal_actions'])
         self.assertFalse(result['can_claim_block'])
-        replay=procesar(dict(semilla=1,movimientos=result['movimientos']),guardar=False)
-        self.assertTrue(replay['bloqueada'])
-        record=enrich(dict(semilla=1,movimientos=result['movimientos'],ganador=None,resultado='bloqueo'),Partida)
+        replay=process(dict(seed=1,moves=result['moves']),save=False)
+        self.assertTrue(replay['blocked'])
+        record=enrich(dict(seed=1,moves=result['moves'],winner=None,result='blocked'),Game)
         self.assertTrue(record['completed'] and record['training_eligible'])
-        self.assertEqual(record['resultado'],'bloqueo')
+        self.assertEqual(record['result'],'blocked')
 
     def test_play_can_continue_instead(self):
         g=copy.deepcopy(self.game)
-        self.assertFalse(g.terminada)
-        g.jugar(Red().elegir(g.observar(g.turno)))
-        self.assertFalse(g.bloqueada)
+        self.assertFalse(g.finished)
+        g.play(Network().choose(g.observe(g.turn)))
+        self.assertFalse(g.blocked)
 
     def test_draw_training_is_negative_point_one_for_both_sides(self):
-        moves=self.moves+[dict(tipo='bloqueo')]
-        x,y=ejemplos_partida(1,moves,encoder=entradas,objective='terminal_draw_01')
+        moves=self.moves+[dict(kind='blocked')]
+        x,y=match_examples(1,moves,encoder=inputs,objective='terminal_draw_01')
         self.assertEqual(len(x),len(self.moves))
         self.assertTrue(np.all(y<0));self.assertTrue(np.all(y>=-.100001))
         self.assertEqual(int(np.isclose(y,-.1).sum()),2)
 
     def test_full_state_distinguishes_turn_and_card_locations(self):
         g=copy.deepcopy(self.game);key=g.position_key()
-        g.turno=1-g.turno;self.assertNotEqual(key,g.position_key())
-        g=Partida(20);key=g.position_key()
-        g.ocultas[0][0],g.ocultas[1][0]=g.ocultas[1][0],g.ocultas[0][0]
+        g.turn=1-g.turn;self.assertNotEqual(key,g.position_key())
+        g=Game(20);key=g.position_key()
+        g.face_down[0][0],g.face_down[1][0]=g.face_down[1][0],g.face_down[0][0]
         self.assertNotEqual(key,g.position_key())

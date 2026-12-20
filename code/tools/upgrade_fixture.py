@@ -15,11 +15,11 @@ PACKAGE = 'org.localcards.play.ci'
 def create(root, output):
     sys.path.insert(0, str(root.resolve()))
     import numpy as np
-    from games.shithead.learning import activo, ruta_modelo
+    from games.shithead.learning import active, model_path
     from games.shithead.network import load_policy
-    from games.shithead.rules import Partida, RULES
-    original = activo()
-    with np.load(ruta_modelo(original['modelo']), allow_pickle=False) as source:
+    from games.shithead.rules import Game, RULES
+    original = active()
+    with np.load(model_path(original['model']), allow_pickle=False) as source:
         weights = {k: source[k].copy() for k in ('w1', 'b1', 'w2', 'b2')}
     weights['w1'][0, 0] += 0.0001
     buffer = io.BytesIO()
@@ -36,33 +36,33 @@ def create(root, output):
     name = 'aprendido-ci-upgrade.npz'
     model_path = f'games/shithead/models/blocked-faceup-v8/{name}'
     put(model_path, buffer.getvalue())
-    put(model_path.replace('.npz', '.json'), {'modelo_anterior': original['modelo'], 'family': 'inventory'})
+    put(model_path.replace('.npz', '.json'), {'previous_model': original['model'], 'family': 'inventory'})
     policy = load_policy(root / model_path)
-    game = Partida(123)
+    game = Game(123)
     moves = []
     for _ in range(1200):
-        action = {'tipo': 'bloqueo'} if game.can_claim_block else policy.elegir(game.observar(game.turno))
+        action = {'kind': 'blocked'} if game.can_claim_block else policy.choose(game.observe(game.turn))
         moves.append(action)
-        game.jugar(action)
-        if game.terminada:
+        game.play(action)
+        if game.finished:
             break
-    if not game.terminada:
+    if not game.finished:
         raise RuntimeError('Synthetic match did not finish')
     match_path = 'games/shithead/data/blocked-faceup-v8/matches/partida-123.json'
-    put(match_path, dict(juego='shithead', reglas=RULES, semilla=123, baraja='francesa',
-                        variante='classic', three_mode='transparent', movimientos=moves,
-                        modelo=name, ganador=game.ganador, bloqueada=getattr(game, 'bloqueada', False),
+    put(match_path, dict(game_name='shithead', rules=RULES, seed=123, deck='french',
+                        variant='classic', three_mode='transparent', moves=moves,
+                        model=name, winner=game.winner, blocked=getattr(game, 'blocked', False),
                         completed=True))
-    put('games/shithead/data/blocked-faceup-v8/activo.json', dict(modelo=name,
+    put('games/shithead/data/blocked-faceup-v8/activo.json', dict(model=name,
         family='inventory', objective='terminal_draw_01', human_only=True,
-        procesadas=[saved[match_path]], training_scope={'id': 'ci-upgrade', 'root_model': name}))
+        processed=[saved[match_path]], training_scope={'id': 'ci-upgrade', 'root_model': name}))
     put('games/shithead/data/history-settings.json', {'limit_mib': 100})
     put('games/shithead/exports/ci-history.json', {'format': 'ci-preservation-probe', 'seed': 123})
     user = output / 'userdata'
     user.mkdir(parents=True, exist_ok=True)
     (user / 'interface.cfg').write_text('[general]\n\nlanguage="en"\nmobile_view=true\n')
-    session = dict(semilla=424242, baraja='espanola48', reglas=RULES,
-                   variante='auto_four', three_mode='copy_effect', difficulty='adaptive', movimientos=[])
+    session = dict(seed=424242, deck='spanish48', rules=RULES,
+                   variant='auto_four', three_mode='copy_effect', difficulty='adaptive', moves=[])
     (user / 'shithead_actual.json').write_text(json.dumps(session))
     manifest = dict(files=saved, session=session,
                     code_sha256=hashlib.sha256((root / 'decks/deck.py').read_bytes()).hexdigest())

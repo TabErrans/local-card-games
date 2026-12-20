@@ -1,94 +1,94 @@
-"""Generación local de partidas, entrenamiento y evaluación fuera de muestra."""
+"""Local match generation, training and held-out evaluation."""
 import argparse
-import json
+from engine import serialization as json
 from pathlib import Path
 import random
 import numpy as np
-from games.brisca.rules import Partida, gana_segunda
-from games.brisca.network import entradas, Red, MODELO
+from games.brisca.rules import Game, second_card_wins
+from games.brisca.network import inputs, Network, MODEL
 
 
-def ejemplos(inicio, cantidad):
+def examples(start, count):
     x, y = [], []
-    rng = random.Random(inicio)
-    for semilla in range(inicio, inicio+cantidad):
-        p = Partida(semilla)
-        pendientes = []
-        while not p.terminada:
-            j = p.turno
-            vista = p.observar(j)
-            c = rng.choice(vista.mano)
-            pendientes.append((j,entradas(vista,c)))
-            baza = p.jugar(j,c)
-            if baza:
-                for jugador, features in pendientes:
+    rng = random.Random(start)
+    for seed in range(start, start+count):
+        p = Game(seed)
+        pending = []
+        while not p.finished:
+            j = p.turn
+            view = p.observe(j)
+            c = rng.choice(view.hand)
+            pending.append((j,inputs(view,c)))
+            trick = p.play(j,c)
+            if trick:
+                for player, features in pending:
                     x.append(features)
-                    y.append((baza.puntos if jugador == baza.ganador else -baza.puntos)/22)
-                pendientes.clear()
+                    y.append((trick.points if player == trick.winner else -trick.points)/22)
+                pending.clear()
     return np.array(x), np.array(y)[:,None]
 
 
-def basico(v):
-    cartas = list(v.mano)
-    if v.mesa:
-        ganadoras = [c for c in cartas if gana_segunda(v.mesa[0][1],c,v.triunfo)]
-        if ganadoras: cartas = ganadoras
-    return min(cartas,key=lambda c:c.puntos*4 + c.fuerza + 15*(c.palo==v.triunfo))
+def basic(v):
+    cards = list(v.hand)
+    if v.table:
+        winning_cards = [c for c in cards if second_card_wins(v.table[0][1],c,v.trump)]
+        if winning_cards: cards = winning_cards
+    return min(cards,key=lambda c:c.points*4 + c.strength + 15*(c.suit==v.trump))
 
 
-def evaluar(red, rival, inicio):
-    rng=random.Random(inicio)
-    puntos=[]; victorias=empates=0
+def evaluate(red, opponent, start):
+    rng=random.Random(start)
+    points=[]; wins=draws=0
     for n in range(300):
-        p=Partida(inicio+n); jugador_red=n%2
-        while not p.terminada:
-            v=p.observar(p.turno)
-            c=red.elegir(v) if p.turno==jugador_red else (rng.choice(v.mano) if rival=='aleatorio' else basico(v))
-            p.jugar(p.turno,c)
-        puntos.append(p.puntos[jugador_red])
-        victorias+=p.puntos[jugador_red]>60
-        empates+=p.puntos[jugador_red]==60
-    return dict(partidas=300,victorias=victorias,empates=empates,puntos_medios=float(np.mean(puntos)))
+        p=Game(start+n); network_player=n%2
+        while not p.finished:
+            v=p.observe(p.turn)
+            c=red.choose(v) if p.turn==network_player else (rng.choice(v.hand) if opponent=='random_policy' else basic(v))
+            p.play(p.turn,c)
+        points.append(p.points[network_player])
+        wins+=p.points[network_player]>60
+        draws+=p.points[network_player]==60
+    return dict(matches=300,wins=wins,draws=draws,mean_points=float(np.mean(points)))
 
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('--partidas', type=int, default=2500)
-    parser.add_argument('--modelo', default=str(MODELO))
+    parser.add_argument('--matches', type=int, default=2500)
+    parser.add_argument('--model', default=str(MODEL))
     args=parser.parse_args()
-    destino=Path(args.modelo)
-    if destino.exists(): raise SystemExit('Ya existe un modelo; no se sobrescribe automáticamente.')
-    x,y=ejemplos(1000,args.partidas)
-    xv,yv=ejemplos(100000,500)
+    destination=Path(args.model)
+    if destination.exists(): raise SystemExit('A model already exists; it is not overwritten automatically.')
+    x,y=examples(1000,args.matches)
+    xv,yv=examples(100000,500)
     rng=np.random.default_rng(42)
-    parametros=[rng.normal(0,.3,(12,32)),np.zeros(32),rng.normal(0,.2,(32,1)),np.zeros(1)]
-    momentos=[np.zeros_like(p) for p in parametros]; varianzas=[p.copy() for p in momentos]
-    mejor=float('inf'); mejores=None; historial=[]; t=0
-    def predecir(datos): return np.tanh(datos@parametros[0]+parametros[1])@parametros[2]+parametros[3]
-    for epoca in range(61):
-        if epoca:
-            for lote in np.array_split(rng.permutation(len(x)),196):
-                xb,yb=x[lote],y[lote]
-                w1,b1,w2,b2=parametros
+    parameters=[rng.normal(0,.3,(12,32)),np.zeros(32),rng.normal(0,.2,(32,1)),np.zeros(1)]
+    moments=[np.zeros_like(p) for p in parameters]; variances=[p.copy() for p in moments]
+    best=float('inf'); best_cards=None; history=[]; t=0
+    def predict(data): return np.tanh(data@parameters[0]+parameters[1])@parameters[2]+parameters[3]
+    for epoch in range(61):
+        if epoch:
+            for batch in np.array_split(rng.permutation(len(x)),196):
+                xb,yb=x[batch],y[batch]
+                w1,b1,w2,b2=parameters
                 h=np.tanh(xb@w1+b1); d=2*(h@w2+b2-yb)/len(xb)
                 dh=(d@w2.T)*(1-h*h)
-                gradientes=[xb.T@dh,dh.sum(0),h.T@d,d.sum(0)]
+                gradients=[xb.T@dh,dh.sum(0),h.T@d,d.sum(0)]
                 t+=1
-                for i,g in enumerate(gradientes):
-                    momentos[i]=.9*momentos[i]+.1*g
-                    varianzas[i]=.999*varianzas[i]+.001*g*g
-                    parametros[i]-=.002*(momentos[i]/(1-.9**t))/(np.sqrt(varianzas[i]/(1-.999**t))+1e-8)
-        perdida=float(np.mean((predecir(xv)-yv)**2))
-        historial.append(dict(epoca=epoca,validacion_mse=perdida))
-        if perdida<mejor: mejor=perdida; mejores=[p.copy() for p in parametros]
-        if epoca%10==0: print(f'Época {epoca}: MSE validación {perdida:.5f}',flush=True)
-    np.savez(destino,**dict(zip(('w1','b1','w2','b2'),mejores)))
-    informe=dict(objetivo='Puntos netos de la próxima baza / 22; no optimiza el resultado completo de partida',
-                 partidas_entrenamiento=args.partidas,partidas_validacion=500,ejemplos=len(x),
-                 mse_constante_cero=float(np.mean(yv*yv)),historial=historial,
-                 evaluacion={r:evaluar(Red(destino),r,200000+(i*10000)) for i,r in enumerate(['aleatorio','basico'])})
-    destino.with_suffix('.json').write_text(json.dumps(informe,indent=2))
-    print(json.dumps(informe['evaluacion'],indent=2),flush=True)
+                for i,g in enumerate(gradients):
+                    moments[i]=.9*moments[i]+.1*g
+                    variances[i]=.999*variances[i]+.001*g*g
+                    parameters[i]-=.002*(moments[i]/(1-.9**t))/(np.sqrt(variances[i]/(1-.999**t))+1e-8)
+        loss=float(np.mean((predict(xv)-yv)**2))
+        history.append(dict(epoch=epoch,validation_mse=loss))
+        if loss<best: best=loss; best_cards=[p.copy() for p in parameters]
+        if epoch%10==0: print(f'Epoch {epoch}: validation MSE {loss:.5f}',flush=True)
+    np.savez(destination,**dict(zip(('w1','b1','w2','b2'),best_cards)))
+    report=dict(target='Next-trick net points / 22; does not optimize the full match outcome',
+                 training_matches=args.matches,validation_matches=500,examples=len(x),
+                 zero_baseline_mse=float(np.mean(yv*yv)),history=history,
+                 evaluation={r:evaluate(Network(destination),r,200000+(i*10000)) for i,r in enumerate(['random_policy','basic'])})
+    destination.with_suffix('.json').write_text(json.dumps(report,indent=2))
+    print(json.dumps(report['evaluation'],indent=2),flush=True)
 
 
 if __name__=='__main__': main()

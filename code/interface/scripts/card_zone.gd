@@ -1,21 +1,21 @@
 extends CardContainer
-var columnas: int = 8
-var paso: Vector2 = Vector2(90, 138)
-var interactiva: bool = false
-signal seleccionada(info: Dictionary)
+var columns: int = 8
+var step: Vector2 = Vector2(90, 138)
+var interactive: bool = false
+signal selected_card(info: Dictionary)
 
 func _update_target_positions() -> void:
 	for i in range(_held_cards.size()):
-		var destino = global_position + Vector2((i % columnas) * paso.x, (i / columnas) * paso.y)
-		_held_cards[i].move(destino, 0)
+		var destination = global_position + Vector2((i % columns) * step.x, (i / columns) * step.y)
+		_held_cards[i].move(destination, 0)
 
 func _update_card_states() -> void:
-	for carta in _held_cards:
-		carta.can_be_interacted_with = interactiva
+	for card in _held_cards:
+		card.can_be_interacted_with = interactive
 
-func on_card_pressed(carta: Card) -> void:
-	seleccionada.emit(carta.card_info)
+func on_card_pressed(card: Card) -> void:
+	selected_card.emit(card.card_info)
 
-func get_target_pose_for(carta: Card) -> Dictionary:
-	var i = _held_cards.find(carta)
-	return {"position": global_position + Vector2((i % columnas) * paso.x, (i / columnas) * paso.y), "rotation": 0.0}
+func get_target_pose_for(card: Card) -> Dictionary:
+	var i = _held_cards.find(card)
+	return {"position": global_position + Vector2((i % columns) * step.x, (i / columns) * step.y), "rotation": 0.0}

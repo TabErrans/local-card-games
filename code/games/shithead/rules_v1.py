@@ -1,118 +1,118 @@
-"""Shithead para dos: 2 reinicia, 10/cuatro iguales queman; sin comodines.
+"""Two-player Shithead: 2 resets, 10/four matching cards burn; no jokers.
 
-As alto. Se reponen tres cartas mientras quede mazo. Después se usan visibles
- y finalmente ocultas. La preparación es fija, sin intercambios iniciales;
- empieza semilla % 2, alternando puestos en las simulaciones.
+Ace high. Refill to three while stock remains. Then use face-up cards
+and finally face-down cards. Setup is fixed, without initial swaps;
+seed % 2 starts, alternating seats in simulations.
 """
 from itertools import combinations
 from engine.shuffle import shuffled
-from decks.deck import baraja
+from decks.deck import deck
 
-CARTAS = tuple(baraja('francesa') + baraja('espanola', incluir_ochos_y_nueves=True))
-
-
-def rango(c):
-    return 14 if CARTAS[c].valor == 1 else CARTAS[c].valor
+CARDS = tuple(deck('french') + deck('spanish', include_eights_and_nines=True))
 
 
-def ficha(c):
-    x=CARTAS[c]
-    palos={'oros':'coins','copas':'cups','espadas':'swords','bastos':'clubs'}
-    imagen=(f'res://assets/french/{x.palo}_{x.valor:02}.png' if x.tipo=='francesa' else f'res://assets/spanish/card_{palos[x.palo]}_{x.valor:02}.svg')
-    return dict(id=c,nombre=x.nombre,palo=x.palo,valor=x.valor,
-                imagen=imagen)
+def card_rank(c):
+    return 14 if CARDS[c].value == 1 else CARDS[c].value
 
 
-class Partida:
-    def __init__(self, semilla, tipo='francesa'):
-        if tipo not in ('francesa','espanola','espanola48'): raise ValueError('Baraja desconocida')
-        self.tipo=tipo
-        familia='francesa' if tipo=='francesa' else 'espanola'
-        self.cartas_iniciales={i for i,c in enumerate(CARTAS) if c.tipo==familia and not (tipo=='espanola' and c.valor in (8,9))}
-        self.semilla=int(semilla)
-        self.mazo=shuffled(sorted(self.cartas_iniciales), self.semilla)
-        self.ocultas=[[self.mazo.pop() for _ in range(3)] for _ in range(2)]
-        self.visibles=[[self.mazo.pop() for _ in range(3)] for _ in range(2)]
-        self.manos=[[self.mazo.pop() for _ in range(3)] for _ in range(2)]
-        self.monton=[];self.quemadas=[];self.turno=self.semilla%2
-        self.ganador=None;self.pasos=0;self.mensaje='La partida está lista.'
+def card_info(c):
+    x=CARDS[c]
+    suits={'coins':'coins','cups':'cups','swords':'swords','clubs':'clubs'}
+    image=(f'res://assets/french/{x.suit}_{x.value:02}.png' if x.kind=='french' else f'res://assets/spanish/card_{suits[x.suit]}_{x.value:02}.svg')
+    return dict(id=c,name=x.name,suit=x.suit,value=x.value,
+                image=image)
+
+
+class Game:
+    def __init__(self, seed, kind='french'):
+        if kind not in ('french','spanish','spanish48'): raise ValueError('Unknown deck')
+        self.kind=kind
+        family='french' if kind=='french' else 'spanish'
+        self.initial_cards={i for i,c in enumerate(CARDS) if c.kind==family and not (kind=='spanish' and c.value in (8,9))}
+        self.seed=int(seed)
+        self.stock=shuffled(sorted(self.initial_cards), self.seed)
+        self.face_down=[[self.stock.pop() for _ in range(3)] for _ in range(2)]
+        self.face_up=[[self.stock.pop() for _ in range(3)] for _ in range(2)]
+        self.hands=[[self.stock.pop() for _ in range(3)] for _ in range(2)]
+        self.pile=[];self.burned=[];self.turn=self.seed%2
+        self.winner=None;self.steps=0;self.message='The match is ready.'
 
     @property
-    def terminada(self): return self.ganador is not None
+    def finished(self): return self.winner is not None
 
-    def restantes(self,j):
-        return len(self.manos[j])+len(self.visibles[j])+sum(c is not None for c in self.ocultas[j])
+    def remaining(self,j):
+        return len(self.hands[j])+len(self.face_up[j])+sum(c is not None for c in self.face_down[j])
 
-    def fase(self,j):
-        if self.manos[j]: return 'mano'
-        if self.visibles[j]: return 'visibles'
-        return 'ocultas'
+    def phase(self,j):
+        if self.hands[j]: return 'hand'
+        if self.face_up[j]: return 'face_up'
+        return 'face_down'
 
-    def supera(self,c):
-        return not self.monton or rango(c) in (2,10) or rango(self.monton[-1])==2 or rango(c)>=rango(self.monton[-1])
+    def beats_pile(self,c):
+        return not self.pile or card_rank(c) in (2,10) or card_rank(self.pile[-1])==2 or card_rank(c)>=card_rank(self.pile[-1])
 
-    def legales(self):
-        if self.terminada: return []
-        j=self.turno;fase=self.fase(j)
-        if fase=='ocultas':
-            return [dict(tipo='ciega',indice=i) for i,c in enumerate(self.ocultas[j]) if c is not None]
-        cartas=self.manos[j] if fase=='mano' else self.visibles[j]
-        grupos={}
-        for c in cartas:
-            if self.supera(c): grupos.setdefault(rango(c),[]).append(c)
-        acciones=[]
-        for grupo in grupos.values():
-            for n in range(1,len(grupo)+1):
-                acciones.extend(dict(tipo='jugar',cartas=list(combo)) for combo in combinations(sorted(grupo),n))
-        if self.monton:
-            if fase=='mano': acciones.append(dict(tipo='recoger'))
-            else: acciones.extend(dict(tipo='recoger',carta=c) for c in cartas)
-        return acciones
+    def legal_actions(self):
+        if self.finished: return []
+        j=self.turn;phase=self.phase(j)
+        if phase=='face_down':
+            return [dict(kind='blind',index=i) for i,c in enumerate(self.face_down[j]) if c is not None]
+        cards=self.hands[j] if phase=='hand' else self.face_up[j]
+        groups={}
+        for c in cards:
+            if self.beats_pile(c): groups.setdefault(card_rank(c),[]).append(c)
+        actions=[]
+        for group in groups.values():
+            for n in range(1,len(group)+1):
+                actions.extend(dict(kind='play',cards=list(combo)) for combo in combinations(sorted(group),n))
+        if self.pile:
+            if phase=='hand': actions.append(dict(kind='pickup'))
+            else: actions.extend(dict(kind='pickup',card=c) for c in cards)
+        return actions
 
-    def observar(self,j):
-        """Solo información que puede conocer el jugador; las ocultas son huecos."""
-        return dict(tipo=self.tipo,jugador=j,turno=self.turno,mano=tuple(self.manos[j]),
-                    visibles=(tuple(self.visibles[0]),tuple(self.visibles[1])),
-                    ocultas=(tuple(c is not None for c in self.ocultas[0]),tuple(c is not None for c in self.ocultas[1])),
-                    mano_rival=len(self.manos[1-j]),monton=tuple(self.monton),
-                    quemadas=tuple(self.quemadas),mazo=len(self.mazo),fase=self.fase(j),
-                    restantes=(self.restantes(0),self.restantes(1)),
-                    legales=self.legales() if j==self.turno else [],terminada=self.terminada,ganador=self.ganador)
+    def observe(self,j):
+        """Only information available to the player; hidden cards are empty slots."""
+        return dict(kind=self.kind,player=j,turn=self.turn,hand=tuple(self.hands[j]),
+                    face_up=(tuple(self.face_up[0]),tuple(self.face_up[1])),
+                    face_down=(tuple(c is not None for c in self.face_down[0]),tuple(c is not None for c in self.face_down[1])),
+                    opponent_hand=len(self.hands[1-j]),pile=tuple(self.pile),
+                    burned=tuple(self.burned),stock=len(self.stock),phase=self.phase(j),
+                    remaining=(self.remaining(0),self.remaining(1)),
+                    legal_actions=self.legal_actions() if j==self.turn else [],finished=self.finished,winner=self.winner)
 
-    def jugar(self,accion):
-        if self.terminada: raise ValueError('La partida ha terminado')
-        if accion not in self.legales(): raise ValueError('Jugada no válida en este turno')
-        j=self.turno;fase=self.fase(j);nombre='Tú' if j==0 else 'La red'
-        self.pasos+=1
-        if accion['tipo']=='recoger':
-            if fase=='visibles':
-                c=accion['carta'];self.visibles[j].remove(c);self.monton.append(c)
-            n=len(self.monton);self.manos[j].extend(self.monton);self.monton=[]
-            self.turno=1-j;self.mensaje=f'{nombre} recoge {n} cartas.'
+    def play(self,action):
+        if self.finished: raise ValueError('The match has finished')
+        if action not in self.legal_actions(): raise ValueError('Invalid move for this turn')
+        j=self.turn;phase=self.phase(j);name='You' if j==0 else 'The neural player'
+        self.steps+=1
+        if action['kind']=='pickup':
+            if phase=='face_up':
+                c=action['card'];self.face_up[j].remove(c);self.pile.append(c)
+            n=len(self.pile);self.hands[j].extend(self.pile);self.pile=[]
+            self.turn=1-j;self.message=f'{name} picks up {n} cards.'
             return
-        if fase=='ocultas':
-            i=accion['indice'];c=self.ocultas[j][i];self.ocultas[j][i]=None
-            if not self.supera(c):
-                self.manos[j].extend(self.monton+[c]);self.monton=[];self.turno=1-j
-                self.mensaje=f'{nombre} descubre {CARTAS[c].nombre} de {CARTAS[c].palo}: no supera; recoge.'
+        if phase=='face_down':
+            i=action['index'];c=self.face_down[j][i];self.face_down[j][i]=None
+            if not self.beats_pile(c):
+                self.hands[j].extend(self.pile+[c]);self.pile=[];self.turn=1-j
+                self.message=f'{name} reveals {CARDS[c].name} of {CARDS[c].suit}: cannot beat the pile; picks up.'
                 return
-            jugadas=[c]
+            plays=[c]
         else:
-            jugadas=accion['cartas']
-            origen=self.manos[j] if fase=='mano' else self.visibles[j]
-            for c in jugadas: origen.remove(c)
-        self.monton.extend(jugadas)
-        while len(self.manos[j])<3 and self.mazo: self.manos[j].append(self.mazo.pop())
-        quemar=rango(jugadas[-1])==10 or (len(self.monton)>=4 and len({rango(c) for c in self.monton[-4:]})==1)
-        self.mensaje=f"{nombre} juega {len(jugadas)} × {CARTAS[jugadas[0]].nombre}."
-        if quemar:
-            self.quemadas.extend(self.monton);self.monton=[]
-            self.mensaje+=' Quema el montón y vuelve a jugar.'
-        else: self.turno=1-j
-        if self.restantes(j)==0:
-            self.ganador=j;self.mensaje+=' ¡Has ganado!' if j==0 else ' Gana la red.'
+            plays=action['cards']
+            source=self.hands[j] if phase=='hand' else self.face_up[j]
+            for c in plays: source.remove(c)
+        self.pile.extend(plays)
+        while len(self.hands[j])<3 and self.stock: self.hands[j].append(self.stock.pop())
+        burn=card_rank(plays[-1])==10 or (len(self.pile)>=4 and len({card_rank(c) for c in self.pile[-4:]})==1)
+        self.message=f"{name} plays {len(plays)} × {CARDS[plays[0]].name}."
+        if burn:
+            self.burned.extend(self.pile);self.pile=[]
+            self.message+=' Burns the pile and plays again.'
+        else: self.turn=1-j
+        if self.remaining(j)==0:
+            self.winner=j;self.message+=' You won!' if j==0 else ' The neural player wins.'
 
-    def comprobar_cartas(self):
-        todas=self.mazo+self.monton+self.quemadas+sum(self.manos,[])+sum(self.visibles,[])
-        todas += [c for fila in self.ocultas for c in fila if c is not None]
-        assert len(todas)==len(self.cartas_iniciales) and set(todas)==self.cartas_iniciales
+    def check_cards(self):
+        all_items=self.stock+self.pile+self.burned+sum(self.hands,[])+sum(self.face_up,[])
+        all_items += [c for row in self.face_down for c in row if c is not None]
+        assert len(all_items)==len(self.initial_cards) and set(all_items)==self.initial_cards

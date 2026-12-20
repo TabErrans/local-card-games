@@ -10,7 +10,7 @@ func positions() -> Array[Vector2]:
 	var x = 0.0
 	for i in range(_held_cards.size()):
 		if i > 0:
-			var same = int(_held_cards[i].card_info.valor) == int(_held_cards[i - 1].card_info.valor)
+			var same = int(_held_cards[i].card_info.value) == int(_held_cards[i - 1].card_info.value)
 			x += same_rank_step if same else card_width * 0.68
 		result.append(Vector2(x, 12))
 	return result
@@ -20,7 +20,7 @@ func content_width() -> float:
 	return available_width if slots.is_empty() else maxf(available_width, slots[-1].x + card_width + 12)
 
 func content_height() -> float:
-	return maxf(150.0, paso.y + 24)
+	return maxf(150.0, step.y + 24)
 
 func _update_target_positions() -> void:
 	var slots = positions()

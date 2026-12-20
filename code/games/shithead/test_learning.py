@@ -1,69 +1,69 @@
 import contextlib
 import hashlib
 import io
-import json
+from engine import serialization as json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from . import learning as modulo
-from .rules import Partida
-from .network import basico,MODELO_BASE
+from . import learning as module
+from .rules import Game
+from .network import basic,BASE_MODEL
 
 
-class AprendizajeTest(unittest.TestCase):
+class LearningTest(unittest.TestCase):
     def test_historical_games_replay_with_original_rules(self):
-        from .dataset import ejemplos_partida
-        from .rules_v6 import Partida as V6
-        from .rules_v7 import Partida as V7
+        from .dataset import match_examples
+        from .rules_v6 import Game as V6
+        from .rules_v7 import Game as V7
         for version,cls in [('seven-inclusive-v6',V6),('automatic-pickup-v7',V7)]:
-            game=cls(85,variante='auto_four');moves=[]
-            while not game.terminada and len(moves)<1200:
-                action=basico(game.observar(game.turno))
-                moves.append(action);game.jugar(action)
-            self.assertTrue(game.terminada)
-            x,y=ejemplos_partida(85,moves,variante='auto_four',rules=version)
+            game=cls(85,variant='auto_four');moves=[]
+            while not game.finished and len(moves)<1200:
+                action=basic(game.observe(game.turn))
+                moves.append(action);game.play(action)
+            self.assertTrue(game.finished)
+            x,y=match_examples(85,moves,variant='auto_four',rules=version)
             self.assertEqual(len(x),len(moves))
             self.assertEqual(len(y),len(moves))
 
     def test_legacy_active_is_not_reinterpreted_as_inventory(self):
         with tempfile.TemporaryDirectory() as root:
             path=Path(root)/'active.json'
-            old=dict(modelo='aprendido-old.npz',procesadas=['old'])
+            old=dict(model='aprendido-old.npz',processed=['old'])
             path.write_text(json.dumps(old))
-            with patch.object(modulo,'ACTIVO',path):
-                current=modulo.activo()
-            self.assertEqual(current['modelo'],'estratega_v1')
+            with patch.object(module,'ACTIVE',path):
+                current=module.active()
+            self.assertEqual(current['model'],'estratega_v1')
             self.assertEqual(current['legacy_active'],old)
             self.assertEqual(json.loads(path.read_text()),old)
 
-    def test_entrena_con_partida_y_conserva_modelos(self):
-        p=Partida(85,variante='auto_four');mov=[]
-        while not p.terminada and len(mov)<1000:
-            a=basico(p.observar(p.turno));mov.append(a);p.jugar(a)
-        self.assertTrue(p.terminada)
-        hash_antes=hashlib.sha256(MODELO_BASE.read_bytes()).hexdigest()
-        with tempfile.TemporaryDirectory() as carpeta:
-            raiz=Path(carpeta);datos=raiz/'datos';partidas=datos/'partidas';modelos=raiz/'modelos'
-            partidas.mkdir(parents=True)
-            archivo=partidas/'prueba.json'
-            archivo.write_text(json.dumps(dict(juego='shithead',reglas='blocked-faceup-v8',semilla=85,variante='auto_four',movimientos=mov)))
-            valores=dict(DATOS=datos,PARTIDAS=partidas,MODELOS=modelos,ACTIVO=datos/'activo.json',ESTADO=datos/'aprendizaje.json')
-            with patch.multiple(modulo,**valores),contextlib.redirect_stdout(io.StringIO()):
-                modulo.aprender()
-                estado=modulo.estado()
-                self.assertEqual(estado['estado'],'listo')
-                self.assertEqual(estado['modelo_anterior'],'estratega_v1')
-                self.assertEqual(modulo.activo()['family'],'inventory')
-                self.assertEqual(modulo.Red(modelos/estado['modelo']).parametros[0].shape[0],78)
-                self.assertEqual(estado['partidas_humanas'],1)
-                self.assertEqual(estado['ejemplos_humanos'],len(mov))
-                self.assertEqual(modulo.activo()['procesadas'],[modulo.huella(archivo)])
-                archivos_antes=set(modelos.iterdir())
-                modulo.aprender()
-                self.assertEqual(archivos_antes,set(modelos.iterdir()))
-                self.assertTrue((modelos/estado['modelo']).exists())
-        self.assertEqual(hash_antes,hashlib.sha256(MODELO_BASE.read_bytes()).hexdigest())
+    def test_learns_from_match_and_preserves_models(self):
+        p=Game(85,variant='auto_four');move=[]
+        while not p.finished and len(move)<1000:
+            a=basic(p.observe(p.turn));move.append(a);p.play(a)
+        self.assertTrue(p.finished)
+        hash_before=hashlib.sha256(BASE_MODEL.read_bytes()).hexdigest()
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);data=root/'data';matches=data/'matches';models=root/'models'
+            matches.mkdir(parents=True)
+            file=matches/'prueba.json'
+            file.write_text(json.dumps(dict(game_name='shithead',rules='blocked-faceup-v8',seed=85,variant='auto_four',moves=move)))
+            values=dict(DATA=data,MATCHES=matches,MODEL_FILES=models,ACTIVE=data/'activo.json',STATE=data/'aprendizaje.json')
+            with patch.multiple(module,**values),contextlib.redirect_stdout(io.StringIO()):
+                module.learn()
+                state=module.state()
+                self.assertEqual(state['state'],'ready')
+                self.assertEqual(state['previous_model'],'estratega_v1')
+                self.assertEqual(module.active()['family'],'inventory')
+                self.assertEqual(module.Network(models/state['model']).parameters[0].shape[0],78)
+                self.assertEqual(state['human_matches'],1)
+                self.assertEqual(state['human_examples'],len(move))
+                self.assertEqual(module.active()['processed'],[module.fingerprint(file)])
+                files_before=set(models.iterdir())
+                module.learn()
+                self.assertEqual(files_before,set(models.iterdir()))
+                self.assertTrue((models/state['model']).exists())
+        self.assertEqual(hash_before,hashlib.sha256(BASE_MODEL.read_bytes()).hexdigest())
 
 
 if __name__=='__main__':unittest.main()

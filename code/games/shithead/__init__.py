@@ -1,1 +1,1 @@
-"""Shithead local: motor, aprendizaje y datos separados de la brisca."""
+"""Local Shithead engine, learning and data, independent of Brisca."""

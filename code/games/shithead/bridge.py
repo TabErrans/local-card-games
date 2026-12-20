@@ -1,150 +1,150 @@
-"""Proceso local para Godot. No contiene comunicaciones de red."""
+"""Local Godot process. No network communications."""
 import base64
-import json
+from engine import serialization as json
 import os
 from pathlib import Path
 import subprocess
 import sys
 import uuid
 from functools import partial
-from .rules import Partida,ficha,RULES
-from .rules_v1 import Partida as PartidaV1
-from .rules_v2 import Partida as PartidaV2
-from .rules_v7 import Partida as PartidaV7
-from .rules_v6 import Partida as PartidaV6
-from .rules_v5 import Partida as PartidaV5
-from .network_v5 import Red as NetworkV5
-from .rules_v4 import Partida as PartidaV4
-from .network_v4 import Red as NetworkV4
-from .rules_v3 import Partida as PartidaV3
-from .network_v3 import Red as NetworkV3
-from .network_v2 import Red as PreviousNetwork
-from .network_inventory import Red as InventoryNetwork
-from .network import Red,BASE,load_policy
-from .learning import activo,estado,ruta_modelo,DATOS,PARTIDAS,ESTADO,escribir_json
+from .rules import Game,card_info,RULES
+from .rules_v1 import Game as GameV1
+from .rules_v2 import Game as GameV2
+from .rules_v7 import Game as GameV7
+from .rules_v6 import Game as GameV6
+from .rules_v5 import Game as GameV5
+from .network_v5 import Network as NetworkV5
+from .rules_v4 import Game as GameV4
+from .network_v4 import Network as NetworkV4
+from .rules_v3 import Game as GameV3
+from .network_v3 import Network as NetworkV3
+from .network_v2 import Network as PreviousNetwork
+from .network_inventory import Network as InventoryNetwork
+from .network import Network,BASE,load_policy
+from .learning import active,state,model_path,DATA,MATCHES,STATE,write_json
 
 ROOT=BASE.parents[1]
 
 
-def preparar_modelo(semilla,difficulty="adaptive"):
+def prepare_model(seed,difficulty="adaptive"):
     if difficulty not in ("easy","hard","adaptive"):raise ValueError("Unknown difficulty")
-    carpeta=DATOS/'sessions';carpeta.mkdir(parents=True,exist_ok=True)
-    ruta=carpeta/f'{semilla}.json'
+    folder=DATA/'sessions';folder.mkdir(parents=True,exist_ok=True)
+    path=folder/f'{seed}.json'
     try:
-        with ruta.open('x') as f:json.dump(dict(modelo='inicial' if difficulty=='easy' else 'estratega_v1' if difficulty=='hard' else activo()['modelo'],difficulty=difficulty),f)
+        with path.open('x') as f:json.dump(dict(model='initial' if difficulty=='easy' else 'estratega_v1' if difficulty=='hard' else active()['model'],difficulty=difficulty),f)
     except FileExistsError:pass
-    return json.loads(ruta.read_text())['modelo']
+    return json.loads(path.read_text())['model']
 
 
-def iniciar_aprendizaje():
+def start_learning():
     if os.environ.get('CARDS_ANDROID')=='1':
         from engine.mobile_tasks import submit
-        from .learning import aprender
-        submit('learning',aprender)
+        from .learning import learn
+        submit('learning',learn)
         return
-    if estado().get('estado')!='entrenando':
-        escribir_json(ESTADO,dict(estado='pendiente',mensaje='Partida guardada. Preparando el aprendizaje local…'))
-    logs=DATOS/'logs';logs.mkdir(parents=True,exist_ok=True)
+    if state().get('state')!='training':
+        write_json(STATE,dict(state='pending',message='Match saved. Preparing local learning…'))
+    logs=DATA/'logs';logs.mkdir(parents=True,exist_ok=True)
     with (logs/(uuid.uuid4().hex+'.log')).open('x') as log:
-        entorno=os.environ.copy();entorno['OPENBLAS_NUM_THREADS']='1'
+        environment=os.environ.copy();environment['OPENBLAS_NUM_THREADS']='1'
         subprocess.Popen([sys.executable,'-m','games.shithead.learning'],cwd=ROOT,
                          stdout=log,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,
-                         env=entorno,start_new_session=True)
+                         env=environment,start_new_session=True)
 
 
-def normalizar(a):
+def normalize(a):
     r=dict(a)
-    for campo in ('cartas','visibles'):
-        if campo in r:r[campo]=sorted(int(c) for c in r[campo])
-    for k in ('indice','carta'):
+    for field in ('cards','face_up'):
+        if field in r:r[field]=sorted(int(c) for c in r[field])
+    for k in ('index','card'):
         if k in r:r[k]=int(r[k])
     return r
 
 
-def procesar(peticion,guardar=True):
-    if peticion.get('accion') in ('player_stats', 'history_export'):
+def process(request,save=True):
+    if request.get('action') in ('player_stats', 'history_export'):
         from .transfer import stats, export_history
-        return stats() if peticion['accion']=='player_stats' else export_history()
-    reglas=peticion.get('reglas',RULES)
-    if reglas not in (RULES,'automatic-pickup-v7','base-v1','seven-eight-v2','initial-swap-v3','transparent-start-v4','four-in-hand-v5','seven-inclusive-v6'):raise ValueError('Versión de reglas desconocida')
-    if peticion.get('accion')=='ranking':return json.loads((BASE/'models'/'model_ranking.json').read_text())
-    if peticion.get('accion')=='aprendizaje':return estado()
-    if peticion.get('accion') in ('history','history_limit'):
+        return stats() if request['action']=='player_stats' else export_history()
+    rules=request.get('rules',RULES)
+    if rules not in (RULES,'automatic-pickup-v7','base-v1','seven-eight-v2','initial-swap-v3','transparent-start-v4','four-in-hand-v5','seven-inclusive-v6'):raise ValueError('Unknown rules version')
+    if request.get('action')=='ranking':return json.loads((BASE/'models'/'model_ranking.json').read_text())
+    if request.get('action')=='learning':return state()
+    if request.get('action') in ('history','history_limit'):
         from .history import status,configure
-        return configure(peticion.get('capacity',peticion.get('limit_mib'))) if peticion['accion']=='history_limit' else status()
-    if peticion.get('accion') in ('compare_start','compare_status'):
+        return configure(request.get('capacity',request.get('limit_mib'))) if request['action']=='history_limit' else status()
+    if request.get('action') in ('compare_start','compare_status'):
         from .comparison import start,status
-        return start() if peticion['accion']=='compare_start' else status()
-    semilla=int(peticion['semilla']);movimientos=[normalizar(a) for a in peticion.get('movimientos',[])]
-    tipo=peticion.get('baraja','francesa')
-    variante=peticion.get('variante','classic')
-    three_mode=peticion.get('three_mode','transparent')
-    clase={'automatic-pickup-v7':partial(PartidaV7,variante=variante,three_mode=three_mode),RULES:partial(Partida,variante=variante,three_mode=three_mode),'seven-inclusive-v6':partial(PartidaV6,variante=variante),'four-in-hand-v5':partial(PartidaV5,variante=variante),'transparent-start-v4':PartidaV4,'base-v1':PartidaV1,'seven-eight-v2':PartidaV2,'initial-swap-v3':PartidaV3}[reglas]
-    p=clase(semilla,tipo)
-    for a in movimientos:p.jugar(a)
-    difficulty=peticion.get('difficulty','adaptive')
+        return start() if request['action']=='compare_start' else status()
+    seed=int(request['seed']);moves=[normalize(a) for a in request.get('moves',[])]
+    kind=request.get('deck','french')
+    variant=request.get('variant','classic')
+    three_mode=request.get('three_mode','transparent')
+    game_type={'automatic-pickup-v7':partial(GameV7,variant=variant,three_mode=three_mode),RULES:partial(Game,variant=variant,three_mode=three_mode),'seven-inclusive-v6':partial(GameV6,variant=variant),'four-in-hand-v5':partial(GameV5,variant=variant),'transparent-start-v4':GameV4,'base-v1':GameV1,'seven-eight-v2':GameV2,'initial-swap-v3':GameV3}[rules]
+    p=game_type(seed,kind)
+    for a in moves:p.play(a)
+    difficulty=request.get('difficulty','adaptive')
     if difficulty not in ('easy','hard','adaptive'):raise ValueError('Unknown difficulty')
-    default_model='estratega_v1' if difficulty=='hard' else 'inicial'
-    nombre=preparar_modelo(semilla,difficulty) if guardar and reglas==RULES else peticion.get('modelo',default_model)
-    if guardar and reglas==RULES:
-        session=json.loads((DATOS/'sessions'/f'{semilla}.json').read_text())
-        difficulty=session.get('difficulty','hard' if nombre=='estratega_v1' else 'easy' if nombre=='inicial' else 'adaptive')
-    modelo_ruta=ruta_modelo(nombre)
-    if reglas!=RULES:
-        data_root=BASE/'data' if reglas=='base-v1' else BASE/'data'/reglas
-        sesion=data_root/'sessions'/f'{semilla}.json'
-        nombre=json.loads(sesion.read_text())['modelo'] if sesion.exists() else 'inicial'
-        if nombre=='inicial':
-            modelo_ruta=BASE/'modelo_mixto.npz' if reglas=='base-v1' else BASE/'models'/('initial_v2.npz' if reglas=='seven-eight-v2' else 'initial_v3.npz' if reglas=='initial-swap-v3' else 'initial_v4.npz' if reglas=='transparent-start-v4' else 'initial_v5.npz' if reglas=='four-in-hand-v5' else 'initial_v6.npz')
+    default_model='estratega_v1' if difficulty=='hard' else 'initial'
+    name=prepare_model(seed,difficulty) if save and rules==RULES else request.get('model',default_model)
+    if save and rules==RULES:
+        session=json.loads((DATA/'sessions'/f'{seed}.json').read_text())
+        difficulty=session.get('difficulty','hard' if name=='estratega_v1' else 'easy' if name=='initial' else 'adaptive')
+    model_file=model_path(name)
+    if rules!=RULES:
+        data_root=BASE/'data' if rules=='base-v1' else BASE/'data'/rules
+        session=data_root/'sessions'/f'{seed}.json'
+        name=json.loads(session.read_text())['model'] if session.exists() else 'initial'
+        if name=='initial':
+            model_file=BASE/'modelo_mixto.npz' if rules=='base-v1' else BASE/'models'/('initial_v2.npz' if rules=='seven-eight-v2' else 'initial_v3.npz' if rules=='initial-swap-v3' else 'initial_v4.npz' if rules=='transparent-start-v4' else 'initial_v5.npz' if rules=='four-in-hand-v5' else 'initial_v6.npz')
         else:
-            modelo_ruta=(BASE/'models' if reglas=='base-v1' else BASE/'models'/reglas)/nombre
-    accion=peticion.get('accion','estado')
+            model_file=(BASE/'models' if rules=='base-v1' else BASE/'models'/rules)/name
+    action=request.get('action','state')
     revelation=None
     def apply_action(action):
         nonlocal revelation
-        if action.get('tipo')=='ciega':
-            if action not in p.legales():raise ValueError('Jugada no válida en este turno')
-            card=p.ocultas[p.turno][action['indice']]
-            revelation=dict(jugador=p.turno,indice=action['indice'],carta=ficha(card),
-                            recoge=not p.supera(card),monton=[ficha(c) for c in p.monton]+[ficha(card)])
-        p.jugar(action)
-        movimientos.append(action)
-    if accion=='developer':
+        if action.get('kind')=='blind':
+            if action not in p.legal_actions():raise ValueError('Invalid move for this turn')
+            card=p.face_down[p.turn][action['index']]
+            revelation=dict(player=p.turn,index=action['index'],card=card_info(card),
+                            collects=not p.beats_pile(card),pile=[card_info(c) for c in p.pile]+[card_info(card)])
+        p.play(action)
+        moves.append(action)
+    if action=='developer':
         from .inspection import inspect_game
-        policy=(load_policy if reglas in (RULES,"automatic-pickup-v7","seven-inclusive-v6") else NetworkV5 if reglas=="four-in-hand-v5" else NetworkV4 if reglas=="transparent-start-v4" else NetworkV3 if reglas=="initial-swap-v3" else PreviousNetwork)(modelo_ruta)
-        return inspect_game(clase,semilla,tipo,movimientos,policy,nombre,reglas)
-    if accion=='jugar':
-        if p.turno!=0:raise ValueError('Es el turno de la red')
-        a=normalizar(peticion['jugada']);apply_action(a)
-    elif accion=='bloqueo':
-        if reglas!=RULES:raise ValueError('Esta versión no admite declarar bloqueo')
-        a=dict(tipo='bloqueo');p.jugar(a);movimientos.append(a)
-    elif accion=='agente':
-        if p.turno!=1:raise ValueError('Es tu turno')
-        a=(load_policy if reglas in (RULES,"automatic-pickup-v7","seven-inclusive-v6") else NetworkV5 if reglas=="four-in-hand-v5" else NetworkV4 if reglas=="transparent-start-v4" else NetworkV3 if reglas=="initial-swap-v3" else PreviousNetwork)(modelo_ruta).elegir(p.observar(1));apply_action(a)
-    elif accion!='estado':raise ValueError('Acción desconocida')
+        policy=(load_policy if rules in (RULES,"automatic-pickup-v7","seven-inclusive-v6") else NetworkV5 if rules=="four-in-hand-v5" else NetworkV4 if rules=="transparent-start-v4" else NetworkV3 if rules=="initial-swap-v3" else PreviousNetwork)(model_file)
+        return inspect_game(game_type,seed,kind,moves,policy,name,rules)
+    if action=='play':
+        if p.turn!=0:raise ValueError("It is the neural player's turn")
+        a=normalize(request['move']);apply_action(a)
+    elif action=='blocked':
+        if rules!=RULES:raise ValueError('This version does not support claiming a blocked game')
+        a=dict(kind='blocked');p.play(a);moves.append(a)
+    elif action=='agent':
+        if p.turn!=1:raise ValueError('It is your turn')
+        a=(load_policy if rules in (RULES,"automatic-pickup-v7","seven-inclusive-v6") else NetworkV5 if rules=="four-in-hand-v5" else NetworkV4 if rules=="transparent-start-v4" else NetworkV3 if rules=="initial-swap-v3" else PreviousNetwork)(model_file).choose(p.observe(1));apply_action(a)
+    elif action!='state':raise ValueError('Unknown action')
     history_result=None
-    if p.terminada and guardar:
-        destino=PARTIDAS if reglas==RULES else (BASE/'data' if reglas=='base-v1' else BASE/'data'/reglas)/'matches'
-        destino.mkdir(parents=True,exist_ok=True)
-        registro=dict(juego='shithead',reglas=reglas,baraja=tipo,variante=variante,three_mode=three_mode,semilla=semilla,movimientos=movimientos,
-                      ganador=p.ganador,resultado='bloqueo' if getattr(p,'bloqueada',False) else 'victoria',modelo=nombre,difficulty=difficulty)
+    if p.finished and save:
+        destination=MATCHES if rules==RULES else (BASE/'data' if rules=='base-v1' else BASE/'data'/rules)/'matches'
+        destination.mkdir(parents=True,exist_ok=True)
+        record=dict(game_name='shithead',rules=rules,deck=kind,variant=variant,three_mode=three_mode,seed=seed,moves=moves,
+                      winner=p.winner,result='blocked' if getattr(p,'blocked',False) else 'win',model=name,difficulty=difficulty)
         from .history import save,enrich
-        history_result=save(enrich(registro,clase),destino)
-        if history_result['new'] and reglas==RULES:iniciar_aprendizaje()
-    v=p.observar(0)
-    return dict(difficulty=difficulty,opponent_name="Adaptativo · Estratega" if difficulty=="adaptive" and reglas==RULES and (nombre=="estratega_v1" or load_policy(modelo_ruta).parametros[0].shape[0]==78) else "Estratega" if nombre=="estratega_v1" else "Base" if nombre=="inicial" else "Adaptativo",history=history_result,variante=variante,three_mode=three_mode,descartes=getattr(p,'descartes',[]),preparando=v.get('preparando',False),preparadas=v.get('preparadas',(True,True)),reglas=reglas,baraja=tipo,movimientos=movimientos,mano=[ficha(c) for c in v['mano']],
-                visibles=[[ficha(c) for c in fila] for fila in v['visibles']],
-                ocultas=v['ocultas'],mano_rival=v['mano_rival'],
-                monton=[ficha(c) for c in v['monton'][-4:]],monton_completo=[ficha(c) for c in v['monton']],tam_monton=len(v['monton']),
-                mazo=v['mazo'],quemadas=len(v['quemadas']),turno=p.turno,fase=v['fase'],
-                legales=v['legales'],terminada=p.terminada,ganador=p.ganador,mensaje=p.mensaje,bloqueada=getattr(p,'bloqueada',False),repetitions=v.get('repetitions',0),can_claim_block=v.get('can_claim_block',False),
-                restantes=v['restantes'],modelo=nombre,aprendizaje=estado(),revelacion=revelation)
+        history_result=save(enrich(record,game_type),destination)
+        if history_result['new'] and rules==RULES:start_learning()
+    v=p.observe(0)
+    return dict(difficulty=difficulty,opponent_name='Adaptive · Estratega' if difficulty=="adaptive" and rules==RULES and (name=="estratega_v1" or load_policy(model_file).parameters[0].shape[0]==78) else "Estratega" if name=="estratega_v1" else "Base" if name=='initial' else 'Adaptive',history=history_result,variant=variant,three_mode=three_mode,discards=getattr(p,'discards',[]),preparing=v.get('preparing',False),prepared=v.get('prepared',(True,True)),rules=rules,deck=kind,moves=moves,hand=[card_info(c) for c in v['hand']],
+                face_up=[[card_info(c) for c in row] for row in v['face_up']],
+                face_down=v['face_down'],opponent_hand=v['opponent_hand'],
+                pile=[card_info(c) for c in v['pile'][-4:]],full_pile=[card_info(c) for c in v['pile']],pile_size=len(v['pile']),
+                stock=v['stock'],burned=len(v['burned']),turn=p.turn,phase=v['phase'],
+                legal_actions=v['legal_actions'],finished=p.finished,winner=p.winner,message=p.message,blocked=getattr(p,'blocked',False),repetitions=v.get('repetitions',0),can_claim_block=v.get('can_claim_block',False),
+                remaining=v['remaining'],model=name,learning=state(),revelation=revelation)
 
 
 if __name__=='__main__':
     try:
-        peticion=json.loads(base64.b64decode(sys.argv[1],validate=True))
-        print(json.dumps(procesar(peticion),ensure_ascii=False))
+        request=json.loads(base64.b64decode(sys.argv[1],validate=True))
+        print(json.dumps(process(request),ensure_ascii=False))
     except Exception as exc:
         print(json.dumps(dict(error=str(exc)),ensure_ascii=False));sys.exit(1)

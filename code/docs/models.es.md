@@ -19,6 +19,78 @@ robar y fase. No ve las identidades de las cartas ocultas del rival. Se elige
 la mayor puntuación; estos valores **no son probabilidades**. Brisca tiene otra
 red NumPy que predice puntos netos de la próxima baza, no esta política de Shithead.
 
+## ¿Qué significan 52 → 32 → 1 y 78 → 32 → 1?
+
+La red recibe un vector para **cada acción legal candidata**. Las 32 unidades
+intermedias combinan esas entradas mediante `tanh`, cuyos resultados están entre
+−1 y 1. El **1 final** significa un único número de salida, no una nota sobre uno.
+Esa puntuación lineal no está limitada a ese intervalo: se compara con las demás
+jugadas permitidas para elegir la mayor.
+
+## ¿Qué información recibe cada modelo?
+
+Las 52 entradas de Base se distribuyen así, numeradas **desde uno**:
+
+| Posiciones | Información |
+| --- | --- |
+| 1–8 | Cantidades de cartas en ambas manos, visibles y ocultas restantes; tamaño del mazo y del montón |
+| 9–10 | Valor efectivo del montón y cantidad de cartas consecutivas del mismo valor impreso en su parte superior |
+| 11–13 | Fase actual: mano, visibles u ocultas |
+| 14–15 | Si la acción consiste en recoger o revelar una oculta |
+| 16–20 | Valor y cantidad de cartas propuestas; si su valor es 2 o 10 y si barre el montón |
+| 21–24 | Cantidad de especiales propias (2/3/10), valor medio de la mano y total de cartas restantes de cada jugador |
+| 25–51 | Indicador de preparación y dos grupos de 13 cantidades por valor: visibles propuestas y mano conservada; cero fuera de la preparación |
+| 52 | Si está activada la retirada automática de cuatro iguales en mano |
+
+Los valores se dividen por constantes en el [codificador de Base](../games/shithead/network.py).
+No son probabilidades. Durante la preparación, los grupos siguen el orden
+As, 2, …, Rey y las cantidades se dividen entre tres.
+
+**Estratega conserva esas 52 entradas y añade 26:**
+
+| Posiciones | Información nueva |
+| --- | --- |
+| 53–65 | Cuántas cartas de cada valor hay en la mano jugable, o en las visibles si ya no queda mano |
+| 66–78 | Cuántas cartas de cada valor conservaría tras la acción propuesta |
+
+Estos dos grupos siguen el orden **2, 3, 4, …, Rey, As** y dividen las cantidades
+entre cuatro. Con dos treses, la entrada actual del tres vale `0,5`. Si tira uno,
+la entrada de lo conservado vale `0,25`; si tira los dos, vale `0`. Así Estratega
+recibe explícitamente qué conserva al dividir un grupo; Base no tiene ese detalle
+durante el juego normal. En preparación describe la mano que quedaría; al recoger
+incluye el montón conocido. Se calcula **antes de robar cartas desconocidas,
+revelar ocultas o retirar cuatro iguales automáticamente**: no predice todo el turno.
+No revela la mano oculta del rival ni incorpora una memoria completa de las cartas
+ya jugadas. [Codificador de 78 entradas](../games/shithead/network_inventory.py).
+
+## Diferencia entre Estratega y Adaptativo
+
+**Estratega es la referencia fija de 78 entradas. Adaptativo es el modo que aprende
+con esa arquitectura**, partiendo del linaje más fuerte seleccionado de Estratega.
+Reciben las mismas variables, pero cambian sus pesos y su forma de actualizarse:
+
+- **Base / Fácil:** pesos conservados de 52 entradas (`initial_v6.npz`).
+- **Estratega / Difícil:** pesos fijos de 78 entradas (`estratega_v1.npz`).
+- **Adaptativo:** checkpoint local activo de 78 entradas. Una instalación nueva
+  parte de `taberrans_v1.npz`, descendiente congelado del linaje seleccionado;
+  no es una copia nueva del checkpoint Difícil original. Una instalación existente
+  conserva sus propias actualizaciones aceptadas.
+
+Al terminar una partida humana elegible contra Adaptativo, se guarda y se encola
+el reentrenamiento local **automáticamente**, sin pulsar ningún botón. Solo entran
+partidas contra el linaje seleccionado; las jugadas de ambos participantes generan
+ejemplos. Cuando hay una partida nueva elegible, se entrena con **todas las
+partidas elegibles acumuladas**, no solo con la última. Las ya procesadas no
+disparan otro entrenamiento por sí solas. Se ejecuta un entrenamiento cada vez. Si se aceptan los pesos nuevos,
+se usarán en una partida posterior, nunca a mitad de la actual. En Android, si se
+cierra el proceso, las partidas guardadas pendientes se procesan al volver a abrir.
+Si se llena el límite de historial, las partidas nuevas no se guardan ni entrenan.
+
+«Mejor modelo» se refiere al linaje elegido en la comparación siguiente.
+Adaptativo **no celebra un torneo después de cada partida humana**: acepta
+actualizaciones según el error de validación. Reentrenar puede mejorar el juego,
+pero no garantiza que cada checkpoint aceptado consiga más victorias.
+
 El entrenamiento reconstruye partidas completas, asigna objetivos según el
 resultado con descuento temporal y minimiza el error cuadrático medio (MSE)
 mediante Adam. El objetivo seleccionado es ganar +1, perder −1, tablas por

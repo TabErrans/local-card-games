@@ -1,44 +1,50 @@
-# Local Card Games
+# Local Card Games · source
 
-La primera APK Android y sus instrucciones están descritas en
-[android/README.md](android/README.md). Incluye el motor y la IA local.
+**English** · [Español](README.es.md)
 
-Haz doble clic en **Jugar** en el escritorio.
-También está disponible en el menú de aplicaciones. Todo funciona localmente.
+For installation, use the [project README](../README.md): double-click **Play**
+on Linux or **Play.cmd** on Windows. The [Android guide](android/README.md)
+explains APK installation and building. Games and learning run locally.
 
 ```text
-decks/              Creación común de barajas
-engine/             Barajado y comunicación local compartidos
+decks/       Shared card/deck definitions
+engine/      Shared shuffle, process bridge and historical data compatibility
 games/
-  brisca/           Reglas, red, entrenamiento y datos de brisca
-  shithead/         Reglas, red, entrenamiento y datos de Shithead
-interface/          Proyecto Godot, pantallas, imágenes y framework
-docs/               Instrucciones y notas
+  brisca/    Brisca rules, neural network, training and data
+  shithead/  Shithead rules, neural networks, training and data
+interface/   Godot scenes, controls, translations, images and card framework
+docs/        Guides and development notes
 ```
 
-Para abrir desde terminal, situado en esta carpeta:
+Run from this directory after installing Python, NumPy and Godot:
 
 ```sh
 godot --path interface
+python3 -m games.brisca.demo
+OPENBLAS_NUM_THREADS=1 python3 -m unittest discover
 ```
 
-Shithead incluye baraja francesa de 52 cartas y española de 40/48. El botón
-«Brisca / barajas» conserva el acceso a la brisca y al catálogo.
+**Shithead is the supported playable game.** Brisca remains an experimental
+agent playground for future development; its replay uses random agents and its
+neural-player prototype is separate.
 
-Antes de empezar puedes intercambiar cartas de mano y visibles. Pulsa una de cada
-grupo y confirma con «Empezar partida». La red también prepara sus visibles y
-aprende de esta fase.
+The shared deck API has English names and values:
 
-Reglas nuevas: **7 → 7 o menos**; **8 → mismo jugador debe continuar con 8 o más**.
-El 2, el 3 transparente y el 10 se pueden jugar siempre. Sin continuación válida, se recoge el montón.
-En española, la sota (10) quema. La española de 40 cartas no tiene ochos.
+```python
+from decks.deck import Card, deck
 
-Las partidas completas entrenan una versión nueva de la red en segundo plano.
-No se cambia el modelo durante una partida. No hay servidor ni API remota.
+french = deck("french", shuffle=True, seed=42)
+spanish = deck("spanish", include_eights_and_nines=True)
+print(french[0].suit, french[0].value)
+```
 
-Más detalles: [Shithead](docs/shithead.md), [interfaz](docs/interface.md).
+Each game defines its own card points, rank and rules. Shithead includes the
+French 52-card deck and Spanish 40/48-card decks. The initial swap phase is part
+of training. Base and Estratega are fixed opponents; Adaptive automatically
+learns from eligible completed human matches. Weights never change mid-match.
+See [model inputs and selection](docs/models.md).
 
-El selector **Variante** permite retirar automáticamente cuatro iguales de la mano,
-sin gastar turno ni barrer el montón. En mesa, cuatro consecutivas del mismo valor
-aportadas por ambos jugadores barren (1+3, 2+2, 1+2+1, etc.). Se conserva la opción
-Clásica. Ambas modalidades están incluidas en el entrenamiento local.
+Implementation identifiers, comments and new JSON fields use English. Spanish
+UI text lives in translation resources. Legacy field aliases, historical test
+fixtures, stable model IDs and existing filenames are retained where needed to
+read older installations; [compatibility details](docs/english-code.md).

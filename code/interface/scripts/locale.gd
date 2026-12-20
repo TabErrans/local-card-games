@@ -3,21 +3,21 @@ extends Node
 var language: String = "es"
 var mobile_view: bool = OS.get_name() == "Android"
 var messages: Dictionary = {}
+var spanish_messages: Dictionary = {}
 var table_view_state: Dictionary = {}
 
 func _ready() -> void:
 	messages = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/en.json"))
-	var translation = Translation.new()
-	translation.locale = "en"
-	for source in messages:
-		if source != "_phrases":
-			translation.add_message(source, messages[source])
-	TranslationServer.add_translation(translation)
+	spanish_messages = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/es.json"))
+	var english = Translation.new()
+	english.locale = "en"
 	var spanish = Translation.new()
 	spanish.locale = "es"
-	for source in messages:
+	for source in spanish_messages:
 		if source != "_phrases":
-			spanish.add_message(source, source)
+			english.add_message(source, source)
+			spanish.add_message(source, spanish_messages[source])
+	TranslationServer.add_translation(english)
 	TranslationServer.add_translation(spanish)
 	var config = ConfigFile.new()
 	if DisplayServer.get_name() != "headless" and config.load("user://interface.cfg") == OK:
@@ -35,16 +35,20 @@ func choose(code: String) -> void:
 		config.set_value("general", "language", language)
 		config.save("user://interface.cfg")
 
-func text(source: String) -> String:
-	if language == "es":
-		return source
-	if messages.has(source):
-		return messages[source]
-	# Engine messages contain card names and numbers. Translate their fixed phrases.
+func replace_phrases(source: String, phrases: Dictionary) -> String:
 	var result = source
-	for phrase in messages.get("_phrases", {}):
-		result = result.replace(phrase, messages._phrases[phrase])
+	var keys = phrases.keys()
+	keys.sort_custom(func(a, b): return a.length() > b.length())
+	for phrase in keys:
+		result = result.replace(phrase, phrases[phrase])
 	return result
+
+func text(source: String) -> String:
+	# Historical replay messages are normalized for display, without editing files.
+	var english = str(messages.get(source, replace_phrases(source, messages.get("_phrases", {}))))
+	if language == "en":
+		return english
+	return str(spanish_messages.get(english, replace_phrases(english, spanish_messages.get("_phrases", {}))))
 
 func python_command() -> String:
 	if OS.has_environment("CARD_PYTHON"):
@@ -56,11 +60,11 @@ func local_request(game: String, request: Dictionary) -> Dictionary:
 	if OS.get_name() == "Android":
 		if not Engine.has_singleton("LocalPython"):
 			return {"error": "Local Python runtime unavailable"}
-		result = JSON.parse_string(Engine.get_singleton("LocalPython").request(game, JSON.stringify(request)))
+		result = decode_json(Engine.get_singleton("LocalPython").request(game, JSON.stringify(request)))
 	else:
 		var output: Array = []
 		OS.execute(python_command(), PackedStringArray([ProjectSettings.globalize_path("res://run_bridge.py"), game, Marshalls.utf8_to_base64(JSON.stringify(request))]), output, true)
-		result = JSON.parse_string("".join(output))
+		result = decode_json("".join(output))
 	return result if result is Dictionary else {"error": "Invalid local engine response"}
 
 func apply_view(desktop: bool = false) -> void:
@@ -79,3 +83,8 @@ func choose_view(mobile: bool) -> void:
 		config.set_value("general", "mobile_view", mobile)
 		config.save("user://interface.cfg")
 	apply_view()
+
+const LegacySchema = preload("res://scripts/legacy_schema.gd")
+
+func decode_json(value: String):
+	return LegacySchema.normalize(JSON.parse_string(value))

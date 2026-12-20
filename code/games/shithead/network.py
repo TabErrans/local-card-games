@@ -1,94 +1,94 @@
-"""Valor de acciones con información pública: red NumPy 52 → 32 → 1."""
+"""Action values from public information: NumPy network 52 → 32 → 1."""
 from pathlib import Path
 import random
 import numpy as np
-from .rules import rango
+from .rules import card_rank
 
 BASE=Path(__file__).parent
-MODELO_BASE=BASE/'models'/'initial_v6.npz'
+BASE_MODEL=BASE/'models'/'initial_v6.npz'
 FEATURE_COUNT=52
 
 
-def entradas(v,a):
-    j=v['jugador'];rival=1-j;monton=v['monton']
-    tipo=a['tipo'];cs=a.get('cartas',[])
-    r=rango(cs[0]) if cs else 0
-    repetidas=0
-    if monton:
-        for c in reversed(monton):
-            if rango(c)!=rango(monton[-1]): break
-            repetidas+=1
-    quema=bool(cs and (r==10 or (monton and r==rango(monton[-1]) and repetidas+len(cs)>=4) or len(cs)==4))
-    if v.get("variante")=="auto_four" and r!=10:
-        owners=list(v.get("monton_jugadores",()))+[j]*len(cs)
-        quema=quema and len(set(owners[-4:]))>1
+def inputs(v,a):
+    j=v['player'];opponent=1-j;pile=v['pile']
+    kind=a['kind'];cs=a.get('cards',[])
+    r=card_rank(cs[0]) if cs else 0
+    repeated=0
+    if pile:
+        for c in reversed(pile):
+            if card_rank(c)!=card_rank(pile[-1]): break
+            repeated+=1
+    burns=bool(cs and (r==10 or (pile and r==card_rank(pile[-1]) and repeated+len(cs)>=4) or len(cs)==4))
+    if v.get('variant')=="auto_four" and r!=10:
+        owners=list(v.get('pile_owners',()))+[j]*len(cs)
+        burns=burns and len(set(owners[-4:]))>1
     # Copied effects use the existing action-rank features; burning was computed
     # above exclusively from printed ranks. Transparent mode is unchanged.
     if r==3 and v.get('three_mode')=='copy_effect':
         r=v.get('effective_rank') or r
     base=np.array([
-        len(v['mano'])/52,v['mano_rival']/52,len(v['visibles'][j])/3,len(v['visibles'][rival])/3,
-        sum(v['ocultas'][j])/3,sum(v['ocultas'][rival])/3,v['mazo']/34,len(monton)/52,
-        (v.get('effective_rank') or 0)/14 if 'effective_rank' in v else rango(monton[-1])/14 if monton else 0,min(repetidas,4)/4,
-        float(v['fase']=='mano'),float(v['fase']=='visibles'),float(v['fase']=='ocultas'),
-        float(tipo=='recoger'),float(tipo=='ciega'),r/14,len(cs)/4,float(r==2),float(r==10),float(quema),
-        sum(rango(c) in (2,3,10) for c in v['mano'])/4,
-        sum(rango(c) for c in v['mano'])/(14*max(1,len(v['mano']))),
-        v['restantes'][j]/52,v['restantes'][rival]/52,
+        len(v['hand'])/52,v['opponent_hand']/52,len(v['face_up'][j])/3,len(v['face_up'][opponent])/3,
+        sum(v['face_down'][j])/3,sum(v['face_down'][opponent])/3,v['stock']/34,len(pile)/52,
+        (v.get('effective_rank') or 0)/14 if 'effective_rank' in v else card_rank(pile[-1])/14 if pile else 0,min(repeated,4)/4,
+        float(v['phase']=='hand'),float(v['phase']=='face_up'),float(v['phase']=='face_down'),
+        float(kind=='pickup'),float(kind=='blind'),r/14,len(cs)/4,float(r==2),float(r==10),float(burns),
+        sum(card_rank(c) in (2,3,10) for c in v['hand'])/4,
+        sum(card_rank(c) for c in v['hand'])/(14*max(1,len(v['hand']))),
+        v['remaining'][j]/52,v['remaining'][opponent]/52,
     ],dtype=np.float32)
-    # Durante la preparación se evalúa la distribución final entre mano y mesa.
+    # During setup, evaluate the final distribution between hand and table.
     extra=np.zeros(27,dtype=np.float32)
-    if tipo=='preparar':
+    if kind=='setup':
         extra[0]=1
-        elegidas=set(a['visibles'])
-        conjunto=list(v['mano'])+list(v['visibles'][j])
-        for c in conjunto:
-            indice=(1 if c in elegidas else 14)+(1 if rango(c)==14 else rango(c))-1
-            extra[indice]+=1/3
-    return np.concatenate([base,extra,np.array([float(v.get("variante")=="auto_four")],dtype=np.float32)])
+        chosen_cards=set(a['face_up'])
+        combined=list(v['hand'])+list(v['face_up'][j])
+        for c in combined:
+            index=(1 if c in chosen_cards else 14)+(1 if card_rank(c)==14 else card_rank(c))-1
+            extra[index]+=1/3
+    return np.concatenate([base,extra,np.array([float(v.get('variant')=="auto_four")],dtype=np.float32)])
 
 
-def basico(v):
-    acciones=v['legales']
-    if v.get('preparando'):
-        disponibles=list(v['mano'])+list(v['visibles'][v['jugador']])
-        mejores=sorted(disponibles,key=lambda c:(rango(c) in (2,3,10),rango(c)),reverse=True)[:3]
-        return dict(tipo='preparar',visibles=sorted(mejores))
-    jugadas=[a for a in acciones if a['tipo']=='jugar']
-    if jugadas:
-        return min(jugadas,key=lambda a: (rango(a['cartas'][0]) in (2,3,10),rango(a['cartas'][0])-3*len(a['cartas']),-len(a['cartas'])))
-    return acciones[0]
+def basic(v):
+    actions=v['legal_actions']
+    if v.get('preparing'):
+        available=list(v['hand'])+list(v['face_up'][v['player']])
+        best_cards=sorted(available,key=lambda c:(card_rank(c) in (2,3,10),card_rank(c)),reverse=True)[:3]
+        return dict(kind='setup',face_up=sorted(best_cards))
+    plays=[a for a in actions if a['kind']=='play']
+    if plays:
+        return min(plays,key=lambda a: (card_rank(a['cards'][0]) in (2,3,10),card_rank(a['cards'][0])-3*len(a['cards']),-len(a['cards'])))
+    return actions[0]
 
 
-def aleatorio(v,rng):
-    jugadas=[a for a in v['legales'] if a['tipo']!='recoger']
-    return rng.choice(jugadas or v['legales'])
+def random_policy(v,rng):
+    plays=[a for a in v['legal_actions'] if a['kind']!='pickup']
+    return rng.choice(plays or v['legal_actions'])
 
 
-class Red:
-    def __init__(self,ruta=MODELO_BASE):
-        with np.load(ruta,allow_pickle=False) as m:
-            self.parametros=[m[k].copy() for k in ('w1','b1','w2','b2')]
+class Network:
+    def __init__(self,path=BASE_MODEL):
+        with np.load(path,allow_pickle=False) as m:
+            self.parameters=[m[k].copy() for k in ('w1','b1','w2','b2')]
 
-    def valores(self,x):
-        w1,b1,w2,b2=self.parametros
+    def values(self,x):
+        w1,b1,w2,b2=self.parameters
         return np.tanh(x@w1+b1)@w2+b2
 
-    def elegir(self,v):
-        # No recoger voluntariamente si existe una jugada: coincide con los datos simulados.
-        acciones=[a for a in v['legales'] if a['tipo']!='recoger'] or v['legales']
-        x=np.stack([entradas(v,a) for a in acciones])
-        return acciones[int(np.argmax(self.valores(x)))]
+    def choose(self,v):
+        # Do not voluntarily pick up when a play exists, matching simulated data.
+        actions=[a for a in v['legal_actions'] if a['kind']!='pickup'] or v['legal_actions']
+        x=np.stack([inputs(v,a) for a in actions])
+        return actions[int(np.argmax(self.values(x)))]
 
 
 def load_policy(path):
     """Load preserved 52-input models or inventory-aware 78-input models."""
-    model=Red(path)
-    width=model.parametros[0].shape[0]
+    model=Network(path)
+    width=model.parameters[0].shape[0]
     if width==52:return model
     if width==78:
-        from .network_inventory import Red as InventoryNetwork
+        from .network_inventory import Network as InventoryNetwork
         policy=InventoryNetwork.__new__(InventoryNetwork)
-        policy.parametros=model.parametros
+        policy.parameters=model.parameters
         return policy
     raise ValueError(f'Unsupported policy input count: {width}')

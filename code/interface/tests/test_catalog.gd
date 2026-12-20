@@ -1,33 +1,34 @@
 extends SceneTree
 
 func _initialize() -> void:
-	comprobar.call_deferred()
+	check.call_deferred()
 
-func comprobar() -> void:
-	var escena = load("res://scenes/brisca.tscn").instantiate()
-	root.add_child(escena)
-	current_scene = escena
+func check() -> void:
+	root.get_node("Locale").choose("en")
+	var scene = load("res://scenes/brisca.tscn").instantiate()
+	root.add_child(scene)
+	current_scene = scene
 	await process_frame
-	assert(escena.catalogo.get_card_count() == 40)
-	for indice in range(3):
-		escena.tipo.select(indice)
-		escena.mostrar_baraja()
-		assert(escena.catalogo.get_card_count() == [40,48,52][indice])
-		for carta in escena.catalogo._held_cards:
-			assert(carta.front_face_texture.texture != null)
+	assert(scene.catalog.get_card_count() == 40)
+	for index in range(3):
+		scene.kind.select(index)
+		scene.show_deck()
+		assert(scene.catalog.get_card_count() == [40,48,52][index])
+		for card in scene.catalog._held_cards:
+			assert(card.front_face_texture.texture != null)
 		await process_frame
-	escena.cambiar_modo("partida")
+	scene.change_mode("game")
 	for i in range(40):
-		escena.avanzar(1)
+		scene.advance(1)
 		await process_frame
-	assert(escena.paso == 40)
-	assert(escena.boton_play.disabled)
-	assert(escena.datos.estados[40].puntos[0] + escena.datos.estados[40].puntos[1] == 120)
-	escena.avanzar(-1)
-	assert(escena.paso == 39 and not escena.boton_play.disabled)
-	escena.reproducir()
-	assert(not escena.temporizador.is_stopped())
-	escena.pausar()
-	assert(escena.temporizador.is_stopped())
-	print("OK: 40/48/52 cartas con textura, 40 jugadas, avance/retroceso y reproducción.")
+	assert(scene.step == 40)
+	assert(scene.play_button.disabled)
+	assert(scene.data.states[40].points[0] + scene.data.states[40].points[1] == 120)
+	scene.advance(-1)
+	assert(scene.step == 39 and not scene.play_button.disabled)
+	scene.replay()
+	assert(not scene.timer.is_stopped())
+	scene.pause()
+	assert(scene.timer.is_stopped())
+	print("OK: textured 40/48/52-card decks, 40 moves, stepping and replay.")
 	quit()

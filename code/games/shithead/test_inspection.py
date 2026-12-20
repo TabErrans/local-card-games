@@ -1,14 +1,14 @@
 import unittest
-from .rules import Partida, starting_key, RULES
-from .network import Red, basico
+from .rules import Game, starting_key, RULES
+from .network import Network, basic
 from .inspection import inspect_game, inspect_decision, card_name
-from .bridge import procesar
-from .test_rules import id_carta, escenario
+from .bridge import process
+from .test_rules import card_id, scenario
 
 
 class InspectionTest(unittest.TestCase):
     def test_start_keys(self):
-        key=lambda ranks: starting_key([id_carta(r) for r in ranks])
+        key=lambda ranks: starting_key([card_id(r) for r in ranks])
         self.assertLess(key([4,4,4]),key([4,4,5]))
         self.assertLess(key([4,4,5]),key([4,5,6]))
         self.assertLess(key([4,5,6]),key([5,2,3]))
@@ -16,71 +16,71 @@ class InspectionTest(unittest.TestCase):
 
     def test_start_after_swaps_and_free_opening(self):
         for seed in range(40):
-            p=Partida(seed)
-            for _ in range(2):p.jugar(basico(p.observar(p.turno)))
-            keys=[starting_key(m) for m in p.manos]
-            if keys[0]!=keys[1]:self.assertEqual(p.turno,0 if keys[0]<keys[1] else 1)
-            self.assertEqual(p.start_info['winner'],p.turno)
-            for c in p.manos[p.turno]:
-                self.assertIn(dict(tipo='jugar',cartas=[c]),p.legales())
+            p=Game(seed)
+            for _ in range(2):p.play(basic(p.observe(p.turn)))
+            keys=[starting_key(m) for m in p.hands]
+            if keys[0]!=keys[1]:self.assertEqual(p.turn,0 if keys[0]<keys[1] else 1)
+            self.assertEqual(p.start_info['winner'],p.turn)
+            for c in p.hands[p.turn]:
+                self.assertIn(dict(kind='play',cards=[c]),p.legal_actions())
 
     def test_equal_combinations_are_reproducible(self):
         results=[]
         for _ in range(2):
-            p=Partida(7)
-            p.manos=[[id_carta(r,s) for r in (4,5,6)] for s in ('corazones','picas')]
+            p=Game(7)
+            p.hands=[[card_id(r,s) for r in (4,5,6)] for s in ('hearts','spades')]
             for _ in range(2):
-                p.jugar(dict(tipo='preparar',visibles=sorted(p.visibles[p.turno])))
+                p.play(dict(kind='setup',face_up=sorted(p.face_up[p.turn])))
             self.assertTrue(p.start_info['tie'])
-            results.append(p.turno)
+            results.append(p.turn)
         self.assertEqual(*results)
 
     def test_three_copies_value_not_extra_turn(self):
-        three=id_carta(3)
+        three=card_id(3)
         for previous in (7,8,1):
-            p=escenario([three,id_carta(5)],[id_carta(previous)])
-            p.jugar(dict(tipo='jugar',cartas=[three]))
-            self.assertEqual(p.turno,1)
-            self.assertEqual(p.valor_monton(),14 if previous==1 else previous)
-            self.assertEqual(p.supera(id_carta(6)),previous==7)
-            self.assertTrue(p.supera(id_carta(3,'picas')))
-        for pile in ([],[id_carta(2)],[id_carta(3,'picas')]):
-            p=escenario([three,id_carta(5)],pile)
-            p.jugar(dict(tipo='jugar',cartas=[three]))
-            self.assertTrue(p.supera(id_carta(4)))
+            p=scenario([three,card_id(5)],[card_id(previous)])
+            p.play(dict(kind='play',cards=[three]))
+            self.assertEqual(p.turn,1)
+            self.assertEqual(p.pile_rank(),14 if previous==1 else previous)
+            self.assertEqual(p.beats_pile(card_id(6)),previous==7)
+            self.assertTrue(p.beats_pile(card_id(3,'spades')))
+        for pile in ([],[card_id(2)],[card_id(3,'spades')]):
+            p=scenario([three,card_id(5)],pile)
+            p.play(dict(kind='play',cards=[three]))
+            self.assertTrue(p.beats_pile(card_id(4)))
 
     def test_transparent_chain_and_physical_four(self):
-        threes=[id_carta(3,s) for s in ('corazones','picas','treboles','diamantes')]
-        p=escenario([threes[2],id_carta(5)],[id_carta(1)]+threes[:2])
-        p.jugar(dict(tipo='jugar',cartas=[threes[2]]))
-        self.assertEqual(p.valor_monton(),14)
-        self.assertTrue(p.monton)
-        p=escenario([threes[3],id_carta(5)],threes[:3])
-        p.jugar(dict(tipo='jugar',cartas=[threes[3]]))
-        self.assertFalse(p.monton)
-        self.assertEqual(p.turno,0)
+        threes=[card_id(3,s) for s in ('hearts','spades','clubs','diamonds')]
+        p=scenario([threes[2],card_id(5)],[card_id(1)]+threes[:2])
+        p.play(dict(kind='play',cards=[threes[2]]))
+        self.assertEqual(p.pile_rank(),14)
+        self.assertTrue(p.pile)
+        p=scenario([threes[3],card_id(5)],threes[:3])
+        p.play(dict(kind='play',cards=[threes[3]]))
+        self.assertFalse(p.pile)
+        self.assertEqual(p.turn,0)
 
     def test_report_matches_real_policy_without_mutating_game(self):
-        p=Partida(20);network=Red();moves=[]
+        p=Game(20);network=Network();moves=[]
         for _ in range(12):
-            action=network.elegir(p.observar(p.turno))
-            if p.turno==1:
+            action=network.choose(p.observe(p.turn))
+            if p.turn==1:
                 before=repr(p.__dict__)
                 decision=inspect_decision(p,network,len(moves),action)
                 selected=next(r for r in decision['options'] if r['selected'])
                 self.assertEqual(selected['action'],action)
                 self.assertTrue(selected['played'])
                 self.assertEqual(before,repr(p.__dict__))
-            moves.append(action);p.jugar(action)
-        report=inspect_game(Partida,20,'francesa',moves,network,'inicial',RULES)
-        self.assertEqual(report['current'],[[card_name(c) for c in m] for m in p.manos])
+            moves.append(action);p.play(action)
+        report=inspect_game(Game,20,'french',moves,network,'initial',RULES)
+        self.assertEqual(report['current'],[[card_name(c) for c in m] for m in p.hands])
         self.assertEqual(report['start'],p.start_info)
-        normal=procesar(dict(semilla=20,movimientos=moves),guardar=False)
-        dev=procesar(dict(semilla=20,movimientos=moves,accion='developer'),guardar=False)
+        normal=process(dict(seed=20,moves=moves),save=False)
+        dev=process(dict(seed=20,moves=moves,action='developer'),save=False)
         self.assertEqual(dev,report)
         self.assertNotIn('current',normal)
-        self.assertNotIn('ocultas',dev)
-        self.assertNotIn('mazo',dev)
+        self.assertNotIn('face_down',dev)
+        self.assertNotIn('stock',dev)
 
 
 if __name__=='__main__':unittest.main()

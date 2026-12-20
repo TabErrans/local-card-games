@@ -1,128 +1,129 @@
 extends SceneTree
 
 func _initialize() -> void:
-	comprobar.call_deferred()
+	check.call_deferred()
 
-func comprobar() -> void:
-	var escena = load("res://scenes/shithead.tscn").instantiate()
-	root.add_child(escena)
-	current_scene = escena
+func check() -> void:
+	root.get_node("Locale").choose("en")
+	var scene = load("res://scenes/shithead.tscn").instantiate()
+	root.add_child(scene)
+	current_scene = scene
 	await process_frame
-	escena.temporizador.stop()
-	escena.semilla = 800000
-	escena.movimientos = []
-	escena.solicitar("estado")
-	assert(escena.vivo.turno == 0)
-	assert(escena.vivo.mano.size() == 3)
-	assert(escena.zonas.visibles.position.x == escena.zonas.ocultas.position.x)
-	assert(escena.zonas.visibles.position.y < escena.zonas.ocultas.position.y)
-	assert(escena.zonas.visibles.z_index > escena.zonas.ocultas.z_index)
-	assert(escena.zonas.rival_visibles.z_index > escena.zonas.rival_ocultas.z_index)
-	assert(escena.zonas.mano.columnas == 9)
-	assert(not escena.recoger.visible)
-	assert(escena.mazo_contador.text == "%d por robar" % int(escena.vivo.mazo))
-	escena.mostrar_mazo.button_pressed = false
-	assert(not escena.mazo_visual.visible)
-	escena.mostrar_mazo.button_pressed = true
-	assert(escena.mazo_visual.visible)
-	assert(not escena.selector_baraja.is_visible_in_tree())
-	escena.menu.popup()
+	scene.timer.stop()
+	scene.seed = 800000
+	scene.moves = []
+	scene.request_action("state")
+	assert(scene.live.turn == 0)
+	assert(scene.live.hand.size() == 3)
+	assert(scene.zones.face_up.position.x == scene.zones.face_down.position.x)
+	assert(scene.zones.face_up.position.y < scene.zones.face_down.position.y)
+	assert(scene.zones.face_up.z_index > scene.zones.face_down.z_index)
+	assert(scene.zones.opponent_face_up.z_index > scene.zones.opponent_face_down.z_index)
+	assert(scene.zones.hand.columns == 9)
+	assert(not scene.pickup.visible)
+	assert(scene.stock_counter.text == "%d left to draw" % int(scene.live.stock))
+	scene.show_stock.button_pressed = false
+	assert(not scene.stock_view.visible)
+	scene.show_stock.button_pressed = true
+	assert(scene.stock_view.visible)
+	assert(not scene.deck_selector.is_visible_in_tree())
+	scene.menu.popup()
 	await process_frame
-	assert(escena.selector_baraja.is_visible_in_tree())
-	escena.menu.hide()
-	assert(escena.zonas.rival_ocultas.get_card_count() == 3)
-	assert(escena.vivo.preparando)
-	assert(not escena.jugar.disabled)
-	assert(escena.jugar.text == "Colocar cartas")
-	assert(not escena.mensaje.visible and not escena.turno.visible)
-	escena.jugar_seleccion()
-	assert(escena.movimientos.is_empty())
-	assert(escena.jugar.text == "Empezar  ▶")
-	var mano_original = int(escena.vivo.mano[0].id)
-	var visible_original = int(escena.vivo.visibles[0][0].id)
-	escena.seleccionar("mano", escena.vivo.mano[0])
-	escena.seleccionar("visibles", escena.vivo.visibles[0][0])
-	assert(int(escena.vivo.mano[0].id) == visible_original)
-	assert(int(escena.vivo.visibles[0][0].id) == mano_original)
-	escena.jugar_seleccion()
-	escena.temporizador.stop()
-	assert(escena.movimientos.size() == 1)
-	assert(escena.movimientos[0].tipo == "preparar")
-	assert(escena.vivo.preparando)
-	escena.solicitar("agente")
-	escena.temporizador.stop()
-	assert(escena.movimientos.size() == 2)
-	assert(not escena.vivo.preparando)
-	escena.abrir_developer()
-	assert(escena.developer_window.visible)
-	assert(not escena.developer_window.training.text.is_empty())
-	assert(escena.temporizador.is_stopped())
-	assert(escena.developer_window.report.initial.size() == 2)
-	assert(escena.developer_window.report.start.winner == escena.vivo.turno)
-	assert(not escena.developer_window.report.decisions.is_empty())
-	escena.developer_window.close_requested.emit()
-	escena.temporizador.stop()
-	while escena.vivo.turno == 1:
-		escena.solicitar("agente")
-		escena.temporizador.stop()
-	var antes = escena.movimientos.size()
-	var accion = escena.vivo.legales[0]
-	for id in accion.cartas:
-		for info in escena.vivo.mano:
+	assert(scene.deck_selector.is_visible_in_tree())
+	scene.menu.hide()
+	assert(scene.zones.opponent_face_down.get_card_count() == 3)
+	assert(scene.live.preparing)
+	assert(not scene.play.disabled)
+	assert(scene.play.text == "Arrange cards")
+	assert(not scene.message.visible and not scene.turn.visible)
+	scene.play_selection()
+	assert(scene.moves.is_empty())
+	assert(scene.play.text == "Start  ▶")
+	var hand_original = int(scene.live.hand[0].id)
+	var visible_original = int(scene.live.face_up[0][0].id)
+	scene.select_card("hand", scene.live.hand[0])
+	scene.select_card("face_up", scene.live.face_up[0][0])
+	assert(int(scene.live.hand[0].id) == visible_original)
+	assert(int(scene.live.face_up[0][0].id) == hand_original)
+	scene.play_selection()
+	scene.timer.stop()
+	assert(scene.moves.size() == 1)
+	assert(scene.moves[0].kind == "setup")
+	assert(scene.live.preparing)
+	scene.request_action("agent")
+	scene.timer.stop()
+	assert(scene.moves.size() == 2)
+	assert(not scene.live.preparing)
+	scene.open_developer()
+	assert(scene.developer_window.visible)
+	assert(not scene.developer_window.training.text.is_empty())
+	assert(scene.timer.is_stopped())
+	assert(scene.developer_window.report.initial.size() == 2)
+	assert(scene.developer_window.report.start.winner == scene.live.turn)
+	assert(not scene.developer_window.report.decisions.is_empty())
+	scene.developer_window.close_requested.emit()
+	scene.timer.stop()
+	while scene.live.turn == 1:
+		scene.request_action("agent")
+		scene.timer.stop()
+	var before = scene.moves.size()
+	var action = scene.live.legal_actions[0]
+	for id in action.cards:
+		for info in scene.live.hand:
 			if info.id == id:
-				escena.seleccionar("mano", info)
-	assert(not escena.jugar.disabled)
-	escena.jugar_seleccion()
-	escena.temporizador.stop()
-	assert(escena.movimientos.size() == antes + 1)
-	for baraja in ["espanola", "espanola48"]:
-		escena.baraja_actual = baraja
-		escena.semilla = 800002
-		escena.movimientos = []
-		escena.solicitar("estado")
-		assert(escena.vivo.baraja == baraja)
-		assert(escena.vivo.mazo == (22 if baraja == "espanola" else 30))
-		for info in escena.vivo.mano:
-			assert(info.imagen.begins_with("res://assets/spanish/"))
-	escena.vivo.terminada = true
-	escena.selector_variante.select(1)
-	escena.cambiar_variante(1)
-	escena.temporizador.stop()
-	assert(escena.vivo.variante == "auto_four")
-	assert(escena.vivo.preparando)
-	escena.abrir_developer()
-	assert(escena.developer_window.report.variante == "auto_four")
-	escena.developer_window.close_requested.emit()
-	escena.temporizador.stop()
-	escena.vivo.terminada = true
-	escena.cambiar_tres(1)
-	assert(escena.vivo.three_mode == "copy_effect")
-	assert(escena.jugar.text == "Colocar cartas")
-	escena.vivo.terminada = true
-	escena.cambiar_dificultad(1)
-	escena.temporizador.stop()
-	assert(escena.vivo.modelo == "estratega_v1")
-	assert(escena.vivo.opponent_name == "Estratega")
-	escena.abrir_developer()
-	assert("542" in escena.developer_window.ranking.text)
-	assert("286" in escena.developer_window.ranking.text)
-	escena.developer_window.close_requested.emit()
-	escena.temporizador.stop()
-	escena.vivo.preparando = false
-	escena.vivo.repetitions = 2
-	escena.vivo.can_claim_block = false
-	escena.actualizar_botones()
-	assert(escena.bloquear.visible and escena.bloquear.disabled)
-	escena.vivo.repetitions = 3
-	escena.vivo.can_claim_block = true
-	escena.actualizar_botones()
-	assert(not escena.bloquear.disabled)
-	escena.vivo.terminada = true
-	escena.vivo.bloqueada = true
-	escena.vivo.ganador = null
-	escena.mostrar()
-	assert(escena.turno.text == "Tablas por bloqueo · nadie gana")
-	assert(escena.jugar.text == "Volver a jugar  ↻")
-	assert(not escena.bloquear.visible)
-	print("OK: intercambio inicial, confirmación, preparación neuronal, jugadas y tres barajas.")
+				scene.select_card("hand", info)
+	assert(not scene.play.disabled)
+	scene.play_selection()
+	scene.timer.stop()
+	assert(scene.moves.size() == before + 1)
+	for deck in ["spanish", "spanish48"]:
+		scene.current_deck = deck
+		scene.seed = 800002
+		scene.moves = []
+		scene.request_action("state")
+		assert(scene.live.deck == deck)
+		assert(scene.live.stock == (22 if deck == "spanish" else 30))
+		for info in scene.live.hand:
+			assert(info.image.begins_with("res://assets/spanish/"))
+	scene.live.finished = true
+	scene.variant_selector.select(1)
+	scene.change_variant(1)
+	scene.timer.stop()
+	assert(scene.live.variant == "auto_four")
+	assert(scene.live.preparing)
+	scene.open_developer()
+	assert(scene.developer_window.report.variant == "auto_four")
+	scene.developer_window.close_requested.emit()
+	scene.timer.stop()
+	scene.live.finished = true
+	scene.change_three(1)
+	assert(scene.live.three_mode == "copy_effect")
+	assert(scene.play.text == "Arrange cards")
+	scene.live.finished = true
+	scene.change_difficulty(1)
+	scene.timer.stop()
+	assert(scene.live.model == "estratega_v1")
+	assert(scene.live.opponent_name == "Estratega")
+	scene.open_developer()
+	assert("542" in scene.developer_window.ranking.text)
+	assert("286" in scene.developer_window.ranking.text)
+	scene.developer_window.close_requested.emit()
+	scene.timer.stop()
+	scene.live.preparing = false
+	scene.live.repetitions = 2
+	scene.live.can_claim_block = false
+	scene.update_buttons()
+	assert(scene.block.visible and scene.block.disabled)
+	scene.live.repetitions = 3
+	scene.live.can_claim_block = true
+	scene.update_buttons()
+	assert(not scene.block.disabled)
+	scene.live.finished = true
+	scene.live.blocked = true
+	scene.live.winner = null
+	scene.render_state()
+	assert(scene.turn.text == "Draw by repetition · no winner")
+	assert(scene.play.text == "Play again  ↻")
+	assert(not scene.block.visible)
+	print("OK: initial swaps, confirmation, neural setup, moves and three decks.")
 	quit()

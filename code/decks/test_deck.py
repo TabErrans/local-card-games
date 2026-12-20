@@ -1,26 +1,26 @@
 import unittest
-from decks.deck import baraja
+from decks.deck import deck
 
 
-class BarajasTest(unittest.TestCase):
-    def test_composicion(self):
-        for tipo, completa, total in [('espanola', False, 40), ('espanola', True, 48), ('francesa', False, 52)]:
-            cartas = baraja(tipo, incluir_ochos_y_nueves=completa)
-            self.assertEqual(len(cartas), total)
-            self.assertEqual(len(set(cartas)), total)
-            self.assertEqual(len({c.palo for c in cartas}), 4)
-        self.assertNotIn(8, {c.valor for c in baraja()})
+class DecksTest(unittest.TestCase):
+    def test_composition(self):
+        for kind, full, total in [('spanish', False, 40), ('spanish', True, 48), ('french', False, 52)]:
+            cards = deck(kind, include_eights_and_nines=full)
+            self.assertEqual(len(cards), total)
+            self.assertEqual(len(set(cards)), total)
+            self.assertEqual(len({c.suit for c in cards}), 4)
+        self.assertNotIn(8, {c.value for c in deck()})
 
-    def test_independencia_y_mezcla(self):
-        original = baraja()
-        otra = baraja()
-        otra.pop()
+    def test_independence_and_shuffling(self):
+        original = deck()
+        other = deck()
+        other.pop()
         self.assertEqual(len(original), 40)
-        mezclada = baraja(mezclar=True, semilla=42)
-        self.assertEqual(set(mezclada), set(original))
-        self.assertEqual(mezclada, baraja(mezclar=True, semilla=42))
-        self.assertNotEqual(mezclada, original)
+        shuffled_deck = deck(shuffle=True, seed=42)
+        self.assertEqual(set(shuffled_deck), set(original))
+        self.assertEqual(shuffled_deck, deck(shuffle=True, seed=42))
+        self.assertNotEqual(shuffled_deck, original)
 
-    def test_tipo_invalido(self):
+    def test_invalid_kind(self):
         with self.assertRaises(ValueError):
-            baraja('desconocida')
+            deck('unknown')

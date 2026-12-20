@@ -1,36 +1,36 @@
-"""Convierte partidas completas en ejemplos con resultado y progreso."""
+"""Convert completed matches to examples with outcome and progress targets."""
 import numpy as np
-from .rules import Partida, RULES
-from .rules_v6 import Partida as PartidaV6
-from .rules_v7 import Partida as PartidaV7
+from .rules import Game, RULES
+from .rules_v6 import Game as GameV6
+from .rules_v7 import Game as GameV7
 
 COMPATIBLE_RULES=(RULES,"automatic-pickup-v7","seven-inclusive-v6")
-from .network import entradas
+from .network import inputs
 
 
-def ejemplos_partida(semilla,movimientos,tipo="francesa",variante="classic",three_mode="transparent",rules=RULES,encoder=entradas,objective="progress"):
+def match_examples(seed,moves,kind='french',variant="classic",three_mode="transparent",rules=RULES,encoder=inputs,objective="progress"):
     if objective not in ("progress","terminal_draw_01"):raise ValueError("Unknown training objective")
     if rules not in COMPATIBLE_RULES:raise ValueError('Unsupported training rules')
-    if rules=='seven-inclusive-v6':p=PartidaV6(semilla,tipo,variante)
+    if rules=='seven-inclusive-v6':p=GameV6(seed,kind,variant)
     else:
-        cls=PartidaV7 if rules=='automatic-pickup-v7' else Partida
-        p=cls(semilla,tipo,variante,three_mode=three_mode)
-    trayectorias=[[],[]]
-    for a in movimientos:
-        if a['tipo']=='bloqueo':
-            p.jugar(a)
+        cls=GameV7 if rules=='automatic-pickup-v7' else Game
+        p=cls(seed,kind,variant,three_mode=three_mode)
+    trajectories=[[],[]]
+    for a in moves:
+        if a['kind']=='blocked':
+            p.play(a)
             continue
-        j=p.turno;v=p.observar(j);antes=p.restantes(j)
-        x=encoder(v,a);p.jugar(a)
-        # Progreso propio. Ganar/perder solo se incorpora al terminar la partida.
-        recompensa=.04*(antes-p.restantes(j))
-        trayectorias[j].append((x,recompensa))
-    if not p.terminada: raise ValueError('Solo se entrenan partidas terminadas')
+        j=p.turn;v=p.observe(j);before=p.remaining(j)
+        x=encoder(v,a);p.play(a)
+        # Own progress. Win/loss is included only when the match ends.
+        reward=.04*(before-p.remaining(j))
+        trajectories[j].append((x,reward))
+    if not p.finished: raise ValueError('Only completed matches are used for training')
     xs=[];ys=[]
-    for j,trayectoria in enumerate(trayectorias):
-        retorno=(-.1 if objective=='terminal_draw_01' else 0.0) if getattr(p,'bloqueada',False) else 1.0 if p.ganador==j else -1.0
-        for x,recompensa in reversed(trayectoria):
-            if objective=="progress":retorno=recompensa+.97*retorno
-            xs.append(x);ys.append(retorno)
-            if objective=="terminal_draw_01":retorno*=.97
+    for j,trajectory in enumerate(trajectories):
+        return_value=(-.1 if objective=='terminal_draw_01' else 0.0) if getattr(p,'blocked',False) else 1.0 if p.winner==j else -1.0
+        for x,reward in reversed(trajectory):
+            if objective=="progress":return_value=reward+.97*return_value
+            xs.append(x);ys.append(return_value)
+            if objective=="terminal_draw_01":return_value*=.97
     return np.array(xs,dtype=np.float32),np.array(ys,dtype=np.float32)[:,None]
