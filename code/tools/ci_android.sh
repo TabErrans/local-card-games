@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK path is required}}"
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 # GitHub-hosted Linux only: require KVM, never fall back to slow software emulation.
 test -e /dev/kvm
 sudo chmod 666 /dev/kvm
