@@ -16,8 +16,9 @@ GitHub Actions runs these checks:
   replace manual testing of the graphical interface.
 - **Android:** build ARM64 and x86_64 APKs, install on a KVM emulator, open the
   game with embedded Python/NumPy, capture a screenshot, and reopen the app.
-  The emulator uses two CPU cores, 2.5 GiB of RAM and a 2 GiB userdata partition
-  on GitHub's runner, not the developer's computer.
+  The emulator uses two CPU cores, 2.5 GiB of RAM and a 6 GiB userdata partition
+  on GitHub's runner, not the developer's computer. The job removes the unused
+  .NET installation from that disposable runner to make space for the system image.
 
 Jobs have time limits and retain packages and logs for seven days. Private
 repository runs may consume the owner's Actions allowance. This project does

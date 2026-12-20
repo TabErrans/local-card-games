@@ -98,8 +98,6 @@ jobs:
           sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
           export CARDS_BUILD_PYTHON="$(command -v python)"
           gradle -p android assemblePhoneDebug assembleEmulatorDebug
-      - name: Install and boot Android on KVM
-        run: bash tools/ci_android.sh
       - name: Android test APK
         uses: actions/upload-artifact@v7
         with:
@@ -107,6 +105,14 @@ jobs:
           path: code/android/app/build/outputs/apk/phone/debug/*.apk
           retention-days: 7
           if-no-files-found: error
+      - name: Install and boot Android on KVM
+        run: |
+          # Only the disposable GitHub Linux runner: .NET is unused by this job.
+          test "$GITHUB_ACTIONS" = true
+          test "$RUNNER_OS" = Linux
+          sudo rm -rf /usr/share/dotnet
+          df -h "$RUNNER_TEMP"
+          bash tools/ci_android.sh
       - name: Android logs and screenshot
         if: always()
         uses: actions/upload-artifact@v7

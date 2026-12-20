@@ -14,16 +14,16 @@ sudo chmod 666 /dev/kvm
 mkdir -p reports/ci-android
 sdkmanager 'emulator' 'platform-tools' 'system-images;android-35;default;x86_64' > reports/ci-android/sdk.log 2>&1
 echo no | avdmanager create avd --name cards-ci --path "$ANDROID_AVD_HOME/cards-ci.avd" --package 'system-images;android-35;default;x86_64' --device pixel_7
-# The device profile defaults to a large userdata partition. This smoke test
-# only installs one game; cap it before the first boot on the hosted runner.
+# This system image requires a 6 GiB userdata image even if a smaller size is
+# requested. The workflow frees unused runner software before starting it.
 python - <<'PY'
 import os
 from pathlib import Path
 config = Path(os.environ['ANDROID_AVD_HOME']) / 'cards-ci.avd/config.ini'
 settings = dict(line.split('=', 1) for line in config.read_text().splitlines() if '=' in line)
-settings.update({'disk.dataPartition.size': '2G', 'hw.sdCard': 'no', 'hw.ramSize': '2560'})
+settings.update({'disk.dataPartition.size': '6G', 'hw.sdCard': 'no', 'hw.ramSize': '2560'})
 config.write_text(''.join(f'{key}={value}\n' for key, value in settings.items()))
-print('Emulator userdata limited to 2 GiB; RAM 2560 MiB; two CPU cores.')
+print('Emulator userdata 6 GiB; RAM 2560 MiB; two CPU cores.')
 PY
 df -h "$ANDROID_AVD_HOME"
 "$ANDROID_HOME/emulator/emulator" -list-avds | tee reports/ci-android/avds.txt
