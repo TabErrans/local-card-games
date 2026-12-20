@@ -2,18 +2,35 @@
 set -euo pipefail
 export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK path is required}}"
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+# Keep avdmanager and emulator on the same configuration paths across SDK versions.
+# https://developer.android.com/tools/variables
+export ANDROID_USER_HOME="${RUNNER_TEMP:-/tmp}/cards-android-user"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 # GitHub-hosted Linux only: require KVM, never fall back to slow software emulation.
 test -e /dev/kvm
 sudo chmod 666 /dev/kvm
 mkdir -p reports/ci-android
 sdkmanager 'emulator' 'platform-tools' 'system-images;android-35;default;x86_64' > reports/ci-android/sdk.log 2>&1
-echo no | avdmanager create avd --name cards-ci --package 'system-images;android-35;default;x86_64' --device pixel_7
+echo no | avdmanager create avd --name cards-ci --path "$ANDROID_AVD_HOME/cards-ci.avd" --package 'system-images;android-35;default;x86_64' --device pixel_7
+"$ANDROID_HOME/emulator/emulator" -list-avds | tee reports/ci-android/avds.txt
+grep -qx cards-ci reports/ci-android/avds.txt
+adb start-server
 "$ANDROID_HOME/emulator/emulator" -avd cards-ci -accel on -memory 2048 -cores 2 \
   -gpu swiftshader_indirect -no-window -no-audio -no-snapshot -no-boot-anim \
   > reports/ci-android/emulator.log 2>&1 &
 emulator_pid=$!
 trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
-timeout 90 adb wait-for-device
+for attempt in $(seq 1 90); do
+  if ! kill -0 "$emulator_pid" 2>/dev/null; then
+    cat reports/ci-android/emulator.log
+    exit 1
+  fi
+  if adb get-state 2>/dev/null | grep -qx device; then break; fi
+  sleep 1
+done
+adb get-state | grep -qx device
 for attempt in $(seq 1 60); do
   if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
   sleep 3
