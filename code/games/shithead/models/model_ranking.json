@@ -1,0 +1,27 @@
+{
+  "title": "Base vs Estratega",
+  "rules": "blocked-faceup-v8",
+  "games": 1000,
+  "max_turns": 1200,
+  "paired_seeds": true,
+  "truncated": 172,
+  "scope": "Mixed decks and variants; completed games determine win rate. Not an Elo rating.",
+  "models": [
+    {
+      "id": "estratega_v1",
+      "name": "Estratega",
+      "difficulty": "hard",
+      "wins": 542,
+      "losses": 286,
+      "sha256": "6c35fae219d26d237f6ac3b971dc94f87314e2c18a471954006f6a8aa2955856"
+    },
+    {
+      "id": "inicial",
+      "name": "Base",
+      "difficulty": "easy",
+      "wins": 286,
+      "losses": 542,
+      "sha256": "9317ea9bdd2c080ea85dafb4f986234392e1995bf668deadd1b72a1e28922363"
+    }
+  ]
+}

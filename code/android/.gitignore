@@ -1,0 +1,13 @@
+.gradle/
+build/
+__pycache__/
+*.pyc
+local.properties
+generated/
+app/build/
+app/src/main/assets/
+app/src/main/res/drawable/play_icon.png
+app/src/main/python/engine.zip
+*.keystore
+*.jks
+.signing/

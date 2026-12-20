@@ -1,0 +1,7 @@
+{
+  "model": "taberrans_v1",
+  "family": "inventory",
+  "objective": "terminal_draw_01",
+  "sha256": "ad53103bf88e8061d328817c4c3c271d30d865b99cc9be05b6bf8e38923e52b1",
+  "description": "Frozen seed policy for new TabErrans installations. No personal match history included."
+}

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.runtime/
+interface/.godot/
+games/*/data/
+games/*/models/*/
+games/*/models/aprendido-*
+games/brisca/modelos/
+reports/clean-install/
+dist/
+Jugar
+Play Cards.desktop

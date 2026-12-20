@@ -1,0 +1,267 @@
+{
+  "objetivo": "Puntos netos de la pr\u00f3xima baza / 22; no optimiza el resultado completo de partida",
+  "partidas_entrenamiento": 10000,
+  "partidas_validacion": 500,
+  "ejemplos": 400000,
+  "mse_constante_cero": 0.13754380165289257,
+  "historial": [
+    {
+      "epoca": 0,
+      "validacion_mse": 0.25665813678550214
+    },
+    {
+      "epoca": 1,
+      "validacion_mse": 0.08150559905179386
+    },
+    {
+      "epoca": 2,
+      "validacion_mse": 0.06097121083213834
+    },
+    {
+      "epoca": 3,
+      "validacion_mse": 0.05603844467981387
+    },
+    {
+      "epoca": 4,
+      "validacion_mse": 0.05493749719547598
+    },
+    {
+      "epoca": 5,
+      "validacion_mse": 0.05453141765926477
+    },
+    {
+      "epoca": 6,
+      "validacion_mse": 0.054295433300812816
+    },
+    {
+      "epoca": 7,
+      "validacion_mse": 0.05438002874558833
+    },
+    {
+      "epoca": 8,
+      "validacion_mse": 0.05419468574134621
+    },
+    {
+      "epoca": 9,
+      "validacion_mse": 0.05391789643839663
+    },
+    {
+      "epoca": 10,
+      "validacion_mse": 0.05390824974758749
+    },
+    {
+      "epoca": 11,
+      "validacion_mse": 0.054101501356313475
+    },
+    {
+      "epoca": 12,
+      "validacion_mse": 0.05407115572096834
+    },
+    {
+      "epoca": 13,
+      "validacion_mse": 0.05408243514529506
+    },
+    {
+      "epoca": 14,
+      "validacion_mse": 0.05387709704970307
+    },
+    {
+      "epoca": 15,
+      "validacion_mse": 0.053675060905811305
+    },
+    {
+      "epoca": 16,
+      "validacion_mse": 0.0537438713776039
+    },
+    {
+      "epoca": 17,
+      "validacion_mse": 0.053748665121898784
+    },
+    {
+      "epoca": 18,
+      "validacion_mse": 0.05369900812454396
+    },
+    {
+      "epoca": 19,
+      "validacion_mse": 0.053649600827256415
+    },
+    {
+      "epoca": 20,
+      "validacion_mse": 0.0536588418670945
+    },
+    {
+      "epoca": 21,
+      "validacion_mse": 0.05383380796857905
+    },
+    {
+      "epoca": 22,
+      "validacion_mse": 0.05358937494076854
+    },
+    {
+      "epoca": 23,
+      "validacion_mse": 0.05359280345121068
+    },
+    {
+      "epoca": 24,
+      "validacion_mse": 0.053559799356186884
+    },
+    {
+      "epoca": 25,
+      "validacion_mse": 0.05358918365662571
+    },
+    {
+      "epoca": 26,
+      "validacion_mse": 0.0536411240662929
+    },
+    {
+      "epoca": 27,
+      "validacion_mse": 0.053816090554179075
+    },
+    {
+      "epoca": 28,
+      "validacion_mse": 0.053673052001908084
+    },
+    {
+      "epoca": 29,
+      "validacion_mse": 0.05356870107171883
+    },
+    {
+      "epoca": 30,
+      "validacion_mse": 0.053532665700984944
+    },
+    {
+      "epoca": 31,
+      "validacion_mse": 0.05362489802073553
+    },
+    {
+      "epoca": 32,
+      "validacion_mse": 0.053717496652792365
+    },
+    {
+      "epoca": 33,
+      "validacion_mse": 0.053490893663672656
+    },
+    {
+      "epoca": 34,
+      "validacion_mse": 0.05348949406198625
+    },
+    {
+      "epoca": 35,
+      "validacion_mse": 0.05356318211441694
+    },
+    {
+      "epoca": 36,
+      "validacion_mse": 0.05356701718532793
+    },
+    {
+      "epoca": 37,
+      "validacion_mse": 0.05369301629396696
+    },
+    {
+      "epoca": 38,
+      "validacion_mse": 0.05395630375397993
+    },
+    {
+      "epoca": 39,
+      "validacion_mse": 0.053648926809925106
+    },
+    {
+      "epoca": 40,
+      "validacion_mse": 0.05356081826669514
+    },
+    {
+      "epoca": 41,
+      "validacion_mse": 0.05348061417356016
+    },
+    {
+      "epoca": 42,
+      "validacion_mse": 0.05358559709084152
+    },
+    {
+      "epoca": 43,
+      "validacion_mse": 0.05349082588582781
+    },
+    {
+      "epoca": 44,
+      "validacion_mse": 0.05356720004280456
+    },
+    {
+      "epoca": 45,
+      "validacion_mse": 0.053635160985311674
+    },
+    {
+      "epoca": 46,
+      "validacion_mse": 0.053492569395967055
+    },
+    {
+      "epoca": 47,
+      "validacion_mse": 0.05346366195826064
+    },
+    {
+      "epoca": 48,
+      "validacion_mse": 0.0536691359581799
+    },
+    {
+      "epoca": 49,
+      "validacion_mse": 0.05365740646014319
+    },
+    {
+      "epoca": 50,
+      "validacion_mse": 0.05362139141302223
+    },
+    {
+      "epoca": 51,
+      "validacion_mse": 0.05352842050113651
+    },
+    {
+      "epoca": 52,
+      "validacion_mse": 0.05381118176640641
+    },
+    {
+      "epoca": 53,
+      "validacion_mse": 0.05351797799642491
+    },
+    {
+      "epoca": 54,
+      "validacion_mse": 0.05357921007838006
+    },
+    {
+      "epoca": 55,
+      "validacion_mse": 0.0534983326123528
+    },
+    {
+      "epoca": 56,
+      "validacion_mse": 0.053459922665564784
+    },
+    {
+      "epoca": 57,
+      "validacion_mse": 0.05353675048392049
+    },
+    {
+      "epoca": 58,
+      "validacion_mse": 0.05365256307333366
+    },
+    {
+      "epoca": 59,
+      "validacion_mse": 0.05348267432909397
+    },
+    {
+      "epoca": 60,
+      "validacion_mse": 0.05352175669857093
+    }
+  ],
+  "evaluacion": {
+    "aleatorio": {
+      "partidas": 300,
+      "victorias": 244,
+      "empates": 2,
+      "puntos_medios": 76.87666666666667
+    },
+    "basico": {
+      "partidas": 300,
+      "victorias": 93,
+      "empates": 7,
+      "puntos_medios": 53.28333333333333
+    }
+  }
+}

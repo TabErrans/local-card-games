@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
+
+def signingFile = rootProject.file('.signing/signing.properties')
+def signingValues = new Properties()
+if (signingFile.exists()) signingFile.withInputStream { signingValues.load(it) }
+
+android {
+    namespace 'org.localcards.play'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'org.localcards.play'
+        minSdk 24
+        targetSdk 35
+        versionCode 4
+        versionName '0.4.0'
+        resValue 'string', 'app_name', 'Cartas locales'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile rootProject.file('.signing/release.jks')
+                storePassword signingValues['password']
+                keyAlias 'local-cards'
+                keyPassword signingValues['password']
+            }
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.release }
+        debug {
+            applicationIdSuffix '.ci'
+            resValue 'string', 'app_name', 'Cartas locales · CI'
+        }
+    }
+    flavorDimensions 'architecture'
+    productFlavors {
+        phone { dimension 'architecture'; ndk { abiFilters 'arm64-v8a' } }
+        emulator { dimension 'architecture'; ndk { abiFilters 'x86_64' } }
+    }
+    androidResources {
+        ignoreAssetsPattern '!.svn:!.git:!.gitignore:!.ds_store:!*.scc:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        noCompress += ['pck', 'npz']
+    }
+    packaging { jniLibs { useLegacyPackaging = true } }
+}
+chaquopy {
+    defaultConfig {
+        version = '3.13'
+        buildPython(System.getenv('CARDS_BUILD_PYTHON') ?: 'python3.13')
+        pip { install('numpy==1.26.2') }
+    }
+}
+dependencies {
+    implementation 'org.godotengine:godot:4.5.1.stable'
+    implementation 'androidx.fragment:fragment:1.8.9'
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+}

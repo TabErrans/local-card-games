@@ -1,0 +1,116 @@
+name: Linux · Windows · Android
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'code/docs/images/**']
+  pull_request:
+    paths-ignore: ['**/*.md', 'code/docs/images/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  PYTHONUTF8: '1'
+  PYTHONIOENCODING: utf-8
+
+jobs:
+  desktop:
+    name: Clean install · ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            platform: linux
+          - os: windows-2022
+            platform: windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Package from source
+        working-directory: code
+        run: python tools/package.py --platform ${{ matrix.platform }}
+      - name: Install in a clean folder and test launcher
+        working-directory: code
+        shell: bash
+        run: python tools/ci_desktop.py dist/*.zip
+      - name: Desktop package
+        uses: actions/upload-artifact@v7
+        with:
+          name: TabErrans-Cards-${{ matrix.platform }}
+          path: code/dist/*.zip
+          retention-days: 7
+          if-no-files-found: error
+      - name: Installation and test logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: checks-${{ matrix.platform }}
+          path: code/reports/ci-desktop/
+          retention-days: 7
+
+  android:
+    name: Android · build and boot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: code
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+      - name: Prepare embedded runtime and assets
+        run: |
+          python -m pip install 'numpy>=2.3.5,<3'
+          python -c "from installer.install import godot; from pathlib import Path; print(godot(Path('.runtime')))" > godot-path.txt
+          python android/prepare.py "$(tail -1 godot-path.txt)"
+          python android/test_runtime.py
+      - name: Build CI APKs (separate app, no release signing key)
+        run: |
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+          export CARDS_BUILD_PYTHON="$(command -v python)"
+          gradle -p android assemblePhoneDebug assembleEmulatorDebug
+      - name: Install and boot Android on KVM
+        run: bash tools/ci_android.sh
+      - name: Android test APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: TabErrans-Cards-Android-CI
+          path: code/android/app/build/outputs/apk/phone/debug/*.apk
+          retention-days: 7
+          if-no-files-found: error
+      - name: Android logs and screenshot
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: checks-android
+          path: code/reports/ci-android/
+          retention-days: 7

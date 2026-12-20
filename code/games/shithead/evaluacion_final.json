@@ -1,0 +1,14 @@
+{
+  "aleatorio": {
+    "partidas": 100,
+    "victorias": 97,
+    "derrotas": 3,
+    "truncadas": 0
+  },
+  "basico": {
+    "partidas": 100,
+    "victorias": 50,
+    "derrotas": 49,
+    "truncadas": 1
+  }
+}
