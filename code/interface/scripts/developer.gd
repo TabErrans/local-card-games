@@ -60,7 +60,7 @@ func names(cards: Array) -> String:
 
 func load_report(data: Dictionary) -> void:
 	report = data
-	var text = tr("Seed: %s\nRules: %s\nModel for this game: %s\n\n") % [str(data.seed), data.rules, data.model]
+	var text = tr("Seed: %s\nRules: %s\nWeight version for this game: %s\n\n") % [str(data.seed), data.rules, data.model]
 	text += tr("Variant: %s\n\n") % data.get("variant", "classic")
 	text += tr("Three rule") + ": " + str(data.get("three_mode", "transparent")) + "\n\n"
 	for event in data.get("discards", []):
@@ -107,7 +107,7 @@ func show_training(state: Dictionary) -> void:
 	var text = Locale.text(str(state.get("message", tr("No training information.")))) + "\n\n"
 	for key in ["state", "eligible_matches", "archived_matches", "human_matches", "human_examples", "model", "previous_model", "activated", "mse_before", "mse_after"]:
 		if state.has(key):
-			text += "%s: %s\n" % [Locale.text(key.replace("_", " ")), Locale.text(str(state[key]))]
+			text += "%s: %s\n" % [Locale.text({"model": "Weight version", "previous_model": "Previously accepted weights"}.get(key, key.replace("_", " "))), Locale.text(str(state[key]))]
 	text += "\n" + tr("Local engine · Python: %s") % Locale.python_command()
 	training.text = text
 
@@ -121,7 +121,7 @@ var history_path: String = ""
 
 func create_extra_tabs(tabs: TabContainer) -> void:
 	ranking = RichTextLabel.new()
-	ranking.name = tr("Model ranking")
+	ranking.name = tr("Models and weight versions")
 	ranking.selection_enabled = true
 	tabs.add_child(ranking)
 	var comparison = VBoxContainer.new()
@@ -172,11 +172,11 @@ func show_history(data: Dictionary) -> void:
 
 func show_comparison(data: Dictionary) -> void:
 	comparison_button.disabled = data.get("state", "idle") in ["queued", "running"]
-	var text = tr("Simulations do not train or replace your active model. Games reaching the turn limit are counted separately.") + "\n\n"
+	var text = tr("Simulations do not train or replace your active weights. Games reaching the turn limit are counted separately.") + "\n\n"
 	if data.get("experimental", false):
-		text += tr("Experimental candidate: trained on your games, but not activated in the game.") + "\n\n"
+		text += tr("Candidate weights: trained on your games, but not activated in the game.") + "\n\n"
 	for key in ["state", "played", "total", "base_wins", "learned_wins", "truncated", "candidate", "identical_weights", "seconds", "error"]:
-		if data.has(key): text += "%s: %s\n" % [Locale.text(key.replace("_", " ")), str(data[key])]
+		if data.has(key): text += "%s: %s\n" % [Locale.text({"model": "Weight version", "previous_model": "Previously accepted weights"}.get(key, key.replace("_", " "))), str(data[key])]
 	for mode in data.get("by_rules", {}):
 		var counts = data.by_rules[mode]
 		text += "\n%s: base %d · learned %d · limit %d" % [mode, int(counts.base_wins), int(counts.learned_wins), int(counts.truncated)]

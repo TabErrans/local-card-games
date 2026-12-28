@@ -30,7 +30,12 @@ class EnglishSchemaTest(unittest.TestCase):
                 samples = {sample['step']: sample for sample in fixture['samples']}
                 for index, expected in enumerate(record['moves']):
                     view = game.observe(game.turn)
-                    self.assertEqual(self.policy.choose(view), expected)
+                    chosen = self.policy.choose(view)
+                    self.assertIn(chosen, view['legal_actions'])
+                    # Equivalent ranks in different suits have identical inputs.
+                    # BLAS rounding can break that tie differently across CPUs.
+                    # Require exact feature equivalence, not merely close scores.
+                    np.testing.assert_array_equal(inputs(view, chosen), inputs(view, expected))
                     if index in samples:
                         sample = samples[index]
                         np.testing.assert_array_equal(base_inputs(view, expected),

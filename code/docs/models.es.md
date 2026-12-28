@@ -11,7 +11,7 @@ interfaz; Python ejecuta reglas y modelos, integrado en la APK en Android.
 | --- | --- | --- |
 | Base | 52 entradas → 32 unidades tanh → 1 puntuación lineal | Referencia conservada |
 | Estratega | 78 → 32 → 1 | Añade cantidades de cartas por valor antes y después de jugar |
-| Adaptativo | 78 → 32 → 1 | Continúa aprendiendo del linaje seleccionado |
+
 
 El motor proporciona las acciones legales. La red puntúa cada acción con la
 mano propia y la información observable: tamaños de manos, montón, cartas por
@@ -65,9 +65,11 @@ ya jugadas. [Codificador de 78 entradas](../games/shithead/network_inventory.py)
 
 ## Diferencia entre Estratega y Adaptativo
 
-**Estratega es la referencia fija de 78 entradas. Adaptativo es el modo que aprende
-con esa arquitectura**, partiendo del linaje más fuerte seleccionado de Estratega.
-Reciben las mismas variables, pero cambian sus pesos y su forma de actualizarse:
+**Estratega es el modelo: 78 entradas, una capa oculta de 32 unidades tanh y
+una salida lineal. Adaptativo es su modo de aprendizaje, no otro modelo.**
+Reentrenar actualiza los pesos de Estratega; los checkpoints son versiones de
+pesos del mismo modelo. Los historiales son datos de entrenamiento, distintos de
+los pesos. Difícil usa pesos fijos; Adaptativo usa la última versión aceptada.
 
 - **Base / Fácil:** pesos conservados de 52 entradas (`initial_v6.npz`).
 - **Estratega / Difícil:** pesos fijos de 78 entradas (`estratega_v1.npz`).
@@ -86,7 +88,7 @@ se usarán en una partida posterior, nunca a mitad de la actual. En Android, si 
 cierra el proceso, las partidas guardadas pendientes se procesan al volver a abrir.
 Si se llena el límite de historial, las partidas nuevas no se guardan ni entrenan.
 
-«Mejor modelo» se refiere al linaje elegido en la comparación siguiente.
+«Mejor versión de pesos» se refiere al linaje elegido en la comparación siguiente.
 Adaptativo **no celebra un torneo después de cada partida humana**: acepta
 actualizaciones según el error de validación. Reentrenar puede mejorar el juego,
 pero no garantiza que cada checkpoint aceptado consiga más victorias.
@@ -129,3 +131,47 @@ mejor. Los pesos no cambian durante una partida. Código de
 [entrenamiento](../games/shithead/training.py),
 [entradas](../games/shithead/network_inventory.py) y
 [aceptación de actualizaciones](../games/shithead/learning.py).
+
+El umbral del 3 % compara el MSE de validación candidato con los **últimos pesos
+aceptados** de Adaptativo, no con el último intento de entrenamiento, una partida
+individual ni el porcentaje de victorias. Se requieren pesos distintos y
+`MSE_nuevo <= 1,03 * MSE_activo`. Los pesos rechazados no se activan; las partidas
+elegibles siguen disponibles para reentrenar. El modelo sigue siendo Estratega.
+
+## Nombre de la arquitectura e ideas futuras para PC
+
+Estratega es un **perceptrón multicapa (MLP)**: una red hacia delante con
+78 entradas, una capa oculta de 32 unidades tanh y una salida lineal por jugada
+legal. Base también es una MLP, con 52 entradas. El entrenamiento actual ajusta
+puntuaciones a resultados descontados de partidas mediante MSE y Adam, en NumPy.
+DQN, PPO y DQfD son algoritmos de aprendizaje, no arquitecturas; pueden utilizar
+una MLP internamente. Este proyecto no implementa ninguno de esos algoritmos.
+
+Como ideas futuras **solo para experimentar en PC**, se podría comparar una MLP
+más ancha o con dos capas ocultas, manteniendo las entradas, historiales y
+la evaluación. Probar DQN o aprendizaje con demostraciones cambiaría además el
+procedimiento de entrenamiento y requeriría experimentos separados. Un dashboard
+y validación cruzada por partidas podrían ayudar a estudiar los resultados.
+La arquitectura y el entrenamiento actuales del móvil permanecen sin cambios.
+
+## Lecturas para futuras pruebas en PC
+
+Son lecturas relacionadas y posibles líneas futuras, no métodos implementados ni
+pruebas de que nuestro reentrenamiento humano mejore el juego en Shithead.
+
+Referencias: la [tesis de Singh sobre Briscola](https://thesis.unipd.it/handle/20.500.12608/45650)
+estudia DQN/PPO para elegir cartas contra rivales aleatorios y de reglas. Hemos
+verificado el planteamiento del resumen, no los resultados completos.
+[Deep Q-learning from Demonstrations (Hester y otros, 2018)](https://arxiv.org/abs/1704.03732)
+estudia demostraciones humanas en Atari, no cartas. Una referencia aporta el
+contexto del juego y otra el del aprendizaje con experiencia humana; ninguna
+demuestra nuestra hipótesis en Shithead. Nuestro entrenamiento NumPy no implementa
+DQN, PPO ni DQfD.
+
+Otra arquitectura que podría probarse, solo si resulta útil recordar turnos, es
+[LSTM (Hochreiter y Schmidhuber, 1997)](https://pubmed.ncbi.nlm.nih.gov/9377276/):
+una red recurrente que conserva información de secuencias. Requeriría entradas y
+entrenamiento basados en secuencias de información observable. No tiene por qué
+superar a nuestra MLP y no se plantea para la versión móvil actual. Primero se
+pueden comparar MLP más anchas o profundas; DQN/PPO/DQfD cambiarían el algoritmo
+de aprendizaje, no designan por sí mismos una arquitectura.
