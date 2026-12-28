@@ -11,6 +11,7 @@ interfaz; Python ejecuta reglas y modelos, integrado en la APK en Android.
 | --- | --- | --- |
 | Base | 52 entradas → 32 unidades tanh → 1 puntuación lineal | Referencia conservada |
 | Estratega | 78 → 32 → 1 | Añade cantidades de cartas por valor antes y después de jugar |
+| Maestro | 78 → 32 → 1 | Pesos de Estratega ajustados con 91 partidas humanas |
 
 
 El motor proporciona las acciones legales. La red puntúa cada acción con la
@@ -62,6 +63,25 @@ incluye el montón conocido. Se calcula **antes de robar cartas desconocidas,
 revelar ocultas o retirar cuatro iguales automáticamente**: no predice todo el turno.
 No revela la mano oculta del rival ni incorpora una memoria completa de las cartas
 ya jugadas. [Codificador de 78 entradas](../games/shithead/network_inventory.py).
+
+## Maestro v1
+
+Maestro parte de [Estratega v1](../games/shithead/models/estratega_v1.npz).
+Conserva las 78 entradas, las 32 unidades ocultas con activación tanh y la salida
+lineal. Al reproducir 71 partidas en Adaptativo y 20 en Fácil contra una persona,
+obtuvimos 7.725 ejemplos de ambos jugadores. El entrenamiento usó Adam durante
+12 épocas con una tasa de aprendizaje de 0,0003 y lotes de 512 ejemplos.
+Elegimos los [pesos de Maestro](../games/shithead/models/maestro_v1.npz) con
+el menor error cuadrático medio en el conjunto de validación.
+
+En la [prueba directa](maestro.md), Maestro ganó 706 partidas y Estratega 490.
+Hubo 803 empates por repetición y una partida alcanzó el límite de turnos.
+El resultado mide esta versión concreta frente a Estratega.
+
+Difícil conserva esos pesos. Adaptativo, el modo predeterminado, parte de ellos
+y guarda sus actualizaciones por separado. Tras cada partida elegible, acepta
+los pesos nuevos si cambian y el error de validación no supera en más de un
+3 % al de los últimos pesos aceptados.
 
 ## Rivales fijos y modo Adaptativo
 

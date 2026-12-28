@@ -50,20 +50,24 @@ Source code lives in `code/`. [Installation and CI](code/docs/ci.md) ·
 **Shithead difficulties** · Easy uses Base, Medium uses Estratega and Hard uses
 Maestro. **Adaptive is the default** and starts learning locally from Maestro.
 
-[Maestro vs Estratega](code/docs/maestro.md) reports 706 wins, 490 losses,
-803 draws and one unfinished game for Maestro across 2,000 games.
+### From Estratega to Maestro with 91 human matches
 
-The networks use **Python and NumPy**, with training and inference implemented
-in the project—not Keras, TensorFlow or a remote AI service. Shithead's Base
-network has **52 → 32 → 1** units; Estratega uses **78 → 32 → 1** in both fixed and Adaptive learning modes,
-including the cards retained after each possible move. Each legal move receives
-a score, and the highest score is played.
+We trained Estratega on **91 games against a human player** (71 Adaptive and
+20 Easy). Both players’ moves provided 7,725 training examples. Maestro uses
+the same network architecture as Estratega with the resulting weights.
 
-The selected training objective rewards wins and mildly penalizes draws.
-Its candidate won **683 of 1,000 games against Base** in the recorded comparison.
-Adaptive continues learning from eligible human matches, but each update is
-checked by prediction error, not a new tournament: newer does not guarantee
-stronger. [Models, training and selection evidence](code/docs/models.md).
+On 1,000 fresh deals played twice with seats swapped, **Maestro won 216 more
+games than Estratega**. Maestro won 59.03% of the 1,196 games with a winner
+and 35.30% of all games.
+
+![Maestro won 706 games and Estratega won 490. There were 803 draws and one unfinished game.](code/docs/images/maestro-en.svg)
+
+With one point per win and half a point per draw, Maestro earned **55.40%**
+of the points in 1,999 finished games. This test used the French deck,
+classic rules and transparent threes. Later Adaptive updates are evaluated
+by prediction error and may perform differently.
+
+[Models and training](code/docs/models.md#maestro-v1) · [Full results and reproducible benchmark](code/docs/maestro.md)
 
 <details>
 <summary>Export your history</summary>

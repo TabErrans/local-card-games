@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="272" viewBox="0 0 800 272" role="img" aria-labelledby="title">
+  <title id="title">Maestro vs Estratega · 2,000 games</title>
+  <rect width="800" height="272" rx="14" fill="#101e30"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f3f7ff">
+    <text x="26" y="39" font-size="23" font-weight="bold">Maestro vs Estratega</text>
+    <text x="772" y="38" text-anchor="end" font-size="17">1,000 deals · 2,000 games</text>
+    <text x="26" y="83" font-size="18">Maestro</text>
+    <rect x="162" y="64" width="388.30" height="24" fill="#45dbc0"/>
+    <text x="671" y="83" font-size="19" font-weight="bold" text-anchor="end">706</text>
+    <text x="772" y="83" font-size="17" text-anchor="end">35.30%</text>
+    <text x="26" y="133" font-size="18">Estratega</text>
+    <rect x="162" y="114" width="269.50" height="24" fill="#86b7ff"/>
+    <text x="671" y="133" font-size="19" font-weight="bold" text-anchor="end">490</text>
+    <text x="772" y="133" font-size="17" text-anchor="end">24.50%</text>
+    <text x="26" y="183" font-size="18">Draws</text>
+    <rect x="162" y="164" width="441.65" height="24" fill="#a8b5c8"/>
+    <text x="671" y="183" font-size="19" font-weight="bold" text-anchor="end">803</text>
+    <text x="772" y="183" font-size="17" text-anchor="end">40.15%</text>
+    <text x="26" y="233" font-size="18">Turn limit</text>
+    <rect x="162" y="214" width="0.55" height="24" fill="#ffcc7c"/>
+    <text x="671" y="233" font-size="19" font-weight="bold" text-anchor="end">1</text>
+    <text x="772" y="233" font-size="17" text-anchor="end">0.05%</text>
+  </g>
+</svg>

@@ -50,21 +50,24 @@ El código está en `code/`. [Instalación y pruebas](code/docs/ci.es.md) ·
 **Dificultades de Shithead** · Fácil usa Base, Medio usa Estratega y Difícil usa
 Maestro. **Adaptativo es el modo predeterminado** y aprende localmente a partir de Maestro.
 
-[Maestro contra Estratega](code/docs/maestro.md) recoge 706 victorias, 490 derrotas,
-803 empates y una partida sin terminar para Maestro en 2.000 partidas.
+### De Estratega a Maestro con 91 partidas contra una persona
 
-Las redes usan **Python y NumPy**, con entrenamiento e inferencia implementados
-en el proyecto: no Keras, TensorFlow ni un servicio remoto de IA. La red Base de
-Shithead tiene **52 → 32 → 1** unidades; Estratega usa **78 → 32 → 1**, tanto con pesos fijos como en modo Adaptativo,
-incluyendo las cartas conservadas tras cada posible jugada. Cada acción legal
-recibe una puntuación y se juega la de mayor valor.
+Entrenamos a Estratega con **91 partidas contra una persona** (71 en Adaptativo
+y 20 en Fácil). Las jugadas de ambos participantes aportaron 7.725 ejemplos.
+Maestro conserva la arquitectura de Estratega y usa los pesos aprendidos.
 
-El objetivo de entrenamiento seleccionado premia ganar y penaliza ligeramente
-las tablas. Su candidato ganó **683 de 1.000 partidas contra Base** en la
-comparativa registrada. Adaptativo sigue aprendiendo de partidas humanas
-elegibles, pero cada actualización se comprueba por error de predicción, no con
-un torneo nuevo: más reciente no garantiza mejor juego.
-[Modelos, entrenamiento y pruebas de selección](code/docs/models.es.md).
+En 1.000 repartos nuevos, jugando dos veces cada uno e intercambiando los
+asientos, **Maestro ganó 216 partidas más que Estratega**. Ganó el 59,03 % de
+las 1.196 partidas con vencedor y el 35,30 % del total.
+
+![Maestro ganó 706 partidas y Estratega 490. Hubo 803 empates y una partida sin terminar.](code/docs/images/maestro-es.svg)
+
+Con un punto por victoria y medio por empate, Maestro obtuvo el **55,40 %**
+de los puntos en las 1.999 partidas terminadas. La prueba usó la baraja francesa,
+la variante clásica y el tres transparente. Cada actualización de Adaptativo
+se evalúa por su error de predicción. Su rendimiento puede variar.
+
+[Modelos y entrenamiento](code/docs/models.es.md#maestro-v1) · [Resultados y prueba reproducible](code/docs/maestro.md)
 
 <details>
 <summary>Exportar tu historial</summary>

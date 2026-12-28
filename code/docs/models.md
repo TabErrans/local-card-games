@@ -11,6 +11,7 @@ Python runs the rules and models, embedded inside the APK on Android.
 | --- | --- | --- |
 | Base | 52 inputs → 32 tanh units → 1 linear score | Preserved baseline |
 | Estratega | 78 → 32 → 1 | Adds rank counts before and after a candidate move |
+| Maestro | 78 → 32 → 1 | Estratega weights fine-tuned on 91 human matches |
 
 
 The engine supplies legal actions. The network scores each action using the
@@ -61,6 +62,24 @@ known pile. This is measured **before unknown draws, hidden-card reveals and
 automatic four-card removals**, not a prediction of the entire next turn.
 It neither reveals the opponent's hidden identities nor supplies a full memory
 of previously played cards. See the [78-input encoder](../games/shithead/network_inventory.py).
+
+## Maestro v1
+
+Maestro starts directly from [Estratega v1](../games/shithead/models/estratega_v1.npz).
+It keeps the 78 inputs, 32 hidden tanh units and linear output. Replaying 71
+Adaptive and 20 Easy games against a human provided 7,725 examples from both
+players. Training used Adam for 12 epochs with a learning rate of 0.0003 and
+batches of 512. The trained checkpoint with the lowest mean squared error
+on the validation set became [Maestro v1](../games/shithead/models/maestro_v1.npz).
+
+In the [head-to-head test](maestro.md), Maestro won 706 games and Estratega
+won 490. Repetition claims produced 803 draws and one game hit the turn limit.
+This result measures the strength of this checkpoint against Estratega.
+
+Hard keeps Maestro frozen. Adaptive, the default mode, starts from those same
+weights and saves updates separately. After each eligible match, it accepts
+changed weights if validation error is at most 3% above the last accepted
+checkpoint’s error.
 
 ## Fixed opponents and Adaptive
 
