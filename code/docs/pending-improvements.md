@@ -1,71 +1,73 @@
 # Pending improvements
 
-## Forma de trabajo
+## How to use this list
 
-Recoger aquí los ajustes pequeños mientras se prueba el juego. Agruparlos en una
-actualización cuando haya suficientes cambios y el usuario decida prepararla.
-Anotar una mejora no implica implementarla ni generar una APK inmediatamente.
+Record small improvements here while testing the game. Group them into an update
+once enough changes have accumulated and the user decides to prepare a release.
+Adding an item to this list does not trigger implementation or an APK build.
 
-## 0.5.3 · Calidad del código y pruebas
+## 0.5.3 · Code quality and testing
 
-- [ ] Activar `-Wall -Wextra` al compilar el lanzador de Linux con GCC en
-  `code/tools/package.py`. Revisar los avisos y corregir los problemas detectados.
-- [ ] Añadir un linter de Python a la integración continua y documentar cómo
-  ejecutarlo en local. Corregir los avisos o justificar las excepciones.
-- [ ] Ampliar las pruebas de Python en `decks`, `engine` y `games`. Objetivos
-  orientativos de cobertura: del 65,7 % al 85 % de sentencias y del 56,4 % al
-  80 % de ramas.
-- [ ] Automatizar la medición de cobertura en CI y publicar una insignia en
-  GitHub que indique qué código se mide.
+- [ ] Enable `-Wall -Wextra` when compiling the Linux launcher with GCC in
+  `code/tools/package.py`. Review the warnings and fix the issues they reveal.
+- [ ] Add a Python linter to continuous integration (CI) and document how to run
+  it locally. Fix warnings or explain any exceptions.
+- [ ] Expand Python tests for `decks`, `engine` and `games`. Aim to raise statement
+  coverage from 65.7% to 85% and branch coverage from 56.4% to 80%.
+- [ ] Measure coverage automatically in CI and publish a GitHub badge that
+  identifies which code the measurement covers.
 
-## Pendientes
+## 0.4.0 · Completed improvements
 
-- [x] **Mostrar la carta oculta de la IA antes de recoger el montón.**
-  - Problema observado: si la IA revela una carta oculta que no puede jugar y
-    recoge el montón, la transición es tan rápida que el jugador no ve la carta.
-  - Comportamiento esperado: mostrar primero la carta revelada boca arriba en la
-    mesa, dejar tiempo para reconocerla y después mostrar la recogida del montón,
-    incluida esa carta. Como ocurriría en una partida física.
-  - Mantener la resolución automática y las reglas actuales; el cambio es visual.
-    La pausa no debe permitir nuevas jugadas durante esa resolución ni duplicar
-    acciones en el historial o en los datos de entrenamiento.
-  - Pausa implementada de 1,6 segundos; ajustable tras probar en el teléfono.
-  - Comprobación: ver una revelación fallida de la IA en la fase de ocultas y
-    reconocer la carta antes de que pase a su mano junto al montón.
+- [x] **Show the AI’s face-down card before it picks up the pile.**
+  - When the AI revealed a card it could not play, it picked up the pile too
+    quickly for the player to see the card.
+  - Show the revealed card face up on the table long enough for the player to
+    recognize it. Then show the AI picking up the pile, including that card,
+    as in a physical game.
+  - Keep the existing rules and resolve the move automatically. Block new moves
+    during the pause and avoid recording duplicate actions in the match history
+    or training data.
+  - The pause lasts 1.6 seconds and can be adjusted after testing on a phone.
+  - Verify that the player can identify an unplayable card during the face-down
+    phase before it moves into the AI’s hand with the pile.
 
-- [x] **Cerrar el menú al pulsar fuera o volver a pulsar su botón.**
-  - Con el menú abierto, un clic o toque fuera del panel debe cerrarlo.
-  - El botón Menú debe alternar entre abrir y cerrar el panel.
-  - El toque que cierra el menú no debe seleccionar ni jugar una carta situada
-    debajo. Comprobar ambos gestos en PC y móvil.
+- [x] **Close the menu by tapping outside it or pressing Menu again.**
+  - A click or tap outside the open panel should close it.
+  - The Menu button should toggle the panel open and closed.
+  - Closing the menu must never select or play a card underneath it. Test both
+    ways of closing the menu on desktop and mobile.
 
-- [x] **Menú móvil más legible y fácil de tocar.**
-  - Aumentar el tamaño de letra, la altura de los botones y las zonas táctiles.
-  - Separar las opciones para evitar pulsaciones accidentales con dedos grandes.
-  - Mantener el desplazamiento del menú para acceder a todas las opciones sin
-    reducir el texto para que quepan. Comprobarlo en el Pixel 7 en vertical.
+- [x] **Make the mobile menu easier to read and tap.**
+  - Increase the font size, button height and touch target size.
+  - Space options far enough apart to prevent accidental taps with larger fingers.
+  - Keep the menu scrollable so every option is accessible without shrinking
+    the text. Check the layout on a Pixel 7 in portrait mode.
 
-- [x] **Estadísticas del jugador.**
-  - Mostrar partidas ganadas y perdidas a partir del historial local.
-  - Contabilizar las tablas/bloqueos por separado; no tratarlos como derrotas.
-  - No contar partidas sin terminar como resultados definitivos.
-  - Indicar si las cifras corresponden únicamente al historial conservado, para
-    no presentarlas como un total completo cuando haya dejado de guardarse.
+- [x] **Show player statistics.**
+  - Show wins and losses from the local match history.
+  - Count draws and stalemates separately from losses.
+  - Exclude unfinished games from final results.
+  - Explain when the figures cover only retained history, so players know
+    that totals may be incomplete if the game stopped saving matches.
 
-- [x] **Exportar historial para compartir y entrenar (“Share to train”).**
-  - Generar un archivo local con las partidas guardadas, utilizable para llevarlas
-    al PC y preparar entrenamiento allí.
-  - Conservar semillas, movimientos, reglas, variantes, baraja, resultado y la
-    identificación exacta del modelo rival; incluir una versión del formato.
-  - Permitir guardar el archivo y, si el usuario lo elige, abrir el selector de
-    compartir de Android. El usuario decide el destino o cancela el envío.
-  - Sin subidas automáticas, servicios remotos ni API añadida al juego. Exportar
-    no debe borrar el historial ni iniciar un entrenamiento.
-  - Documentar el formato y comprobar que las partidas exportadas pueden leerse
-    y reconstruirse en el PC sin perder su identificación de modelo y reglas.
-  - La importación debe respetar el filtro de entrenamiento vigente y evitar
-    duplicados; compartir datos no los hace automáticamente elegibles.
+- [x] **Export match history for sharing and training (“Share to train”).**
+  - Create a local file of saved matches that players can transfer to a PC
+    to prepare training data.
+  - Preserve seeds, moves, rules, variants, deck, result and the exact opponent
+    model identifier. Include a file format version.
+  - Let players save the file or open the Android share chooser. They can
+    select a destination or cancel.
+  - Keep exports local unless the player chooses to share them. Do not add
+    automatic uploads, remote services or an API to the game. Exporting must
+    preserve match history and must not start training.
+  - Document the format and verify that a PC can read and replay exported
+    matches while preserving the original model and rules identifiers.
+  - On import, prevent duplicates and apply the existing training filter.
+    Sharing a match does not automatically make it eligible for training.
 
-## Estado
+### 0.4.0 verification
 
-Implementadas para 0.4.0. Pruebas automáticas de motor, importación/exportación, menú y transición visual superadas. Pendiente comprobar tacto y selector Compartir en el Pixel 7 real.
+Automated tests passed for the game engine, import and export, menu behavior
+and the card reveal animation. Touch controls and the Android share chooser
+still need testing on a physical Pixel 7.
