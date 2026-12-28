@@ -74,7 +74,7 @@ sleep 5
 adb logcat -d > reports/ci-android/logcat.txt
 adb exec-out screencap -p > reports/ci-android/game.png
 if grep -E 'SCRIPT ERROR:|FATAL EXCEPTION:|E godot.*ERROR:' reports/ci-android/logcat.txt; then exit 1; fi
-python tools/check_android_frame.py reports/ci-android/game.png
+java -Djava.awt.headless=true tools/CheckAndroidFrame.java reports/ci-android/game.png
 adb shell am force-stop org.localcards.play.ci
 python tools/upgrade_fixture.py create "$RUNNER_TEMP/cards-upgrade-fixture" reports/ci-android/upgrade \
   --bundle android/app/src/main/python/engine.zip
@@ -94,7 +94,7 @@ sleep 5
 adb logcat -d > reports/ci-android/restart-logcat.txt
 adb exec-out screencap -p > reports/ci-android/restart-game.png
 if grep -E 'SCRIPT ERROR:|FATAL EXCEPTION:|E godot.*ERROR:' reports/ci-android/restart-logcat.txt; then exit 1; fi
-python tools/check_android_frame.py reports/ci-android/restart-game.png
+java -Djava.awt.headless=true tools/CheckAndroidFrame.java reports/ci-android/restart-game.png
 adb shell am force-stop org.localcards.play.ci
 python tools/upgrade_fixture.py android-verify "$RUNNER_TEMP/cards-upgrade-fixture" reports/ci-android/upgrade \
   | tee reports/ci-android/upgrade-result.txt

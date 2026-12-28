@@ -21,7 +21,7 @@ GitHub Actions prepara tres comprobaciones:
   espacio. No se ejecuta ni se elimina nada en el PC del desarrollador.
   Se usa ANGLE/SwiftShader (`swangle`) para dibujar. La prueba rechaza errores
   de Godot y capturas vacías u ocultas, comprobando que aparecen el tapete y las
-  cartas. Pillow se usa solo para esa comprobación de imagen en CI.
+  cartas. La comprobación usa ImageIO del JDK.
   [Opciones gráficas de Android](https://developer.android.com/studio/run/emulator-acceleration).
 
 Los trabajos tienen límite de tiempo y conservan sus paquetes y registros 7 días.
