@@ -5,11 +5,11 @@
 
 [English](README.md) · **Español**
 
-## Descargar y jugar · 0.5.2
+## Descargar y jugar · 0.5.2.1
 
-[![Android APK](code/docs/images/play-android.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2/Cartas-locales-0.5.2.apk)
-[![Windows ZIP](code/docs/images/play-windows.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2/LocalCards-0.5.2-Windows-x64.zip)
-[![Linux ZIP](code/docs/images/play-linux.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2/LocalCards-0.5.2-Linux-x64.zip)
+[![Android APK](code/docs/images/play-android.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/Cartas-locales-0.5.2.1.apk)
+[![Windows ZIP](code/docs/images/play-windows.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Windows-x64.zip)
+[![Linux ZIP](code/docs/images/play-linux.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Linux-x64.zip)
 
 **Windows y Linux (x64)** · Extrae todo el ZIP y abre la carpeta `LocalCards`.
 Haz doble clic en **Play.cmd** en Windows o **Play** en Linux. Elige el idioma
@@ -20,7 +20,7 @@ Si Linux no permite abrir el archivo, ejecuta `chmod +x Play && ./Play` en esa c
 **Android (ARM64)** · Abre la APK y elige **Instalar** o **Actualizar**.
 Para conservar tus partidas, deja instalada la versión anterior.
 
-[Todos los archivos y sumas de verificación](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.2) · [Actualizar sin perder partidas](code/docs/updates.es.md) · [Compilar una APK](code/android/README.es.md)
+[Todos los archivos y sumas de verificación](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.2.1) · [Actualizar sin perder partidas](code/docs/updates.es.md) · [Compilar una APK](code/android/README.es.md)
 
 ![Cartas conectadas a una red neuronal](code/docs/images/cards-neural-cover.png)
 
@@ -39,7 +39,7 @@ La reproducción no representa una partida entre dos redes neuronales.
 
 </details>
 
-## Novedades de 0.5.2
+## Novedades de 0.5.2.1
 
 El mazo se baraja y reparte al iniciar una partida. Arrastra una carta de la mano
 sobre una visible para intercambiarlas durante la preparación. Desliza una carta

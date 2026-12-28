@@ -259,8 +259,11 @@ func card(info: Dictionary, z: CardContainer) -> void:
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		face.add_child(image)
 		c.add_child(face)
-	c.card_size = manager.card_size
-	c.size = manager.card_size
+	var dimensions = manager.card_size
+	if Locale.mobile_view and not live.preparing and not live.finished and z in [zones.hand, zones.face_up, zones.face_down]:
+		dimensions = Vector2(144, 222)
+	c.card_size = dimensions
+	c.size = dimensions
 	c.card_info = info
 	c.card_name = info.name
 	c.tooltip_text = Locale.text(info.name + " " + info.get("suit", ""), current_deck)
@@ -269,7 +272,7 @@ func card(info: Dictionary, z: CardContainer) -> void:
 	z.add_card(c)
 	if z == zones.get("hand"):
 		var shadow = Panel.new()
-		shadow.size = manager.card_size
+		shadow.size = dimensions
 		shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style = StyleBoxFlat.new()
 		style.bg_color = Color("fffdf1")
@@ -479,9 +482,26 @@ func poll_learning() -> void:
 		if r.state in ["ready", "error"]:
 			learning_timer.stop()
 
+func layout_player_area() -> void:
+	var expanded = not live.preparing and not live.finished
+	if not Locale.mobile_view:
+		message.size.y = 70 if expanded else 46
+		return
+	message.size.y = 145 if expanded else 98
+	zones.face_up.position.y = 835 if expanded else 785
+	zones.face_down.position.y = zones.face_up.position.y + 18
+	for zone in [zones.face_up, zones.face_down]:
+		zone.step.x = 164 if expanded else 138
+	phase.position.y = 1090 if expanded else 1005
+	hand_scroll.position.y = 1140 if expanded else 1050
+	hand_scroll.size.y = 276 if expanded else 250
+	zones.hand.card_width = 144 if expanded else 120
+	zones.hand.step.y = 230 if expanded else 205
+
 func render_state() -> void:
 	finish_shuffle()
 	hand_scroll.cancel_gesture()
+	layout_player_area()
 	Card.hovering_card_count = 0
 	Card.holding_card_count = 0
 	for z in zones.values():
@@ -522,7 +542,6 @@ func render_state() -> void:
 		instructions.text = tr("Click a hand card and a face-up card to swap them. Repeat, then press Start game.")
 	else:
 		instructions.text = tr("Play a legal card. If none is playable, the pile is picked up automatically. Face-down cards are revealed blindly.")
-	phase.text = tr("Your hand · %d cards") % live.hand.size()
 	message.text = Locale.text(live.message, current_deck)
 	timer.wait_time = 1.0
 	if not live.finished and live.get("pile_event") is Dictionary:
@@ -543,7 +562,6 @@ func render_state() -> void:
 		opponent.text = (tr("Opponent · %d")) % live.opponent_hand
 		counts.text = (tr("Pile · %d")) % live.pile_size
 		stock_counter.text = str(int(live.stock))
-		phase.text = (tr("Your hand · %d")) % live.hand.size()
 	if live.finished or live.learning.state == "training":
 		learning_timer.start()
 	else:
@@ -565,17 +583,24 @@ func begin_swipe(point: Vector2) -> void:
 		return
 	if live.preparing and not arranging:
 		return
-	for zone in ["hand", "face_up"]:
-		if not live.preparing and live.phase != zone:
-			continue
+	for zone in (["hand", "face_up"] if live.preparing else [live.phase]):
 		var c = card_at(zone, point)
 		if c:
-			var id = int(c.card_info.id)
 			swipe_zone = zone
+			var id = swipe_id(c)
 			swipe_cards = selection.duplicate() if selection.has(id) else [id]
 			hand_scroll.has_card = true
 			hand_scroll.swapping = live.preparing
 			return
+
+func swipe_id(card_node: Control) -> int:
+	# Face-down slots keep their original indices even after other slots are used.
+	return int(card_node.card_info.index) if swipe_zone == "face_down" else int(card_node.card_info.id)
+
+func swipe_action() -> Dictionary:
+	if swipe_zone == "face_down":
+		return {"kind":"blind", "index":swipe_cards[0]}
+	return {"kind":"play", "cards":swipe_cards}
 
 func other_zone() -> String:
 	return "face_up" if swipe_zone == "hand" else "hand"
@@ -595,7 +620,7 @@ func move_swipe(offset: Vector2) -> void:
 		swipe_preview.z_index = 500
 		add_child(swipe_preview)
 		for c in zones[swipe_zone]._held_cards:
-			if int(c.card_info.id) in swipe_cards:
+			if swipe_id(c) in swipe_cards:
 				c.was_pressed = false
 				c.modulate.a = 0.25
 				var image = TextureRect.new()
@@ -603,7 +628,7 @@ func move_swipe(offset: Vector2) -> void:
 				image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 				image.texture = texture(c.card_info.image)
-				image.size = manager.card_size
+				image.size = c.size
 				swipe_preview.add_child(image)
 				image.global_position = c.global_position
 	swipe_preview.position = offset
@@ -613,17 +638,20 @@ func move_swipe(offset: Vector2) -> void:
 		play.disabled = true
 		play.text = tr("Release to swap") if swap_target else tr("Drop on another card")
 		return
-	var legal = is_legal({"kind":"play", "cards":swipe_cards})
+	var legal = is_legal(swipe_action())
 	swipe_ready = legal and -offset.y >= manager.card_size.y * 0.6
 	swipe_preview.modulate = Color.WHITE if legal else Color("ff9696")
-	play.disabled = true
-	play.text = tr("Release to play") if swipe_ready else tr("Swipe up to play") if legal else tr("Invalid play")
+	if swipe_zone == "face_down":
+		phase.text = tr("Release to reveal") if swipe_ready else tr("Swipe up to reveal")
+	else:
+		phase.text = tr("Release to play") if swipe_ready else tr("Swipe up to play") if legal else tr("Invalid play")
 
 func end_swipe(commit: bool) -> void:
-	var action = {"kind":"play", "cards":swipe_cards}
-	swipe_cards = []
 	if not is_instance_valid(swipe_preview):
+		swipe_cards = []
 		return
+	var action = swipe_action()
+	swipe_cards = []
 	swipe_preview.hide()
 	swipe_preview.queue_free()
 	swipe_preview = null
@@ -742,6 +770,8 @@ func is_legal(a: Dictionary) -> bool:
 	return false
 
 func update_buttons() -> void:
+	play.visible = live.finished or (live.preparing and live.turn == 0)
+	phase.text = (tr("Your hand · %d") if Locale.mobile_view else tr("Your hand · %d cards")) % live.hand.size()
 	pickup.visible = false
 	var count = int(live.get("repetitions", 0))
 	block.visible = not live.finished and count >= 2
@@ -756,11 +786,15 @@ func update_buttons() -> void:
 		play.text = tr("Play again  ↻")
 		play.disabled = false
 		return
-	if live.get("pile_event") is Dictionary and live.pile_event.collector == null and live.turn == 1:
-		play.text = tr("AI plays again")
-		play.disabled = true
-		return
-	play.text = (tr("Start  ▶") if arranging else tr("Arrange cards")) if live.get("preparing", false) else tr("Reveal card") if live.get("phase", "") == "face_down" else tr("Play selection")
+	if live.preparing:
+		play.text = tr("Start  ▶") if arranging else tr("Arrange cards")
+	elif live.turn == 0:
+		if live.phase == "face_down":
+			phase.text = tr("Swipe up to reveal")
+		elif live.phase == "face_up":
+			phase.text = tr("Swipe up to play a face-up card")
+		else:
+			phase.text += " · " + tr("Swipe up to play")
 	play.disabled = not is_legal(action_play())
 	pickup.disabled = not is_legal(action_pickup())
 
@@ -1064,7 +1098,7 @@ func configure_mobile() -> void:
 	phase.add_theme_font_size_override("font_size", 27)
 	hand_scroll.position = Vector2(24, 1050)
 	hand_canvas.custom_minimum_size = Vector2(650, 200)
-	hand_scroll.set_deferred("size", Vector2(672, 250))
+	hand_scroll.size = Vector2(672, 250)
 	zones.hand.available_width = 640
 	zones.hand.card_width = 120
 	zones.hand.same_rank_step = 44

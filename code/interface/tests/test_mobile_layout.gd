@@ -148,6 +148,9 @@ func check() -> void:
 	scene.moves = [{"kind":"setup","face_up":[2,28,35]}, {"kind":"setup","face_up":[7,15,20]}]
 	scene.request_action("state")
 	await process_frame
+	assert(not scene.play.visible)
+	assert(scene.zones.hand._held_cards[0].size == Vector2(144, 222))
+	assert(scene.hand_scroll.position.y + scene.hand_scroll.size.y <= 1440)
 	var fives = []
 	for c in scene.zones.hand._held_cards:
 		if int(c.card_info.value) == 5:
@@ -171,7 +174,7 @@ func check() -> void:
 	up.position = drag.position
 	root.push_input(down, true)
 	root.push_input(drag, true)
-	assert(not scene.swipe_ready and scene.play.text == "Invalid play")
+	assert(not scene.swipe_ready and scene.phase.text == "Invalid play")
 	root.push_input(up, true)
 	assert(scene.moves.size() == 2 and scene.selection.is_empty())
 	scene.live.legal_actions = legal

@@ -5,11 +5,11 @@
 
 **English** · [Español](README.es.md)
 
-## Download and play · 0.5.2
+## Download and play · 0.5.2.1
 
-[![Android APK](code/docs/images/play-android.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2/Cartas-locales-0.5.2.apk)
-[![Windows ZIP](code/docs/images/play-windows.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2/LocalCards-0.5.2-Windows-x64.zip)
-[![Linux ZIP](code/docs/images/play-linux.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2/LocalCards-0.5.2-Linux-x64.zip)
+[![Android APK](code/docs/images/play-android.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/Cartas-locales-0.5.2.1.apk)
+[![Windows ZIP](code/docs/images/play-windows.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Windows-x64.zip)
+[![Linux ZIP](code/docs/images/play-linux.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Linux-x64.zip)
 
 **Windows and Linux (x64)** · Extract the entire ZIP and open the `LocalCards`
 folder. Double-click **Play.cmd** on Windows or **Play** on Linux. Choose your
@@ -20,7 +20,7 @@ If Linux blocks the launcher, run `chmod +x Play && ./Play` in that folder.
 **Android (ARM64)** · Open the APK and choose **Install** or **Update**.
 Keep your existing app installed to preserve your games.
 
-[All downloads and checksums](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.2) · [Update without losing games](code/docs/updates.md) · [Build an APK](code/android/README.md)
+[All downloads and checksums](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.2.1) · [Update without losing games](code/docs/updates.md) · [Build an APK](code/android/README.md)
 
 ![Playing cards connected to a neural network](code/docs/images/cards-neural-cover.png)
 
@@ -39,7 +39,7 @@ two neural networks.
 
 </details>
 
-## What’s new in 0.5.2
+## What’s new in 0.5.2.1
 
 Watch the deck shuffle and deal. During setup, drag a hand card onto a face-up
 card to swap them. Swipe up to play one card or select a matching group and

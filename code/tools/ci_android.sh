@@ -61,7 +61,7 @@ sleep 10
 adb shell am force-stop com.android.launcher3
 adb install android/generated/upgrade/previous-fixture.apk
 adb shell dumpsys package org.localcards.play.ci > reports/ci-android/package-before.txt
-grep -q 'versionCode=6 ' reports/ci-android/package-before.txt
+grep -q 'versionCode=7 ' reports/ci-android/package-before.txt
 adb logcat -c
 adb shell am start -n org.localcards.play.ci/org.localcards.play.MainActivity --ez cards_ci_smoke true
 for attempt in $(seq 1 40); do
@@ -81,7 +81,7 @@ python tools/upgrade_fixture.py create "$RUNNER_TEMP/cards-upgrade-fixture" repo
 python tools/upgrade_fixture.py android-seed "$RUNNER_TEMP/cards-upgrade-fixture" reports/ci-android/upgrade
 adb install -r android/generated/upgrade/current.apk
 adb shell dumpsys package org.localcards.play.ci > reports/ci-android/package-after.txt
-grep -q 'versionCode=7 ' reports/ci-android/package-after.txt
+grep -q 'versionCode=8 ' reports/ci-android/package-after.txt
 adb logcat -c
 adb shell am start -n org.localcards.play.ci/org.localcards.play.MainActivity --ez cards_ci_smoke true
 for attempt in $(seq 1 40); do

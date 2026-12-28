@@ -74,5 +74,36 @@ func check() -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("/tmp/cards-stats-04.png")
+	path = path.get_base_dir().path_join("human_hidden_swipe.json")
+	fixture = root.get_node("Locale").decode_json(FileAccess.get_file_as_string(path))
+	scene.seed = fixture.seed
+	scene.moves = fixture.moves
+	scene.request_action("state")
+	scene.timer.stop()
+	await create_timer(0.35).timeout
+	assert(scene.live.phase == "face_down" and not scene.play.visible)
+	var hidden = scene.zones.face_down._held_cards
+	assert(hidden.size() == 2 and int(hidden[1].card_info.index) == 2)
+	moves_before = scene.moves.size()
+	var down = InputEventScreenTouch.new()
+	down.pressed = true
+	down.position = hidden[1].get_global_rect().get_center()
+	var drag = InputEventScreenDrag.new()
+	drag.position = down.position - Vector2(0, 165)
+	var up = InputEventScreenTouch.new()
+	for commit in [false, true]:
+		root.push_input(down, true)
+		root.push_input(drag, true)
+		assert(scene.swipe_ready and scene.moves.size() == moves_before)
+		assert(scene.swipe_preview.get_child(0).texture == scene.texture(scene.CARD_BACK))
+		up.position = drag.position if commit else down.position
+		root.push_input(up, true)
+		if not commit:
+			assert(not scene.busy and scene.moves.size() == moves_before)
+	assert(scene.busy and scene.live.face_down[0][1] and not scene.live.face_down[0][2])
+	await create_timer(0.2).timeout
+	scene.timer.stop()
+	assert(scene.moves.size() == moves_before + 1 and not scene.play.visible)
+	assert(scene.moves[-1].kind == "blind" and int(scene.moves[-1].index) == 2)
 	print("OK: menu dismiss/toggle, touch sizes, stats/export panels, reveal before pickup without extra action.")
 	quit()
