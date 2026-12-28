@@ -1,0 +1,23 @@
+name: Gameplay or installation bug
+description: Report a problem in English or Spanish. Do not post private information.
+title: "[Bug] "
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Android, Windows, Linux, Other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Game version and device
+      description: Find the version at the bottom of the game menu.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened and what did you expect?
+      description: Include steps to reproduce. For a disputed turn, include the deck, rules, visible pile and last moves. Omit private histories and credentials.
+    validations:
+      required: true

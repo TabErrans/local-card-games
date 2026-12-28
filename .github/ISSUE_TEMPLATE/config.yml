@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Private security report
+    url: https://github.com/TabErrans/local-card-games/security/advisories/new
+    about: Report vulnerabilities or exposure of private data here.
+  - name: Ask a question or discuss the rules
+    url: https://github.com/TabErrans/local-card-games/discussions
+    about: Compare strategies, ask for help or suggest experiments in English or Spanish.

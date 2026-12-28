@@ -1,0 +1,21 @@
+name: Training history contribution
+description: Voluntarily share a reviewed match export in public.
+title: "Training history contribution"
+body:
+  - type: markdown
+    attributes:
+      value: This issue and its files will be public. Review the export for timestamps, decisions, results and model identifiers. Remove unrelated files.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Permission
+      options:
+        - label: I reviewed this export and permit its use for project training and evaluation. I understand the attachment is public.
+          required: true
+  - type: textarea
+    id: history
+    attributes:
+      label: Attach the exported JSON in a ZIP and describe the games
+      description: Include your game version and decks if known. Never include your full installation.
+    validations:
+      required: true

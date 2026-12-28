@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest an improvement in English or Spanish.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would make playing easier or more enjoyable?
+      description: Describe the situation and what you would like to do.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Which platforms or game modes would benefit?

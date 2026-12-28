@@ -1,10 +1,15 @@
 # Local Card Games
 
-[![Linux · Windows · Android](https://github.com/TabErrans/local-card-games/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TabErrans/local-card-games/actions/workflows/ci.yml)
+[![Linux · Windows · Android](https://github.com/TabErrans/local-card-games/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/TabErrans/local-card-games/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/github-code-scanning/codeql/badge.svg?branch=main)](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/github-code-scanning/codeql)
+[![Dependabot Updates](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/dependabot/dependabot-updates/badge.svg?branch=main)](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/dependabot/dependabot-updates)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TabErrans/local-card-games/badge)](https://scorecard.dev/viewer/?uri=github.com/TabErrans/local-card-games)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![VirusTotal Android 0/63](https://img.shields.io/badge/VirusTotal_Android-0%2F63-brightgreen)](https://www.virustotal.com/gui/file/c42e928b4fa10f4e8e1db0751cae9b34c46426ed2c80c979a4085360846480a8) [![VirusTotal Windows 0/62](https://img.shields.io/badge/VirusTotal_Windows-0%2F62-brightgreen)](https://www.virustotal.com/gui/file/dd08740b05f35cadc27344c072e80e13689bac1f161fe2c026eccb9992cb61c4) [![VirusTotal Linux 0/65](https://img.shields.io/badge/VirusTotal_Linux-0%2F65-brightgreen)](https://www.virustotal.com/gui/file/be17b6926689aef04b0c493aa4607e1314935182150ba71377b99c7f38754077)
 
 **English** · [Español](README.es.md)
+
+[AI progress](code/docs/dashboard.md) · [Discussions](https://github.com/TabErrans/local-card-games/discussions) · [Report a bug](https://github.com/TabErrans/local-card-games/issues/new?template=bug.yml) · [Suggest a feature](https://github.com/TabErrans/local-card-games/issues/new?template=feature.yml) · [Privacy](PRIVACY.md) · [Verify the APK](SECURITY.md#verify-the-official-android-app)
 
 ## Download and play · 0.5.2.1
 
@@ -27,6 +32,10 @@ Keep your existing app installed to preserve your games.
 
 Play **Shithead** against a local AI, with no account or connection needed during games.
 French and Spanish decks are available, with an English or Spanish interface.
+
+| Shuffle and deal | Swipe to play two fives |
+| :---: | :---: |
+| <img src="code/docs/images/deal-en.gif" width="240" alt="Shuffle and deal"> | <img src="code/docs/images/play-en.gif" width="240" alt="Swipe to play two fives"> |
 
 **Experimental games:** Brisca is an agent-playground prototype for future
 development, not the main supported game. It includes a rules engine, a random-agent
@@ -111,7 +120,7 @@ groups, retaining records and tagging exclusions rather than deleting them.
 These are planned research tools, not extra work performed by the mobile app.
 
 Want to contribute? Use **Menu → Export history → Save a copy…** (or **Share…** on
-Android). Review the file, then open a [GitHub issue](https://github.com/TabErrans/local-card-games/issues/new)
+Android). Review the file, then open a [GitHub issue](https://github.com/TabErrans/local-card-games/issues/new?template=history.yml)
 titled “Training history contribution” and attach the JSON in a ZIP, stating that
 you permit its use for this project's training and evaluation. Sharing is optional
 and manual. Files include moves, results, timestamps and weight identifiers;
