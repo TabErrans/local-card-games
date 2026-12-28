@@ -83,7 +83,6 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
         with:
-          gradle-version: '9.6.1'
           cache-disabled: true
       - name: Prepare embedded runtime and assets
         run: |
@@ -97,10 +96,10 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
           export CARDS_BUILD_PYTHON="$(command -v python)"
-          gradle -p android assemblePhoneDebug assembleEmulatorDebug
+          ./android/gradlew -p android assemblePhoneDebug assembleEmulatorDebug
           mkdir -p android/generated/upgrade
           cp android/app/build/outputs/apk/emulator/debug/app-emulator-debug.apk android/generated/upgrade/current.apk
-          gradle -p android assembleEmulatorDebug -PcardsCiPrevious=true
+          ./android/gradlew -p android assembleEmulatorDebug -PcardsCiPrevious=true
           cp android/app/build/outputs/apk/emulator/debug/app-emulator-debug.apk android/generated/upgrade/previous-fixture.apk
       - name: Android test APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

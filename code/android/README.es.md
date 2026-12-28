@@ -48,7 +48,7 @@ de la aplicación o desinstalarla puede eliminar el historial y los modelos loca
 
 ## Compilar
 
-Herramientas: JDK 21, Gradle 9.6.1, Android SDK plataforma 36/build-tools 36.0.0,
+Herramientas: JDK 21, Gradle Wrapper 9.6.1, Android SDK plataforma 36/build-tools 36.0.0,
 Python 3.13 y Godot 4.5.1. AGP 9.5.3 y Chaquopy 17.2.0 quedan fijados en Gradle.
 La primera compilación descarga dependencias; la aplicación instalada no solicita
 permiso de Internet.
@@ -65,7 +65,7 @@ no está definida, se siguen admitiendo los archivos signing.properties anterior
 ```sh
 python3 android/prepare.py /ruta/a/Godot_v4.5.1-stable_linux.x86_64
 python3 android/create_signing_key.py
-gradle -p android assemblePhoneRelease assembleEmulatorRelease
+./android/gradlew -p android assemblePhoneRelease assembleEmulatorRelease
 ```
 
 El script de firma busca `keytool` en PATH o JAVA_HOME.

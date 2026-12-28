@@ -37,7 +37,7 @@ Install these build tools first:
 | Tool | Version |
 | --- | --- |
 | JDK | 21 |
-| Gradle | 9.6.1 |
+| Gradle | 9.6.1 via the included wrapper |
 | Python | 3.13 |
 | Godot editor | 4.5.1 |
 | Android SDK | Command-line tools, platform 36, build-tools 36.0.0, platform-tools |
@@ -48,7 +48,7 @@ The first build needs Internet to download dependencies; playing does not.
 No Android emulator is required to build the phone APK.
 
 Set `JAVA_HOME` to your JDK directory and `ANDROID_HOME` to your SDK directory.
-Add the JDK `bin`, Gradle `bin`, and SDK `cmdline-tools/latest/bin` directories
+Add the JDK `bin` and SDK `cmdline-tools/latest/bin` directories
 to PATH. Then install SDK components and accept their licenses:
 
 ```sh
@@ -65,7 +65,7 @@ with an active learned model packages those weights instead.
 ### Test build
 
 ```sh
-gradle -p android assemblePhoneDebug
+./android/gradlew -p android assemblePhoneDebug
 ```
 
 Output: `android/app/build/outputs/apk/phone/debug/app-phone-debug.apk`.
@@ -87,7 +87,7 @@ Existing local signing.properties files still work when the variable is unset.
 
 ```sh
 python3.13 android/create_signing_key.py
-gradle -p android assemblePhoneRelease
+./android/gradlew -p android assemblePhoneRelease
 ```
 
 Output: `android/app/build/outputs/apk/phone/release/app-phone-release.apk`.
