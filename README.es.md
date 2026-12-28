@@ -11,6 +11,8 @@
 [![Windows ZIP](code/docs/images/play-windows.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Windows-x64.zip)
 [![Linux ZIP](code/docs/images/play-linux.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Linux-x64.zip)
 
+[![VirusTotal · Android](https://img.shields.io/badge/VirusTotal-Android-3057A4)](https://www.virustotal.com/gui/file/c42e928b4fa10f4e8e1db0751cae9b34c46426ed2c80c979a4085360846480a8) [![VirusTotal · Windows](https://img.shields.io/badge/VirusTotal-Windows-3057A4)](https://www.virustotal.com/gui/file/dd08740b05f35cadc27344c072e80e13689bac1f161fe2c026eccb9992cb61c4) [![VirusTotal · Linux](https://img.shields.io/badge/VirusTotal-Linux-3057A4)](https://www.virustotal.com/gui/file/be17b6926689aef04b0c493aa4607e1314935182150ba71377b99c7f38754077)
+
 **Windows y Linux (x64)** · Extrae todo el ZIP y abre la carpeta `LocalCards`.
 Haz doble clic en **Play.cmd** en Windows o **Play** en Linux. Elige el idioma
 y pulsa **Instalar**. El mismo botón abre el juego en las siguientes partidas.
