@@ -6,6 +6,18 @@ Recoger aquí los ajustes pequeños mientras se prueba el juego. Agruparlos en u
 actualización cuando haya suficientes cambios y el usuario decida prepararla.
 Anotar una mejora no implica implementarla ni generar una APK inmediatamente.
 
+## 0.5.3 · Calidad del código y pruebas
+
+- [ ] Activar `-Wall -Wextra` al compilar el lanzador de Linux con GCC en
+  `code/tools/package.py`. Revisar los avisos y corregir los problemas detectados.
+- [ ] Añadir un linter de Python a la integración continua y documentar cómo
+  ejecutarlo en local. Corregir los avisos o justificar las excepciones.
+- [ ] Ampliar las pruebas de Python en `decks`, `engine` y `games`. Objetivos
+  orientativos de cobertura: del 65,7 % al 85 % de sentencias y del 56,4 % al
+  80 % de ramas.
+- [ ] Automatizar la medición de cobertura en CI y publicar una insignia en
+  GitHub que indique qué código se mide.
+
 ## Pendientes
 
 - [x] **Mostrar la carta oculta de la IA antes de recoger el montón.**
