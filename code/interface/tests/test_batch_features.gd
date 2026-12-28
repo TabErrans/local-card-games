@@ -37,6 +37,8 @@ func check() -> void:
 	panel.hide()
 	var path = ProjectSettings.globalize_path("res://../games/shithead/fixtures/failed_hidden_reveal.json")
 	var fixture = root.get_node("Locale").decode_json(FileAccess.get_file_as_string(path))
+	# This replay expects Base to reveal the first hidden card.
+	scene.difficulty = "easy"
 	scene.seed = fixture.seed
 	scene.moves = fixture.moves
 	scene.request_action("state")

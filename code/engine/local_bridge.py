@@ -15,7 +15,7 @@ def main():
             from games.shithead.bridge import process
         else:raise ValueError('Unknown game')
         request=json.loads(base64.b64decode(sys.argv[2],validate=True))
-        print(json.dumps(process(request),ensure_ascii=False))
+        print(json.dumps(process(request)))
     except Exception as exc:
-        print(json.dumps({'error':str(exc)},ensure_ascii=False))
+        print(json.dumps({'error':str(exc)}))
         sys.exit(1)
