@@ -6,7 +6,8 @@ plugins {
 def gameVersion = rootProject.file("../interface/project.godot").readLines().find { it.startsWith("config/version=") }.split('"')[1]
 def signingFile = rootProject.file('.signing/signing.properties')
 def signingValues = new Properties()
-if (signingFile.exists()) signingFile.withInputStream { signingValues.load(it) }
+def signingPassword = System.getenv("CARDS_SIGN_PASSWORD")
+if (!signingPassword && signingFile.exists()) signingFile.withInputStream { signingValues.load(it) }
 
 android {
     namespace 'org.localcards.play'
@@ -26,11 +27,11 @@ android {
     }
     signingConfigs {
         release {
-            if (signingFile.exists()) {
+            if (signingPassword || signingFile.exists()) {
                 storeFile rootProject.file('.signing/release.jks')
-                storePassword signingValues['password']
+                storePassword (signingPassword ?: signingValues['password'])
                 keyAlias 'local-cards'
-                keyPassword signingValues['password']
+                keyPassword (signingPassword ?: signingValues['password'])
             }
         }
     }

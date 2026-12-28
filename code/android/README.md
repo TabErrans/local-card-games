@@ -78,6 +78,13 @@ For an existing distribution, restore its private `android/.signing/` directory
 before building. For your own new distribution, the following script creates a
 local signing identity once; it reuses an existing one:
 
+For a new key, generate a unique password of at least 16 characters in a password
+manager. Keep it separate from the keystore. Supply it as `CARDS_SIGN_PASSWORD`
+for both commands and for future release builds. In Bash, use
+`read -rs -p 'Signing password: ' CARDS_SIGN_PASSWORD` followed by
+`export CARDS_SIGN_PASSWORD`. Run `unset CARDS_SIGN_PASSWORD` after building.
+Existing local signing.properties files still work when the variable is unset.
+
 ```sh
 python3.13 android/create_signing_key.py
 gradle -p android assemblePhoneRelease

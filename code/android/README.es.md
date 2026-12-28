@@ -55,6 +55,13 @@ permiso de Internet.
 
 Desde `code/`, con esas herramientas disponibles:
 
+Para una clave nueva, genera una contraseña única de al menos 16 caracteres
+en un gestor de contraseñas. Guárdala separada de la clave. En Bash, ejecuta
+`read -rs -p 'Contraseña de firma: ' CARDS_SIGN_PASSWORD` y después
+`export CARDS_SIGN_PASSWORD` antes de crear la clave o compilar versiones
+firmadas. Al terminar, ejecuta `unset CARDS_SIGN_PASSWORD`. Si la variable
+no está definida, se siguen admitiendo los archivos signing.properties anteriores.
+
 ```sh
 python3 android/prepare.py /ruta/a/Godot_v4.5.1-stable_linux.x86_64
 python3 android/create_signing_key.py
