@@ -88,7 +88,7 @@ def process(request,save=True):
     for a in moves:p.play(a)
     difficulty=request.get('difficulty','adaptive')
     if difficulty not in DIFFICULTIES:raise ValueError('Unknown difficulty')
-    default_model=FIXED_MODELS.get(difficulty,'maestro_v1')
+    default_model=active()['model'] if difficulty=='adaptive' and not save else FIXED_MODELS.get(difficulty,'initial')
     name=prepare_model(seed,difficulty) if save and rules==RULES else request.get('model',default_model)
     if save and rules==RULES:
         session=json.loads((DATA/'sessions'/f'{seed}.json').read_text())

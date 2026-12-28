@@ -10,6 +10,8 @@ func check() -> void:
 	current_scene = scene
 	await process_frame
 	scene.timer.stop()
+	assert(scene.difficulty == "adaptive")
+	assert(scene.difficulty_selector.selected == 3)
 	scene.seed = 800000
 	scene.moves = []
 	scene.request_action("state")

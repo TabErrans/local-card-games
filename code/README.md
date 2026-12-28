@@ -40,7 +40,7 @@ print(french[0].suit, french[0].value)
 
 Each game defines its own card points, rank and rules. Shithead includes the
 French 52-card deck and Spanish 40/48-card decks. The initial swap phase is part
-of training. Base and Estratega are fixed opponents; Adaptive automatically
+of training. Base, Estratega and Maestro are fixed opponents. Adaptive starts from Maestro and
 learns from eligible completed human matches. Weights never change mid-match.
 See [model inputs and selection](docs/models.md).
 

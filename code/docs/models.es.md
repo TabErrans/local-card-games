@@ -63,20 +63,13 @@ revelar ocultas o retirar cuatro iguales automáticamente**: no predice todo el 
 No revela la mano oculta del rival ni incorpora una memoria completa de las cartas
 ya jugadas. [Codificador de 78 entradas](../games/shithead/network_inventory.py).
 
-## Diferencia entre Estratega y Adaptativo
+## Rivales fijos y modo Adaptativo
 
-**Estratega es el modelo: 78 entradas, una capa oculta de 32 unidades tanh y
-una salida lineal. Adaptativo es su modo de aprendizaje, no otro modelo.**
-Reentrenar actualiza los pesos de Estratega; los checkpoints son versiones de
-pesos del mismo modelo. Los historiales son datos de entrenamiento, distintos de
-los pesos. Difícil usa pesos fijos; Adaptativo usa la última versión aceptada.
-
-- **Base / Fácil:** pesos conservados de 52 entradas (`initial_v6.npz`).
-- **Estratega / Difícil:** pesos fijos de 78 entradas (`estratega_v1.npz`).
-- **Adaptativo:** checkpoint local activo de 78 entradas. Una instalación nueva
-  parte de `taberrans_v1.npz`, descendiente congelado del linaje seleccionado;
-  no es una copia nueva del checkpoint Difícil original. Una instalación existente
-  conserva sus propias actualizaciones aceptadas.
+- **Fácil · Base** usa las 52 entradas originales.
+- **Medio · Estratega** usa los pesos fijos de referencia de 78 entradas.
+- **Difícil · Maestro** usa [Estratega entrenado con 91 partidas](maestro.md).
+- **Adaptativo** parte de Maestro y actualiza la misma arquitectura de 78 entradas
+  con partidas locales. Las partidas en Difícil quedan fuera del entrenamiento.
 
 Al terminar una partida humana elegible contra Adaptativo, se guarda y se encola
 el reentrenamiento local **automáticamente**, sin pulsar ningún botón. Solo entran
@@ -117,11 +110,8 @@ Consulta el [informe agregado](model-selection.json) y el
 Son resultados históricos de ese candidato: no demuestran que sea imbatible
 ni evalúan cada actualización adaptativa posterior.
 
-Las instalaciones nuevas empiezan con `taberrans_v1.npz`, una copia congelada
-de un descendiente del linaje seleccionado tras aprender de partidas humanas.
-Las instalaciones existentes conservan sus propios pesos activos. El aprendizaje
-local utiliza partidas elegibles contra el linaje seleccionado y conserva las
-antiguas archivadas. Las jugadas de ambos participantes generan ejemplos.
+Las instalaciones nuevas y actualizadas usan un selector independiente para Maestro.
+Se conservan los pesos e historiales anteriores y las actualizaciones aceptadas de Maestro.
 
 Cada actualización entrena 12 épocas, guarda el paso entrenado con menor MSE
 de validación y lo activa si cambian los pesos y el MSE no empeora más de un 3%

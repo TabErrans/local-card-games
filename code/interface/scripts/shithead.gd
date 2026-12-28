@@ -20,7 +20,7 @@ var variant_selector: OptionButton
 var three_selector: OptionButton
 var three_mode: String = "transparent"
 const DIFFICULTIES = ["easy", "medium", "hard", "adaptive"]
-var difficulty: String = "easy"
+var difficulty: String = "adaptive"
 var difficulty_selector: OptionButton
 var swap: Dictionary = {}
 var arranging: bool = false
@@ -104,6 +104,7 @@ func _ready() -> void:
 	difficulty_selector = OptionButton.new()
 	for label in [tr("Easy · Base"), tr("Medium · Estratega"), tr("Hard · Maestro"), tr("Adaptive · your games")]:
 		difficulty_selector.add_item(label)
+	difficulty_selector.select(DIFFICULTIES.find(difficulty))
 	difficulty_selector.item_selected.connect(change_difficulty)
 	manager.add_child(difficulty_selector)
 	create_menu()

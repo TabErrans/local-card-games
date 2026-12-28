@@ -62,20 +62,13 @@ automatic four-card removals**, not a prediction of the entire next turn.
 It neither reveals the opponent's hidden identities nor supplies a full memory
 of previously played cards. See the [78-input encoder](../games/shithead/network_inventory.py).
 
-## Estratega versus Adaptive
+## Fixed opponents and Adaptive
 
-**Estratega is the model: 78 inputs, one hidden layer of 32 tanh units and one
-linear output. Adaptive is its learning mode, not a separate model.** Retraining
-updates the weights of Estratega; saved checkpoints are weight versions of that
-same model. Match histories are training data, separate from those weights.
-The Hard mode uses fixed weights; Adaptive uses the latest accepted weight version.
-
-- **Base / Easy:** preserved 52-input weights (`initial_v6.npz`).
-- **Estratega / Hard:** fixed 78-input weights (`estratega_v1.npz`).
-- **Adaptive:** the active local 78-input checkpoint. New installations start with
-  `taberrans_v1.npz`, a frozen descendant of the selected lineage, rather than a
-  fresh copy of the original Hard checkpoint. Existing installations keep their
-  own accepted updates.
+- **Easy · Base** uses the original 52 inputs.
+- **Medium · Estratega** uses the fixed 78-input reference weights.
+- **Hard · Maestro** uses [Estratega trained on 91 games](maestro.md).
+- **Adaptive** starts from Maestro and updates the same 78-input architecture
+  using local matches. Hard games stay outside this training set.
 
 After an eligible completed human match against Adaptive, the game automatically
 saves it and queues local retraining. No manual training button is required.
@@ -116,11 +109,9 @@ See the [aggregate report](model-selection.json) and
 These are historical results for that candidate, not an unbeaten-model claim
 or a fresh benchmark of every later adaptive update.
 
-New installations start from `taberrans_v1.npz`, a frozen descendant of that
-selected lineage after human-game updates. Existing installations retain their
-own active weights. Local retraining uses eligible matches against the selected
-lineage and keeps older matches archived. Both players' moves in each eligible
-match produce training examples.
+New and upgraded installations use a separate Maestro selector. Previous
+checkpoints and histories remain on disk. Accepted Maestro updates persist
+across launches.
 
 Updates run for 12 epochs, choose the trained checkpoint with the lowest
 validation MSE, and activate it only if weights changed and MSE is no more than

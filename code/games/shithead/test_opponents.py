@@ -27,6 +27,7 @@ class OpponentsTest(unittest.TestCase):
                 self.assertEqual(learning.training_files(),[matches/'adaptive.json'])
             learning.write_json(learning.ACTIVE,dict(family='inventory',model='aprendido-next.npz'))
             self.assertEqual(bridge.prepare_model(47,'adaptive'),'aprendido-next.npz')
+            self.assertEqual(bridge.process(dict(seed=47,difficulty='adaptive'),save=False)['model'],'aprendido-next.npz')
             self.assertEqual(bridge.prepare_model(48,'hard'),'maestro_v1')
 
     def test_old_hard_game_resumes_as_medium(self):

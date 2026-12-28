@@ -47,6 +47,12 @@ El código está en `code/`. [Instalación y pruebas](code/docs/ci.es.md) ·
 
 ## Jugadores neuronales locales
 
+**Dificultades de Shithead** · Fácil usa Base, Medio usa Estratega y Difícil usa
+Maestro. **Adaptativo es el modo predeterminado** y aprende localmente a partir de Maestro.
+
+[Maestro contra Estratega](code/docs/maestro.md) recoge 706 victorias, 490 derrotas,
+803 empates y una partida sin terminar para Maestro en 2.000 partidas.
+
 Las redes usan **Python y NumPy**, con entrenamiento e inferencia implementados
 en el proyecto: no Keras, TensorFlow ni un servicio remoto de IA. La red Base de
 Shithead tiene **52 → 32 → 1** unidades; Estratega usa **78 → 32 → 1**, tanto con pesos fijos como en modo Adaptativo,

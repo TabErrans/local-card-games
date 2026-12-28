@@ -202,23 +202,12 @@ activa en el juego. La comparación incluye entrenamiento adicional, por lo que 
 aísla por sí sola el efecto causal de las nuevas entradas.
 
 
-Menú → Dificultad ofrece Fácil · Base (modelo original fijo), Difícil · Estratega
-(inventario de 78 entradas, checkpoint fijo `estratega_v1.npz`) y Adaptativo · tus
-partidas (Estratega con aprendizaje incremental). Cambiar de nivel requiere empezar
-una partida nueva; cada partida conserva el modelo que tenía al comenzar.
-Developer → Modelos y versiones de pesos muestra el enfrentamiento Base–Estratega de
-1.000 partidas, con porcentajes sobre las terminadas, sin convertirlo en Elo.
-Las nuevas partidas se siguen guardando para aprendizaje adaptativo; los dos
-niveles fijos no cambian de pesos automáticamente.
-
-
-Adaptativo parte ahora de Estratega (78 entradas). El primer reentrenamiento
-archiva el selector activo anterior y vuelve a incorporar las partidas compatibles
-con su motor original y codificación de inventario. Usa `experience_inventory.npz`
-como experiencia de apoyo y validación. Los checkpoints de 52 entradas y las
-sesiones ya iniciadas siguen siendo reproducibles. Base y Estratega siguen fijos.
-La validación de error filtra candidatos, pero no garantiza más victorias.
-
+Menú → Dificultad ofrece tres rivales fijos, Fácil · Base, Medio · Estratega y
+Difícil · Maestro. Adaptativo parte de [Maestro](maestro.md) y aprende solo de
+partidas elegibles en ese modo. Cambiar de nivel empieza una partida nueva.
+Cada partida conserva los pesos que tenía al comenzar. Los historiales y pesos
+anteriores se conservan. La validación de error filtra candidatos, pero no
+garantiza más victorias.
 
 Bloqueo opcional por triple repetición: se cuenta la posición completa al terminar
 cada acción (turno, manos, visibles, ocultas, orden de robo, montón, quemadas y

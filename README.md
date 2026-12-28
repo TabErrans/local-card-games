@@ -47,6 +47,12 @@ Source code lives in `code/`. [Installation and CI](code/docs/ci.md) ·
 
 ## Local neural players
 
+**Shithead difficulties** · Easy uses Base, Medium uses Estratega and Hard uses
+Maestro. **Adaptive is the default** and starts learning locally from Maestro.
+
+[Maestro vs Estratega](code/docs/maestro.md) reports 706 wins, 490 losses,
+803 draws and one unfinished game for Maestro across 2,000 games.
+
 The networks use **Python and NumPy**, with training and inference implemented
 in the project—not Keras, TensorFlow or a remote AI service. Shithead's Base
 network has **52 → 32 → 1** units; Estratega uses **78 → 32 → 1** in both fixed and Adaptive learning modes,
