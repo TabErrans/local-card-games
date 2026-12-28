@@ -11,7 +11,7 @@
 [![Windows ZIP](code/docs/images/play-windows.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Windows-x64.zip)
 [![Linux ZIP](code/docs/images/play-linux.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Linux-x64.zip)
 
-[![VirusTotal · Android](https://img.shields.io/badge/VirusTotal-Android-3057A4)](https://www.virustotal.com/gui/file/c42e928b4fa10f4e8e1db0751cae9b34c46426ed2c80c979a4085360846480a8) [![VirusTotal · Windows](https://img.shields.io/badge/VirusTotal-Windows-3057A4)](https://www.virustotal.com/gui/file/dd08740b05f35cadc27344c072e80e13689bac1f161fe2c026eccb9992cb61c4) [![VirusTotal · Linux](https://img.shields.io/badge/VirusTotal-Linux-3057A4)](https://www.virustotal.com/gui/file/be17b6926689aef04b0c493aa4607e1314935182150ba71377b99c7f38754077)
+[![VirusTotal Android 0/63](https://img.shields.io/badge/VirusTotal_Android-0%2F63-brightgreen)](https://www.virustotal.com/gui/file/c42e928b4fa10f4e8e1db0751cae9b34c46426ed2c80c979a4085360846480a8) [![VirusTotal Windows 0/62](https://img.shields.io/badge/VirusTotal_Windows-0%2F62-brightgreen)](https://www.virustotal.com/gui/file/dd08740b05f35cadc27344c072e80e13689bac1f161fe2c026eccb9992cb61c4) [![VirusTotal Linux 0/65](https://img.shields.io/badge/VirusTotal_Linux-0%2F65-brightgreen)](https://www.virustotal.com/gui/file/be17b6926689aef04b0c493aa4607e1314935182150ba71377b99c7f38754077)
 
 **Windows and Linux (x64)** · Extract the entire ZIP and open the `LocalCards`
 folder. Double-click **Play.cmd** on Windows or **Play** on Linux. Choose your
