@@ -3,6 +3,7 @@ plugins {
     id 'com.chaquo.python'
 }
 
+def gameVersion = rootProject.file("../interface/project.godot").readLines().find { it.startsWith("config/version=") }.split('"')[1]
 def signingFile = rootProject.file('.signing/signing.properties')
 def signingValues = new Properties()
 if (signingFile.exists()) signingFile.withInputStream { signingValues.load(it) }
@@ -16,7 +17,7 @@ android {
         targetSdk 35
         // CI builds an explicitly labelled lower-version fixture for install -r.
         versionCode project.hasProperty('cardsCiPrevious') ? 5 : 6
-        versionName project.hasProperty('cardsCiPrevious') ? '0.5.0-ci-fixture' : '0.5.1'
+        versionName project.hasProperty('cardsCiPrevious') ? '0.5.0-ci-fixture' : gameVersion
         resValue 'string', 'app_name', 'Cartas locales'
     }
     compileOptions {

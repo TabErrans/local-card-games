@@ -2,6 +2,7 @@ config_version=5
 
 [application]
 config/name="Shithead · cartas locales"
+config/version="0.5.1"
 config/icon="res://assets/play-icon.png"
 run/main_scene="res://scenes/startup.tscn"
 

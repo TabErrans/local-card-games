@@ -778,6 +778,12 @@ func create_menu() -> void:
 		var action: Callable = pair[1]
 		b.pressed.connect(func(): menu.hide(); action.call())
 		items.add_child(b)
+	var version_label = Label.new()
+	version_label.name = "GameVersion"
+	version_label.text = "Shithead · v%s" % ProjectSettings.get_setting("application/config/version")
+	version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	version_label.modulate = Color("b8d7ca")
+	items.add_child(version_label)
 	if Locale.mobile_view:
 		variant_selector.set_item_text(0, tr("Classic · four on pile"))
 		variant_selector.set_item_text(1, tr("Remove four in hand"))

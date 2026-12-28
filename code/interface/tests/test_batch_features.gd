@@ -16,6 +16,7 @@ func check() -> void:
 	scene.timer.stop()
 	scene.toggle_menu()
 	assert(scene.menu.visible)
+	assert(scene.menu.find_child("GameVersion", true, false).text == "Shithead · v" + ProjectSettings.get_setting("application/config/version"))
 	assert(scene.deck_selector.custom_minimum_size.y >= 88)
 	assert(scene.deck_selector.get_theme_font_size("font_size") >= 30)
 	scene.toggle_menu()
