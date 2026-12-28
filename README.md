@@ -4,6 +4,7 @@
 [![CodeQL](https://github.com/TabErrans/local-card-games/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/TabErrans/local-card-games/actions/workflows/codeql.yml)
 [![Dependabot Updates](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/dependabot/dependabot-updates/badge.svg?branch=main)](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/dependabot/dependabot-updates)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TabErrans/local-card-games/badge)](https://scorecard.dev/viewer/?uri=github.com/TabErrans/local-card-games)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18932/badge)](https://www.bestpractices.dev/en/projects/18932/passing)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![VirusTotal Android 0/63](https://img.shields.io/badge/VirusTotal_Android-0%2F63-brightgreen)](https://www.virustotal.com/gui/file/c42e928b4fa10f4e8e1db0751cae9b34c46426ed2c80c979a4085360846480a8) [![VirusTotal Windows 0/62](https://img.shields.io/badge/VirusTotal_Windows-0%2F62-brightgreen)](https://www.virustotal.com/gui/file/dd08740b05f35cadc27344c072e80e13689bac1f161fe2c026eccb9992cb61c4) [![VirusTotal Linux 0/65](https://img.shields.io/badge/VirusTotal_Linux-0%2F65-brightgreen)](https://www.virustotal.com/gui/file/be17b6926689aef04b0c493aa4607e1314935182150ba71377b99c7f38754077)
 
