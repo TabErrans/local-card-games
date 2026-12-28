@@ -10,7 +10,8 @@ def signingPassword = System.getenv("CARDS_SIGN_PASSWORD")
 if (!signingPassword && signingFile.exists()) signingFile.withInputStream { signingValues.load(it) }
 
 android {
-    namespace 'org.localcards.play'
+    buildFeatures { resValues = true }
+    namespace = 'org.localcards.play'
     compileSdk 36
     defaultConfig {
         applicationId 'org.localcards.play'
@@ -28,15 +29,15 @@ android {
     signingConfigs {
         release {
             if (signingPassword || signingFile.exists()) {
-                storeFile rootProject.file('.signing/release.jks')
-                storePassword (signingPassword ?: signingValues['password'])
-                keyAlias 'local-cards'
-                keyPassword (signingPassword ?: signingValues['password'])
+                storeFile = rootProject.file('.signing/release.jks')
+                storePassword = (signingPassword ?: signingValues['password'])
+                keyAlias = 'local-cards'
+                keyPassword = (signingPassword ?: signingValues['password'])
             }
         }
     }
     buildTypes {
-        release { signingConfig signingConfigs.release }
+        release { signingConfig = signingConfigs.release }
         debug {
             applicationIdSuffix '.ci'
             resValue 'string', 'app_name', 'Cartas locales · CI'
@@ -48,7 +49,7 @@ android {
         emulator { dimension 'architecture'; ndk { abiFilters 'x86_64' } }
     }
     androidResources {
-        ignoreAssetsPattern '!.svn:!.git:!.gitignore:!.ds_store:!*.scc:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        ignoreAssetsPattern = '!.svn:!.git:!.gitignore:!.ds_store:!*.scc:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~'
         noCompress += ['pck', 'npz']
     }
     packaging { jniLibs { useLegacyPackaging = true } }

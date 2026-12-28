@@ -35,10 +35,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.13'
       - name: Package from source
@@ -49,7 +49,7 @@ jobs:
         shell: bash
         run: python tools/ci_desktop.py dist/*.zip
       - name: Desktop package
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: TabErrans-Cards-${{ matrix.platform }}
           path: code/dist/*.zip
@@ -57,7 +57,7 @@ jobs:
           if-no-files-found: error
       - name: Installation and test logs
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: checks-${{ matrix.platform }}
           path: code/reports/ci-desktop/
@@ -71,23 +71,23 @@ jobs:
       run:
         working-directory: code
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.13'
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
         with:
-          gradle-version: '8.13'
+          gradle-version: '9.6.1'
           cache-disabled: true
       - name: Prepare embedded runtime and assets
         run: |
-          python -m pip install 'numpy>=2.3.5,<3' 'pillow>=11,<13'
+          python -m pip install --require-hashes --only-binary=:all: -r android/requirements-ci.txt
           python -c "from installer.install import godot; from pathlib import Path; print(godot(Path('.runtime')))" > godot-path.txt
           python android/prepare.py "$(tail -1 godot-path.txt)"
           python android/test_runtime.py
@@ -95,7 +95,7 @@ jobs:
         run: |
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
           export CARDS_BUILD_PYTHON="$(command -v python)"
           gradle -p android assemblePhoneDebug assembleEmulatorDebug
           mkdir -p android/generated/upgrade
@@ -103,7 +103,7 @@ jobs:
           gradle -p android assembleEmulatorDebug -PcardsCiPrevious=true
           cp android/app/build/outputs/apk/emulator/debug/app-emulator-debug.apk android/generated/upgrade/previous-fixture.apk
       - name: Android test APK
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: TabErrans-Cards-Android-CI
           path: code/android/app/build/outputs/apk/phone/debug/*.apk
@@ -119,7 +119,7 @@ jobs:
           bash tools/ci_android.sh
       - name: Android logs and screenshot
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: checks-android
           path: code/reports/ci-android/

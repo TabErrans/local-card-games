@@ -48,8 +48,8 @@ de la aplicación o desinstalarla puede eliminar el historial y los modelos loca
 
 ## Compilar
 
-Herramientas: JDK 21, Gradle 8.13, Android SDK plataforma 36/build-tools 35.0.0,
-Python 3.13 y Godot 4.5.1. AGP 8.13.2 y Chaquopy 17.2.0 quedan fijados en Gradle.
+Herramientas: JDK 21, Gradle 9.6.1, Android SDK plataforma 36/build-tools 36.0.0,
+Python 3.13 y Godot 4.5.1. AGP 9.5.3 y Chaquopy 17.2.0 quedan fijados en Gradle.
 La primera compilación descarga dependencias; la aplicación instalada no solicita
 permiso de Internet.
 

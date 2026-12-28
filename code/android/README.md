@@ -37,12 +37,12 @@ Install these build tools first:
 | Tool | Version |
 | --- | --- |
 | JDK | 21 |
-| Gradle | 8.13 |
+| Gradle | 9.6.1 |
 | Python | 3.13 |
 | Godot editor | 4.5.1 |
-| Android SDK | Command-line tools, platform 36, build-tools 35.0.0, platform-tools |
+| Android SDK | Command-line tools, platform 36, build-tools 36.0.0, platform-tools |
 
-Gradle pins Android Gradle Plugin 8.13.2, Chaquopy 17.2.0 and Godot's Android
+Gradle pins Android Gradle Plugin 9.5.3, Chaquopy 17.2.0 and Godot's Android
 library 4.5.1. Android NumPy 1.26.2 is installed by Chaquopy automatically.
 The first build needs Internet to download dependencies; playing does not.
 No Android emulator is required to build the phone APK.
@@ -52,7 +52,7 @@ Add the JDK `bin`, Gradle `bin`, and SDK `cmdline-tools/latest/bin` directories
 to PATH. Then install SDK components and accept their licenses:
 
 ```sh
-sdkmanager 'platform-tools' 'platforms;android-36' 'build-tools;35.0.0'
+sdkmanager 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0'
 sdkmanager --licenses
 export CARDS_BUILD_PYTHON="$(command -v python3.13)"
 python3.13 android/prepare.py /absolute/path/to/godot

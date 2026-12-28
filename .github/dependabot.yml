@@ -14,3 +14,7 @@ updates:
     groups:
       android:
         patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /code/android
+    schedule:
+      interval: weekly
