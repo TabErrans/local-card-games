@@ -210,7 +210,16 @@ func check() -> void:
 	await process_frame
 	await process_frame
 	assert(dev.details.is_visible_in_tree() and not dev.table.visible)
-	assert(dev.details.get_parsed_text().contains("Score"))
+	assert(dev.move_rows.get_child_count() == dev.report.decisions[-1].options.size())
+	for row in dev.move_rows.get_children():
+		assert(row.text.contains("Score") and row.size.x <= 648)
+		assert(row.get_theme_stylebox("normal").border_width_top > 0)
+	dev.show_decision(1)
+	await process_frame
+	await process_frame
+	assert(dev.move_rows.get_child_count() == dev.report.decisions[1].options.size())
+	assert(dev.move_rows.get_child_count() > 1)
+	assert(dev.move_rows.get_child(1).position.y >= dev.move_rows.get_child(0).size.y)
 	assert(dev.details.size.x <= 648 and dev.details.size.x > 400)
 	assert(dev.close_button.position.x + dev.close_button.size.x <= 648)
 	dev.close_button.pressed.emit()

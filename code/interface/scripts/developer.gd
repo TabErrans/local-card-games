@@ -9,6 +9,7 @@ var table: Tree
 var training: RichTextLabel
 var ranking: RichTextLabel
 var decision_scroll: ScrollContainer
+var move_rows: VBoxContainer
 var section_picker: OptionButton
 var close_button: Button
 
@@ -116,6 +117,9 @@ func configure_mobile(layout: VBoxContainer, tabs: TabContainer) -> void:
 				mobile_button(child)
 		if decisions.get_parent() == content:
 			decision_scroll = scroll
+			move_rows = VBoxContainer.new()
+			move_rows.add_theme_constant_override("separation", 0)
+			content.add_child(move_rows)
 	section_picker.item_selected.connect(func(index): tabs.current_tab = index)
 	tabs.current_tab = 0
 
@@ -172,11 +176,42 @@ func load_report(data: Dictionary) -> void:
 		else:
 			decisions.add_item((tr("Automatic · You · ") if d.get("player", 1) == 0 else tr("Automatic · AI · ") if d.get("automatic", false) else "") + tr("Step %d · %s · %s") % [int(d.index) + 1, Locale.text(d.phase), tr("Proposed") if d.pending else card_text(d.played)])
 	if data.decisions.is_empty():
+		if Locale.mobile_view:
+			show_mobile_moves([])
 		details.text = human_context(data.get("last_human")) + tr("The model has not chosen yet. Its decisions and scored alternatives will appear here.")
 		table.clear()
 	else:
 		decisions.select(data.decisions.size() - 1)
 		show_decision(data.decisions.size() - 1)
+
+func show_mobile_moves(options: Array) -> void:
+	for old_row in move_rows.get_children():
+		move_rows.remove_child(old_row)
+		old_row.queue_free()
+	move_rows.visible = not options.is_empty()
+	for option in options:
+		var row = Label.new()
+		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_theme_font_size_override("font_size", 25)
+		row.add_theme_constant_override("line_spacing", 5)
+		var style = StyleBoxFlat.new()
+		style.set_content_margin_all(15)
+		style.bg_color = Color("192823") if move_rows.get_child_count() % 2 == 0 else Color("121e1b")
+		style.border_color = Color("506c61")
+		style.border_width_top = 2
+		if option.played or option.selected:
+			style.bg_color = Color("103a2d")
+			style.border_color = Color("87edb1")
+			style.border_width_left = 5
+			row.add_theme_color_override("font_color", Color("87edb1"))
+		row.add_theme_stylebox_override("normal", style)
+		var status = tr("Eligible") if option.eligible else tr("Avoidable pickup")
+		if option.played:
+			status += " · " + tr("Played")
+		if option.selected:
+			status += " · " + tr("Highest value")
+		row.text = "%s\n%s  %.6f\n%s" % [card_text(option.label), tr("Score"), option.score, status]
+		move_rows.add_child(row)
 
 func show_decision(index: int) -> void:
 	var d = report.decisions[index]
@@ -190,22 +225,7 @@ func show_decision(index: int) -> void:
 	details.text = context + details.text
 	if Locale.mobile_view:
 		decision_scroll.scroll_vertical = 0
-		if not d.get("automatic", false):
-			for option in d.options:
-				details.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)
-				details.add_text("\n\n")
-				if option.played or option.selected:
-					details.push_color(Color("87edb1"))
-				details.add_text(card_text(option.label) + "\n")
-				var status = tr("Eligible") if option.eligible else tr("Avoidable pickup")
-				if option.played:
-					status += " · " + tr("Played")
-				if option.selected:
-					status += " · " + tr("Highest value")
-				details.add_text(tr("Score") + "  %.6f\n" % option.score + status)
-				if option.played or option.selected:
-					details.pop()
-				details.pop()
+		show_mobile_moves([] if d.get("automatic", false) else d.options)
 		return
 	table.clear()
 	var root = table.create_item()
