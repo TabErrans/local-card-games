@@ -1,0 +1,66 @@
+name: VirusTotal release scan
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag
+        default: v0.5.2.1
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download public release files and verify their checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+)+$ ]]
+          repo="$GITHUB_REPOSITORY"
+          test "$(gh repo view "$repo" --json visibility --jq .visibility)" = PUBLIC
+          test "$(gh release view "$TAG" -R "$repo" --json isDraft --jq .isDraft)" = false
+          gh release download "$TAG" -R "$repo" -p '*.apk' -p '*.zip' -p SHA256SUMS.txt
+          sha256sum -- *.apk *.zip | sort >actual
+          sort SHA256SUMS.txt | diff - actual
+      - name: Check existing reports and submit missing files
+        env:
+          VT_KEY: ${{ secrets.VT_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$VT_KEY" || { echo "::error::Set the VT_API_KEY repository secret"; exit 1; }
+          api=https://www.virustotal.com/api/v3
+          request() {
+            sleep 17
+            curl -sS --max-time 180 -H "x-apikey: $VT_KEY" "$@"
+          }
+          for file in *.apk *.zip; do
+            [[ "$file" =~ ^[a-zA-Z0-9._-]+$ ]]
+            hash=$(sha256sum -- "$file" | cut -d' ' -f1)
+            url="https://www.virustotal.com/gui/file/$hash"
+            status=$(request -o report.json -w '%{http_code}' "$api/files/$hash")
+            if [[ "$status" == 404 ]]; then
+              upload="$api/files"
+              if (( $(stat -c %s "$file") >= 32000000 )); then
+                upload=$(request -f "$api/files/upload_url" | jq -er .data)
+                [[ "$upload" == https://*.virustotal.com/* ]]
+              fi
+              id=$(request -f -F "file=@./$file" "$upload" | jq -er .data.id)
+              echo "[$file]($url) submitted for analysis" >> "$GITHUB_STEP_SUMMARY"
+              for attempt in {1..10}; do
+                state=$(request -f "$api/analyses/$id" | jq -er .data.attributes.status)
+                [[ "$state" == completed ]] && break
+              done
+              [[ "$state" == completed ]] || { echo "::warning::Analysis pending for $file"; continue; }
+              request -f "$api/files/$hash" > report.json
+            elif [[ "$status" != 200 ]]; then
+              echo "::error::VirusTotal lookup returned HTTP $status"
+              exit 1
+            fi
+            stats=$(jq -er '.data.attributes.last_analysis_stats | "Malicious: \(.malicious), suspicious: \(.suspicious), undetected: \(.undetected)"' report.json)
+            echo "[$file]($url) — $stats" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
