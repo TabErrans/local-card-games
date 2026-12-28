@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="480" viewBox="0 0 240 480">
+  <title>Gratis · Sin anuncios · Sin cuenta · Sin rastreo · Sin conexión</title>
+  <rect width="240" height="480" rx="14" fill="#103b30"/>
+  <path d="M54 96H186M54 192H186M54 288H186M54 384H186" stroke="#326452"/>
+  <g fill="none" stroke="#94f4c7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(120 34)"><path d="M7-9C3-13-8-12-8-5S8-2 8 5-3 13-8 9M0-15V15"/><path d="M-16-16L16 16" stroke="#103b30" stroke-width="8"/><path d="M-16-16L16 16" stroke="#ffad98" stroke-width="3.5"/></g>
+    <g transform="translate(120 130)"><rect x="-15" y="-11" width="30" height="22" rx="4"/><path d="M-11 5l4-10 4 10M-9 1h4M2-5v10h3a5 5 0 0 0 0-10Z"/><path d="M-16-16L16 16" stroke="#103b30" stroke-width="8"/><path d="M-16-16L16 16" stroke="#ffad98" stroke-width="3.5"/></g>
+    <g transform="translate(120 226)"><circle cy="-7" r="6"/><path d="M-13 13v-2a13 9 0 0 1 26 0v2Z"/><path d="M-16-16L16 16" stroke="#103b30" stroke-width="8"/><path d="M-16-16L16 16" stroke="#ffad98" stroke-width="3.5"/></g>
+    <g transform="translate(120 322)"><path d="M-17 0Q0-21 17 0Q0 21-17 0Z"/><circle r="5"/><path d="M-16-16L16 16" stroke="#103b30" stroke-width="8"/><path d="M-16-16L16 16" stroke="#ffad98" stroke-width="3.5"/></g>
+    <g transform="translate(120 418)"><path d="M-16-5Q0-19 16-5M-11 1Q0-9 11 1M-6 7Q0 1 6 7"/><circle cy="12" r="1"/><path d="M-16-16L16 16" stroke="#103b30" stroke-width="8"/><path d="M-16-16L16 16" stroke="#ffad98" stroke-width="3.5"/></g>
+  </g>
+  <g font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#f3fff9">
+    <text x="120" y="79">Gratis</text>
+    <text x="120" y="175">Sin anuncios</text>
+    <text x="120" y="271">Sin cuenta</text>
+    <text x="120" y="367">Sin rastreo</text>
+    <text x="120" y="463">Sin conexión</text>
+  </g>
+</svg>

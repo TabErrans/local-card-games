@@ -1,5 +1,20 @@
 # Juegos de cartas locales
 
+[English](README.md) · **Español** · Juega a **Shithead** contra una IA que aprende en tu dispositivo. Elige la baraja francesa o española.
+
+## Descargar y jugar · 0.5.2.1
+
+<p align="center">
+  <a href="https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/Cartas-locales-0.5.2.1.apk"><img src="code/docs/images/play-android.svg" width="32%" alt="Android APK"></a>
+  <a href="https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Windows-x64.zip"><img src="code/docs/images/play-windows.svg" width="32%" alt="Windows ZIP"></a>
+  <a href="https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Linux-x64.zip"><img src="code/docs/images/play-linux.svg" width="32%" alt="Linux ZIP"></a>
+</p>
+<p align="center">
+  <img src="code/docs/images/deal-en.gif" width="32%" alt="Barajar y repartir">
+  <img src="code/docs/images/play-features-es.svg" width="32%" alt="Gratis · Sin anuncios · Sin cuenta · Sin rastreo · Sin conexión">
+  <img src="code/docs/images/play-en.gif" width="32%" alt="Deslizar dos cincos para jugar">
+</p>
+
 [![Linux · Windows · Android](https://github.com/TabErrans/local-card-games/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/TabErrans/local-card-games/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/TabErrans/local-card-games/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/TabErrans/local-card-games/actions/workflows/codeql.yml)
 [![Dependabot Updates](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/dependabot/dependabot-updates/badge.svg?branch=main)](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/dependabot/dependabot-updates)
@@ -8,17 +23,9 @@
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![VirusTotal Android 0/63](https://img.shields.io/badge/VirusTotal_Android-0%2F63-brightgreen)](https://www.virustotal.com/gui/file/c42e928b4fa10f4e8e1db0751cae9b34c46426ed2c80c979a4085360846480a8) [![VirusTotal Windows 0/62](https://img.shields.io/badge/VirusTotal_Windows-0%2F62-brightgreen)](https://www.virustotal.com/gui/file/dd08740b05f35cadc27344c072e80e13689bac1f161fe2c026eccb9992cb61c4) [![VirusTotal Linux 0/65](https://img.shields.io/badge/VirusTotal_Linux-0%2F65-brightgreen)](https://www.virustotal.com/gui/file/be17b6926689aef04b0c493aa4607e1314935182150ba71377b99c7f38754077)
 
-[English](README.md) · **Español**
-
 [Progreso de la IA](code/docs/dashboard.md) · [Debates](https://github.com/TabErrans/local-card-games/discussions) · [Informar de un error](https://github.com/TabErrans/local-card-games/issues/new?template=bug.yml) · [Proponer una mejora](https://github.com/TabErrans/local-card-games/issues/new?template=feature.yml) · [Privacidad](PRIVACY.md) · [Verificar la APK](SECURITY.md#verify-the-official-android-app)
 
-## Descargar y jugar · 0.5.2.1
-
-[![Android APK](code/docs/images/play-android.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/Cartas-locales-0.5.2.1.apk)
-[![Windows ZIP](code/docs/images/play-windows.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Windows-x64.zip)
-[![Linux ZIP](code/docs/images/play-linux.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Linux-x64.zip)
-
-**Sin anuncios. Sin cuentas. Sin rastreo. Juega sin conexión.**
+## Privacidad e instalación
 
 La APK de Android no solicita permiso de acceso a Internet. Las partidas se guardan
 en tu dispositivo y la IA adaptativa aprende allí mismo. Tú decides si exportas
@@ -47,15 +54,6 @@ Necesitas Python 3.11 o posterior e Internet para instalar las dependencias que 
 Si Linux no permite abrir el archivo, ejecuta `chmod +x Play && ./Play` en esa carpeta.
 
 [Todos los archivos y sumas de verificación](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.2.1) · [Actualizar sin perder partidas](code/docs/updates.es.md) · [Compilar una APK](code/android/README.es.md)
-
-![Cartas conectadas a una red neuronal](code/docs/images/cards-neural-cover.png)
-
-Juega a **Shithead** contra una IA local, sin cuentas ni conexión durante las partidas.
-Puedes elegir baraja francesa o española, e interfaz en inglés o español.
-
-| Barajar y repartir | Deslizar dos cincos para jugar |
-| :---: | :---: |
-| <img src="code/docs/images/deal-en.gif" width="240" alt="Barajar y repartir"> | <img src="code/docs/images/play-en.gif" width="240" alt="Deslizar dos cincos para jugar"> |
 
 **Juegos experimentales:** Brisca queda como prototipo para experimentar con agentes
 y ampliarlo en el futuro, fuera del juego principal soportado. Incluye motor de

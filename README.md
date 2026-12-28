@@ -1,5 +1,20 @@
 # Local Card Games
 
+**English** · [Español](README.es.md) · Play **Shithead** against an AI that learns on your device. Choose a French or Spanish deck.
+
+## Download and play · 0.5.2.1
+
+<p align="center">
+  <a href="https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/Cartas-locales-0.5.2.1.apk"><img src="code/docs/images/play-android.svg" width="32%" alt="Android APK"></a>
+  <a href="https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Windows-x64.zip"><img src="code/docs/images/play-windows.svg" width="32%" alt="Windows ZIP"></a>
+  <a href="https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Linux-x64.zip"><img src="code/docs/images/play-linux.svg" width="32%" alt="Linux ZIP"></a>
+</p>
+<p align="center">
+  <img src="code/docs/images/deal-en.gif" width="32%" alt="Shuffle and deal">
+  <img src="code/docs/images/play-features-en.svg" width="32%" alt="Free to play · No ads · No account · No tracking · Play offline">
+  <img src="code/docs/images/play-en.gif" width="32%" alt="Swipe to play two fives">
+</p>
+
 [![Linux · Windows · Android](https://github.com/TabErrans/local-card-games/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/TabErrans/local-card-games/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/TabErrans/local-card-games/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/TabErrans/local-card-games/actions/workflows/codeql.yml)
 [![Dependabot Updates](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/dependabot/dependabot-updates/badge.svg?branch=main)](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/dependabot/dependabot-updates)
@@ -8,17 +23,9 @@
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![VirusTotal Android 0/63](https://img.shields.io/badge/VirusTotal_Android-0%2F63-brightgreen)](https://www.virustotal.com/gui/file/c42e928b4fa10f4e8e1db0751cae9b34c46426ed2c80c979a4085360846480a8) [![VirusTotal Windows 0/62](https://img.shields.io/badge/VirusTotal_Windows-0%2F62-brightgreen)](https://www.virustotal.com/gui/file/dd08740b05f35cadc27344c072e80e13689bac1f161fe2c026eccb9992cb61c4) [![VirusTotal Linux 0/65](https://img.shields.io/badge/VirusTotal_Linux-0%2F65-brightgreen)](https://www.virustotal.com/gui/file/be17b6926689aef04b0c493aa4607e1314935182150ba71377b99c7f38754077)
 
-**English** · [Español](README.es.md)
-
 [AI progress](code/docs/dashboard.md) · [Discussions](https://github.com/TabErrans/local-card-games/discussions) · [Report a bug](https://github.com/TabErrans/local-card-games/issues/new?template=bug.yml) · [Suggest a feature](https://github.com/TabErrans/local-card-games/issues/new?template=feature.yml) · [Privacy](PRIVACY.md) · [Verify the APK](SECURITY.md#verify-the-official-android-app)
 
-## Download and play · 0.5.2.1
-
-[![Android APK](code/docs/images/play-android.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/Cartas-locales-0.5.2.1.apk)
-[![Windows ZIP](code/docs/images/play-windows.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Windows-x64.zip)
-[![Linux ZIP](code/docs/images/play-linux.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Linux-x64.zip)
-
-**No ads. No account. No tracking. Play offline.**
+## Privacy and installation
 
 The Android APK requests no internet permission. Your games are saved on your
 device, and the Adaptive AI learns there too. You decide whether to export
@@ -47,15 +54,6 @@ You need Python 3.11 or newer and internet access to install missing dependencie
 If Linux blocks the launcher, run `chmod +x Play && ./Play` in that folder.
 
 [All downloads and checksums](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.2.1) · [Update without losing games](code/docs/updates.md) · [Build an APK](code/android/README.md)
-
-![Playing cards connected to a neural network](code/docs/images/cards-neural-cover.png)
-
-Play **Shithead** against a local AI, with no account or connection needed during games.
-French and Spanish decks are available, with an English or Spanish interface.
-
-| Shuffle and deal | Swipe to play two fives |
-| :---: | :---: |
-| <img src="code/docs/images/deal-en.gif" width="240" alt="Shuffle and deal"> | <img src="code/docs/images/play-en.gif" width="240" alt="Swipe to play two fives"> |
 
 **Experimental games:** Brisca is an agent-playground prototype for future
 development, not the main supported game. It includes a rules engine, a random-agent
