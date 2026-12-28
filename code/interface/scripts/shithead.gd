@@ -253,7 +253,7 @@ func card(info: Dictionary, z: CardContainer) -> void:
 	c.size = manager.card_size
 	c.card_info = info
 	c.card_name = info.name
-	c.tooltip_text = Locale.text(info.name + " " + info.get("suit", ""))
+	c.tooltip_text = Locale.text(info.name + " " + info.get("suit", ""), current_deck)
 	z.cards_node.add_child(c)
 	c.set_faces(texture(info.image), texture(CARD_BACK))
 	z.add_card(c)
@@ -370,6 +370,8 @@ func request_action(action: String, move: Dictionary = {}) -> void:
 		if file:
 			file.store_string(JSON.stringify({"seed": seed, "deck": current_deck, "rules": RULES, "variant": current_variant, "three_mode": three_mode, "difficulty": difficulty, "moves": r.moves}))
 			file.close()
+	if action == "agent" and not r.finished and r.turn == 1 and r.pile_size == 0 and r.burned > live.burned:
+		r.ai_cleared_pile = true
 	if r.get("revelation") is Dictionary and not live.is_empty():
 		await animate_reveal(r.revelation)
 	apply_result(r)
@@ -489,7 +491,7 @@ func render_state() -> void:
 	else:
 		instructions.text = tr("Play a legal card. If none is playable, the pile is picked up automatically. Face-down cards are revealed blindly.")
 	phase.text = tr("Your hand · %d cards") % live.hand.size()
-	message.text = Locale.text(live.message)
+	message.text = Locale.text(live.message, current_deck)
 	if live.get("history") is Dictionary and not live.history.get("saved", true):
 		message.show()
 		message.text = tr("History full: this game was not saved or used for training. Check Developer → History.")
@@ -620,6 +622,10 @@ func update_buttons() -> void:
 	if live.finished:
 		play.text = tr("Play again  ↻")
 		play.disabled = false
+		return
+	if live.get("ai_cleared_pile", false):
+		play.text = tr("AI plays again")
+		play.disabled = true
 		return
 	play.text = (tr("Start  ▶") if arranging else tr("Arrange cards")) if live.get("preparing", false) else tr("Reveal card") if live.get("phase", "") == "face_down" else tr("Play selection")
 	play.disabled = not is_legal(action_play())

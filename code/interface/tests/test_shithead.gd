@@ -138,5 +138,30 @@ func check() -> void:
 	assert(scene.turn.text == "Draw by repetition · no winner")
 	assert(scene.play.text == "Play again  ↻")
 	assert(not scene.block.visible)
+	# Maestro completes the human pair of fives and must lead the new pile.
+	scene.seed = 97
+	scene.current_deck = "french"
+	scene.current_variant = "classic"
+	scene.three_mode = "transparent"
+	scene.difficulty = "hard"
+	scene.moves = [{"kind":"setup","face_up":[2,28,35]}, {"kind":"setup","face_up":[7,15,20]}, {"kind":"play","cards":[4,30]}]
+	scene.request_action("state")
+	scene.timer.stop()
+	scene.request_action("agent")
+	assert(scene.live.turn == 1 and scene.live.pile_size == 0 and scene.live.burned == 4)
+	assert(scene.play.disabled and scene.play.text == "AI plays again")
+	assert(not scene.timer.is_stopped())
+	scene.timer.stop()
+	scene.timer.timeout.emit()
+	assert(scene.moves.size() == 5 and scene.live.pile_size == 1 and scene.live.turn == 0)
+	scene.open_developer()
+	var locale = root.get_node("Locale")
+	locale.choose("es")
+	assert(scene.developer_window.names(["5 of clubs"]) == "5 de tréboles")
+	for deck in ["spanish", "spanish48"]:
+		scene.developer_window.report.deck = deck
+		assert(scene.developer_window.names(["5 of clubs"]) == "5 de bastos")
+	locale.choose("en")
+	assert(scene.developer_window.names(["5 of clubs"]) == "5 of clubs")
 	print("OK: initial swaps, confirmation, neural setup, moves and three decks.")
 	quit()

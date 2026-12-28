@@ -61,7 +61,7 @@ def inspect_game(game_class,seed,deck,moves,network,model,rules):
     start=getattr(game,'start_info',None)
     if start is None:
         start=dict(reason='Previous rules: the deal assigned the starting player without comparing hands.',winner=seed%2)
-    return dict(seed=seed,rules=rules,model=model,variant=getattr(game,'variant',"classic"),three_mode=getattr(game,"three_mode","transparent"),discards=getattr(game,'discards',[]),initial=initial,initial_faceup=initial_faceup,
+    return dict(seed=seed,deck=deck,rules=rules,model=model,variant=getattr(game,'variant',"classic"),three_mode=getattr(game,"three_mode","transparent"),discards=getattr(game,'discards',[]),initial=initial,initial_faceup=initial_faceup,
                 prepared=prepared,current=[[card_name(c) for c in hand] for hand in game.hands],
                 start=start,decisions=decisions,
                 note='Actual state inspection. Opponent hands and hidden cards are not network inputs. Scores are not percentages.')

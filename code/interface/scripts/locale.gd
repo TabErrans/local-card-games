@@ -43,11 +43,13 @@ func replace_phrases(source: String, phrases: Dictionary) -> String:
 		result = result.replace(phrase, phrases[phrase])
 	return result
 
-func text(source: String) -> String:
+func text(source: String, deck: String = "") -> String:
 	# Historical replay messages are normalized for display, without editing files.
 	var english = str(messages.get(source, replace_phrases(source, messages.get("_phrases", {}))))
 	if language == "en":
 		return english
+	if deck == "french":
+		english = english.replace("clubs", spanish_messages["French clubs"])
 	return str(spanish_messages.get(english, replace_phrases(english, spanish_messages.get("_phrases", {}))))
 
 func python_command() -> String:

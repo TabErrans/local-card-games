@@ -55,8 +55,11 @@ func _ready() -> void:
 	tabs.add_child(training)
 	create_extra_tabs(tabs)
 
+func card_text(value: String) -> String:
+	return Locale.text(value, report.get("deck", ""))
+
 func names(cards: Array) -> String:
-	return Locale.text(", ".join(cards)) if not cards.is_empty() else tr("No cards")
+	return card_text(", ".join(cards)) if not cards.is_empty() else tr("No cards")
 
 func load_report(data: Dictionary) -> void:
 	report = data
@@ -78,7 +81,7 @@ func load_report(data: Dictionary) -> void:
 	summary.text = text
 	decisions.clear()
 	for d in data.decisions:
-		decisions.add_item((tr("Automatic · You · ") if d.get("player", 1) == 0 else tr("Automatic · AI · ") if d.get("automatic", false) else "") + tr("Step %d · %s · %s") % [int(d.index) + 1, Locale.text(d.phase), tr("Proposed") if d.pending else Locale.text(d.played)])
+		decisions.add_item((tr("Automatic · You · ") if d.get("player", 1) == 0 else tr("Automatic · AI · ") if d.get("automatic", false) else "") + tr("Step %d · %s · %s") % [int(d.index) + 1, Locale.text(d.phase), tr("Proposed") if d.pending else card_text(d.played)])
 	if data.decisions.is_empty():
 		details.text = tr("The model has not chosen yet. Its decisions and scored alternatives will appear here.")
 		table.clear()
@@ -88,14 +91,14 @@ func load_report(data: Dictionary) -> void:
 
 func show_decision(index: int) -> void:
 	var d = report.decisions[index]
-	details.text = tr("Hand when choosing: %s\nPile: %s\nEffective rank: %s\n%s\nIllegal hand cards: %s\nThe model chooses the highest value among eligible moves. This is not a probability.") % [names(d.hand), names(d.pile), str(d.effective_rank), tr("Proposed, not played yet") if d.pending else tr("Recorded move: ") + Locale.text(d.played), names(d.illegal)]
+	details.text = tr("Hand when choosing: %s\nPile: %s\nEffective rank: %s\n%s\nIllegal hand cards: %s\nThe model chooses the highest value among eligible moves. This is not a probability.") % [names(d.hand), names(d.pile), str(d.effective_rank), tr("Proposed, not played yet") if d.pending else tr("Recorded move: ") + card_text(d.played), names(d.illegal)]
 	if d.get("automatic", false):
 		details.text = tr("Forced pickup: no valid card. No model score.") + "\n" + tr("Hand before pickup: %s\nFace-up: %s\nPile: %s\nEffective rank: %s") % [names(d.hand), names(d.faceup), names(d.pile), str(d.effective_rank)]
 	table.clear()
 	var root = table.create_item()
 	for option in d.options:
 		var item = table.create_item(root)
-		item.set_text(0, Locale.text(option.label))
+		item.set_text(0, card_text(option.label))
 		item.set_text(1, "—" if option.score == null else "%.6f" % option.score)
 		item.set_text(2, tr("Move") if option.played else tr("Highest value") if option.selected else "")
 		item.set_text(3, tr("Eligible") if option.eligible else tr("Avoidable pickup"))
