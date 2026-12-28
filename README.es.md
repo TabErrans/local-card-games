@@ -1,7 +1,7 @@
 # Juegos de cartas locales
 
 [![Linux · Windows · Android](https://github.com/TabErrans/local-card-games/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/TabErrans/local-card-games/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/github-code-scanning/codeql/badge.svg?branch=main)](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/github-code-scanning/codeql)
+[![CodeQL](https://github.com/TabErrans/local-card-games/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/TabErrans/local-card-games/actions/workflows/codeql.yml)
 [![Dependabot Updates](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/dependabot/dependabot-updates/badge.svg?branch=main)](https://github.com/TabErrans/local-card-games/actions/workflows/dynamic/dependabot/dependabot-updates)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/TabErrans/local-card-games/badge)](https://scorecard.dev/viewer/?uri=github.com/TabErrans/local-card-games)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)

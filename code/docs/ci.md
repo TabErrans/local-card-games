@@ -40,3 +40,16 @@ To verify a ZIP locally: `python tools/ci_desktop.py dist/PACKAGE.zip`.
 The repository excludes personal matches, exports, signing keys and installed
 runtimes. It includes a frozen initial model; reinstalling does not replace
 an existing installation's active model.
+
+## Static analysis before a major release
+
+Before publishing a major release, check the [CodeQL run](https://github.com/TabErrans/local-card-games/actions/workflows/codeql.yml)
+for the exact commit you plan to tag. Confirm that all four analyses completed,
+review alerts and extraction warnings, and resolve or document outstanding
+findings before publishing. If the code changes, check the new commit again.
+
+CodeQL runs on pushes to main, pull requests targeting main and a weekly schedule.
+You can also start a scan manually. The workflow scans Python, C and GitHub
+Actions without compiling them. For Java it traces the Gradle Wrapper compiling
+the Android phone debug variant and javac compiling the screenshot checker.
+This step does not use a release signing key. CodeQL does not cover GDScript.
