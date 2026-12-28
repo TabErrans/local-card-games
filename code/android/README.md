@@ -4,7 +4,7 @@
 
 ## Download and install
 
-Download **Cartas-locales-0.5.0.apk** from the [release page](https://github.com/TabErrans/local-card-games/releases/tag/v0.5).
+Download **Cartas-locales-0.5.1.apk** from the [release page](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.1).
 The release APK can be downloaded directly; building from source is optional.
 
 1. Transfer the APK to your phone and open it.

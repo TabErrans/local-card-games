@@ -5,7 +5,9 @@
 
 **English** · [Español](README.es.md)
 
-[Download Android APK](https://github.com/TabErrans/local-card-games/releases/tag/v0.5) · [Build an APK](code/android/README.md)
+[Download Android APK](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.1) · [Build an APK](code/android/README.md)
+
+Find your installed version at the bottom of the Shithead menu.
 
 ![Playing cards connected to a neural network](code/docs/images/cards-neural-cover.png)
 
