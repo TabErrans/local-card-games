@@ -16,8 +16,8 @@ android {
         minSdk 24
         targetSdk 35
         // CI builds an explicitly labelled lower-version fixture for install -r.
-        versionCode project.hasProperty('cardsCiPrevious') ? 5 : 6
-        versionName project.hasProperty('cardsCiPrevious') ? '0.5.0-ci-fixture' : gameVersion
+        versionCode project.hasProperty('cardsCiPrevious') ? 6 : 7
+        versionName project.hasProperty('cardsCiPrevious') ? '0.5.1-ci-fixture' : gameVersion
         resValue 'string', 'app_name', 'Cartas locales'
     }
     compileOptions {

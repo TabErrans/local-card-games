@@ -5,9 +5,22 @@
 
 [English](README.md) · **Español**
 
-[Descargar APK Android](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.1) · [Compilar una APK](code/android/README.es.md)
+## Descargar y jugar · 0.5.2
 
-Consulta la versión instalada al final del menú de Shithead.
+[![Android APK](code/docs/images/play-android.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2/Cartas-locales-0.5.2.apk)
+[![Windows ZIP](code/docs/images/play-windows.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2/LocalCards-0.5.2-Windows-x64.zip)
+[![Linux ZIP](code/docs/images/play-linux.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2/LocalCards-0.5.2-Linux-x64.zip)
+
+**Windows y Linux (x64)** · Extrae todo el ZIP y abre la carpeta `LocalCards`.
+Haz doble clic en **Play.cmd** en Windows o **Play** en Linux. Elige el idioma
+y pulsa **Instalar**. El mismo botón abre el juego en las siguientes partidas.
+Necesitas Python 3.11 o posterior e Internet para instalar las dependencias que falten.
+Si Linux no permite abrir el archivo, ejecuta `chmod +x Play && ./Play` en esa carpeta.
+
+**Android (ARM64)** · Abre la APK y elige **Instalar** o **Actualizar**.
+Para conservar tus partidas, deja instalada la versión anterior.
+
+[Todos los archivos y sumas de verificación](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.2) · [Actualizar sin perder partidas](code/docs/updates.es.md) · [Compilar una APK](code/android/README.es.md)
 
 ![Cartas conectadas a una red neuronal](code/docs/images/cards-neural-cover.png)
 
@@ -26,17 +39,13 @@ La reproducción no representa una partida entre dos redes neuronales.
 
 </details>
 
-## Abrir y jugar
+## Novedades de 0.5.2
 
-Descarga y descomprime el paquete de tu plataforma en una carpeta propia:
-
-- **Linux:** doble clic en **Play**.
-- **Windows:** doble clic en **Play.cmd**.
-- **Android:** instala la APK y abre **Cartas locales**.
-
-En PC necesitas Python 3.11 o posterior. El primer inicio permite elegir idioma
-e instalar lo que falte: Godot y NumPy. Esa instalación necesita Internet;
-después puedes jugar sin conexión. La APK ya incluye sus dependencias.
+El mazo se baraja y reparte al iniciar una partida. Arrastra una carta de la mano
+sobre una visible para intercambiarlas durante la preparación. Desliza una carta
+hacia arriba para jugarla o selecciona varias del mismo valor y desliza una de ellas.
+La mesa explica quién recoge o quema el montón y a quién le toca jugar.
+Consulta la versión instalada al final del menú de Shithead.
 
 La IA viene entrenada. Tus partidas se guardan localmente, con un límite de
 almacenamiento configurable. En **Menú** puedes ver estadísticas y exportar el

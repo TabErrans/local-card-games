@@ -60,6 +60,25 @@ class InspectionTest(unittest.TestCase):
         self.assertFalse(p.pile)
         self.assertEqual(p.turn,0)
 
+    def test_human_play_and_ai_result_keep_separate_piles(self):
+        moves = [dict(kind='setup', face_up=[2, 28, 35]),
+                 dict(kind='setup', face_up=[7, 15, 20]),
+                 dict(kind='play', cards=[4, 30]),
+                 dict(kind='play', cards=[17, 43])]
+        report = process(dict(seed=97, moves=moves, difficulty='hard',
+                              action='developer'), save=False)
+        human = report['last_human']
+        self.assertEqual(human['played'], ['5 of hearts', '5 of clubs'])
+        self.assertEqual(human['pile_after'], human['played'])
+        self.assertEqual(human['next_player'], 1)
+        ai = next(d for d in report['decisions'] if d['index'] == 3)
+        self.assertEqual(ai['last_human'], human)
+        self.assertEqual(ai['result']['pile_after'], [])
+        self.assertEqual(ai['result']['next_player'], 1)
+        self.assertIsNone(ai['result']['outcome']['collector'])
+        self.assertTrue(report['decisions'][-1]['pending'])
+        self.assertNotIn('result', report['decisions'][-1])
+
     def test_report_matches_real_policy_without_mutating_game(self):
         p=Game(20);network=Network();moves=[]
         for _ in range(12):

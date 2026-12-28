@@ -15,9 +15,9 @@ Referencia: [protecciones de GrapheneOS](https://grapheneos.org/features).
 
 ## Instalar y jugar
 
-Descarga la APK desde [Releases](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.1). La APK se puede descargar directamente; compilarla es opcional.
+Descarga la APK desde [Releases](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.2). La APK se puede descargar directamente; compilarla es opcional.
 
-1. Copia `Cartas-locales-0.5.1.apk` al teléfono y ábrela.
+1. Copia `Cartas-locales-0.5.2.apk` al teléfono y ábrela.
 2. Si Android lo pide, permite instalar desde la aplicación que abre el archivo.
 3. Abre **Cartas locales**, elige Español o English y pulsa **Jugar**.
 

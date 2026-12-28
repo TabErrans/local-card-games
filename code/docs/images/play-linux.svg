@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="52" viewBox="0 0 216 52">
+  <title>Play · Linux ZIP</title>
+  <rect x="0.5" y="0.5" width="215" height="51" rx="10" fill="#125441" stroke="#43af89"/>
+  <path d="M17 16 L33 26 L17 36 Z" fill="#9af3c4"/>
+  <g font-family="DejaVu Sans, sans-serif" font-weight="bold">
+    <text x="44" y="32" fill="#fff" font-size="18">Linux</text>
+    <rect x="155" y="13" width="48" height="26" rx="6" fill="#0b392c"/>
+    <text x="179" y="31" text-anchor="middle" fill="#baf4da" font-size="14">ZIP</text>
+  </g>
+</svg>

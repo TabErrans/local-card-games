@@ -52,6 +52,12 @@ func text(source: String, deck: String = "") -> String:
 		english = english.replace("clubs", spanish_messages["French clubs"])
 	return str(spanish_messages.get(english, replace_phrases(english, spanish_messages.get("_phrases", {}))))
 
+func pile_action(event: Dictionary, deck: String) -> String:
+	var cards = text(", ".join(event.played), deck)
+	if event.revealed:
+		return (tr("You revealed %s") if event.actor == 0 else tr("AI revealed %s")) % cards
+	return (tr("You played %s") if event.actor == 0 else tr("AI played %s")) % cards
+
 func python_command() -> String:
 	if OS.has_environment("CARD_PYTHON"):
 		return OS.get_environment("CARD_PYTHON")

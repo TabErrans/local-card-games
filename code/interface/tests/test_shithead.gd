@@ -150,6 +150,8 @@ func check() -> void:
 	scene.request_action("agent")
 	assert(scene.live.turn == 1 and scene.live.pile_size == 0 and scene.live.burned == 4)
 	assert(scene.play.disabled and scene.play.text == "AI plays again")
+	assert(scene.message.visible and scene.message.text.contains("Pile cleared"))
+	assert(scene.message.text.contains("AI played 5 of diamonds, 5 of spades"))
 	assert(not scene.timer.is_stopped())
 	scene.timer.stop()
 	scene.timer.timeout.emit()

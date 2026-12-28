@@ -57,6 +57,11 @@ func check() -> void:
 	assert(not scene.busy)
 	assert(scene.moves.size() == moves_before + 1)
 	assert(scene.live.pile_size == 0)
+	assert(scene.message.visible and scene.message.text.contains("AI revealed"))
+	assert(scene.message.text.contains("AI picked up the pile") and scene.message.text.contains("Your turn"))
+	var explanation = scene.message.text
+	scene.request_action("state")
+	assert(scene.message.text == explanation)
 	assert(not scene.menu_button.disabled)
 	scene.timer.stop()
 	if DisplayServer.get_name() != "headless":

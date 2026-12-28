@@ -2,6 +2,8 @@ extends Control
 
 const Zone = preload("res://scripts/card_zone.gd")
 const Hand = preload("res://scripts/hand_zone.gd")
+const DeckShuffle = preload("res://scripts/deck_shuffle.gd")
+var shuffle_effect: Node2D
 const LocalCard = preload("res://scripts/selectable_card.gd")
 const CARD_BACK = "res://assets/spanish/card_back.svg"
 var manager: CardManager
@@ -44,6 +46,11 @@ var pickup: Button
 var block: Button
 var repetitions: Label
 var hand_scroll: ScrollContainer
+var swipe_cards: Array = []
+var swipe_zone := ""
+var swap_target: Control
+var swipe_preview: Control
+var swipe_ready := false
 var hand_canvas: Control
 var help_dialog: AcceptDialog
 var developer_window: Window
@@ -146,6 +153,9 @@ func _ready() -> void:
 	hand_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	hand_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	manager.add_child(hand_scroll)
+	hand_scroll.swipe_started.connect(begin_swipe)
+	hand_scroll.swipe_moved.connect(move_swipe)
+	hand_scroll.swipe_ended.connect(end_swipe)
 	hand_canvas = Control.new()
 	hand_canvas.custom_minimum_size = Vector2(855, 130)
 	hand_scroll.add_child(hand_canvas)
@@ -351,6 +361,26 @@ func new_game() -> void:
 	selection = []
 	blind = -1
 	request_action("state")
+	if not live.is_empty() and live.get("preparing", false) and Locale.table_view_state.is_empty():
+		shuffle_effect = DeckShuffle.new(self)
+		shuffle_effect.position = get_viewport_rect().size * 0.5
+		shuffle_effect.completed.connect(finish_shuffle)
+		add_child(shuffle_effect)
+		stock_view.modulate.a = 0.0
+		phase.hide()
+		opponent.hide()
+
+func finish_shuffle() -> void:
+	if not is_instance_valid(shuffle_effect):
+		return
+	for card_node in shuffle_effect.destinations:
+		card_node.show()
+	shuffle_effect.hide()
+	shuffle_effect.queue_free()
+	shuffle_effect = null
+	stock_view.modulate.a = 1.0
+	phase.show()
+	opponent.show()
 
 func execute_request(request: Dictionary) -> Dictionary:
 	return Locale.local_request("shithead", request)
@@ -358,6 +388,7 @@ func execute_request(request: Dictionary) -> Dictionary:
 func request_action(action: String, move: Dictionary = {}) -> void:
 	if busy:
 		return
+	finish_shuffle()
 	busy = true
 	var r = execute_request({"action": action, "seed": seed, "deck": current_deck, "rules": RULES, "variant": current_variant, "three_mode": three_mode, "difficulty": difficulty, "moves": moves, "move": move})
 	busy = false
@@ -370,8 +401,6 @@ func request_action(action: String, move: Dictionary = {}) -> void:
 		if file:
 			file.store_string(JSON.stringify({"seed": seed, "deck": current_deck, "rules": RULES, "variant": current_variant, "three_mode": three_mode, "difficulty": difficulty, "moves": r.moves}))
 			file.close()
-	if action == "agent" and not r.finished and r.turn == 1 and r.pile_size == 0 and r.burned > live.burned:
-		r.ai_cleared_pile = true
 	if r.get("revelation") is Dictionary and not live.is_empty():
 		await animate_reveal(r.revelation)
 	apply_result(r)
@@ -394,6 +423,7 @@ func apply_result(result: Dictionary) -> void:
 func animate_reveal(event: Dictionary) -> void:
 	busy = true
 	live = live.duplicate(true)
+	live.pile_event = null
 	live.pile = [event.card]
 	live.full_pile = event.pile
 	live.pile_size = event.pile.size()
@@ -450,6 +480,8 @@ func poll_learning() -> void:
 			learning_timer.stop()
 
 func render_state() -> void:
+	finish_shuffle()
+	hand_scroll.cancel_gesture()
 	Card.hovering_card_count = 0
 	Card.holding_card_count = 0
 	for z in zones.values():
@@ -492,6 +524,15 @@ func render_state() -> void:
 		instructions.text = tr("Play a legal card. If none is playable, the pile is picked up automatically. Face-down cards are revealed blindly.")
 	phase.text = tr("Your hand · %d cards") % live.hand.size()
 	message.text = Locale.text(live.message, current_deck)
+	timer.wait_time = 1.0
+	if not live.finished and live.get("pile_event") is Dictionary:
+		var event = live.pile_event
+		var outcome = tr("Pile cleared")
+		if event.collector != null:
+			outcome = (tr("You picked up the pile (%d)") if event.collector == 0 else tr("AI picked up the pile (%d)")) % int(event.size)
+		message.text = Locale.pile_action(event, current_deck) + "\n" + outcome + " · " + (tr("Your turn") if human else tr("AI’s turn"))
+		message.show()
+		timer.wait_time = 2.4
 	if live.get("history") is Dictionary and not live.history.get("saved", true):
 		message.show()
 		message.text = tr("History full: this game was not saved or used for training. Check Developer → History.")
@@ -509,6 +550,98 @@ func render_state() -> void:
 		learning_timer.stop()
 	if not live.finished and live.turn == 1:
 		timer.start()
+
+func card_at(zone: String, point: Vector2) -> Control:
+	if zone == "hand" and not hand_scroll.get_global_rect().has_point(point):
+		return null
+	var cards: Array = zones[zone]._held_cards
+	for i in range(cards.size() - 1, -1, -1):
+		if cards[i].visible and cards[i].get_global_rect().has_point(point):
+			return cards[i]
+	return null
+
+func begin_swipe(point: Vector2) -> void:
+	if busy or live.is_empty() or live.finished or live.turn != 0:
+		return
+	if live.preparing and not arranging:
+		return
+	for zone in ["hand", "face_up"]:
+		if not live.preparing and live.phase != zone:
+			continue
+		var c = card_at(zone, point)
+		if c:
+			var id = int(c.card_info.id)
+			swipe_zone = zone
+			swipe_cards = selection.duplicate() if selection.has(id) else [id]
+			hand_scroll.has_card = true
+			hand_scroll.swapping = live.preparing
+			return
+
+func other_zone() -> String:
+	return "face_up" if swipe_zone == "hand" else "hand"
+
+func highlight_swap(target: Control) -> void:
+	if swap_target != null:
+		var selected = not swap.is_empty() and int(swap.id) == int(swap_target.card_info.id)
+		swap_target.modulate = Color(0.65, 1, 0.73) if selected else Color.WHITE
+	swap_target = target
+	if target != null:
+		target.modulate = Color("87ffc0")
+
+func move_swipe(offset: Vector2) -> void:
+	if not is_instance_valid(swipe_preview):
+		swipe_preview = Control.new()
+		swipe_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		swipe_preview.z_index = 500
+		add_child(swipe_preview)
+		for c in zones[swipe_zone]._held_cards:
+			if int(c.card_info.id) in swipe_cards:
+				c.was_pressed = false
+				c.modulate.a = 0.25
+				var image = TextureRect.new()
+				image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				image.texture = texture(c.card_info.image)
+				image.size = manager.card_size
+				swipe_preview.add_child(image)
+				image.global_position = c.global_position
+	swipe_preview.position = offset
+	if live.preparing:
+		highlight_swap(card_at(other_zone(), hand_scroll.origin + offset))
+		swipe_preview.modulate.a = 0.72
+		play.disabled = true
+		play.text = tr("Release to swap") if swap_target else tr("Drop on another card")
+		return
+	var legal = is_legal({"kind":"play", "cards":swipe_cards})
+	swipe_ready = legal and -offset.y >= manager.card_size.y * 0.6
+	swipe_preview.modulate = Color.WHITE if legal else Color("ff9696")
+	play.disabled = true
+	play.text = tr("Release to play") if swipe_ready else tr("Swipe up to play") if legal else tr("Invalid play")
+
+func end_swipe(commit: bool) -> void:
+	var action = {"kind":"play", "cards":swipe_cards}
+	swipe_cards = []
+	if not is_instance_valid(swipe_preview):
+		return
+	swipe_preview.hide()
+	swipe_preview.queue_free()
+	swipe_preview = null
+	for c in zones[swipe_zone]._held_cards:
+		c.modulate.a = 1.0
+	if live.preparing:
+		var target = swap_target
+		highlight_swap(null)
+		if commit and target and arranging and not busy and live.turn == 0:
+			swap = {"zone": swipe_zone, "id": action.cards[0]}
+			select_swap(other_zone(), target.card_info)
+		update_buttons()
+		return
+	var submit = commit and swipe_ready and not busy and live.turn == 0 and not live.finished and is_legal(action)
+	swipe_ready = false
+	update_buttons()
+	if submit:
+		request_action("play", action)
 
 func select_card(zone: String, info: Dictionary) -> void:
 	if busy or live.finished or live.turn != 0:
@@ -623,7 +756,7 @@ func update_buttons() -> void:
 		play.text = tr("Play again  ↻")
 		play.disabled = false
 		return
-	if live.get("ai_cleared_pile", false):
+	if live.get("pile_event") is Dictionary and live.pile_event.collector == null and live.turn == 1:
 		play.text = tr("AI plays again")
 		play.disabled = true
 		return
@@ -638,7 +771,7 @@ func play_selection() -> void:
 	if live.get("preparing", false) and not arranging:
 		arranging = true
 		render_state()
-		play.tooltip_text = tr("Click a hand card and a face-up card to swap them. Then start the game.")
+		play.tooltip_text = tr("Drag a hand card onto a face-up card or tap both to swap. Then start the game.")
 		return
 	play.tooltip_text = ""
 	request_action("play", action_play())
@@ -684,7 +817,8 @@ func create_menu() -> void:
 	menu.panel.add_child(margin)
 	var items = VBoxContainer.new()
 	items.add_theme_constant_override("separation", 16 if Locale.mobile_view else 10)
-	var scroll = ScrollContainer.new()
+	var scroll = preload("res://scripts/touch_scroll.gd").new() if Locale.mobile_view else ScrollContainer.new()
+	scroll.name = "MenuScroll"
 	scroll.custom_minimum_size = Vector2(620, 1120) if Locale.mobile_view else Vector2(580, 660)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	margin.add_child(scroll)
@@ -692,6 +826,7 @@ func create_menu() -> void:
 	scroll.add_child(items)
 	menu.add_theme_font_size_override("font_size", 30 if Locale.mobile_view else 20)
 	menu.about_to_popup.connect(func():
+		finish_shuffle()
 		if is_instance_valid(timer): timer.stop())
 	menu.closed.connect(func(): resume_table.call_deferred())
 	var view = OptionButton.new()

@@ -20,6 +20,29 @@ def card_name(card):
     return item['name']+' of '+item['suit']
 
 
+def play_and_explain(game, action):
+    """Report only public cards from a move that emptied the pile."""
+    actor = game.turn
+    cards = action.get('cards', [])
+    if action['kind'] == 'blind' and action in game.legal_actions():
+        cards = [game.face_down[actor][action['index']]]
+    size = len(game.pile) + len(cards)
+    pickups = getattr(game, 'automatic_pickups', [])
+    before = len(pickups)
+    game.play(action)
+    if game.pile or not cards:
+        return None
+    if len(pickups) > before:
+        collector = pickups[-1]['player']
+    elif game.turn != actor:
+        # Failed blind reveal or an eight without a legal continuation.
+        collector = actor
+    else:
+        collector = None
+    return dict(actor=actor, played=[card_name(c) for c in cards], size=size,
+                collector=collector, revealed=action['kind']=='blind')
+
+
 def inspect_decision(game,network,index,played=None):
     view=game.observe(game.turn)
     actions=view['legal_actions']
@@ -47,23 +70,44 @@ def inspect_game(game_class,seed,deck,moves,network,model,rules):
     initial_faceup=[[card_name(c) for c in row] for row in game.face_up]
     prepared=None
     decisions=[]
+    last_human=None
     for index,action in enumerate(moves):
-        if game.turn==1 and action['kind']!='blocked':decisions.append(inspect_decision(game,network,index,action))
+        actor = game.turn
+        decision = None
+        if actor == 1 and action['kind'] != 'blocked':
+            decision = inspect_decision(game, network, index, action)
+            decision['last_human'] = last_human
+            decisions.append(decision)
         was_preparing=getattr(game,'preparing',False)
         pickup_count=len(getattr(game,'automatic_pickups',[]))
-        game.play(action)
+        revealed = action['kind'] == 'blind'
+        cards = [game.face_down[actor][action['index']]] if revealed else action.get('cards', [])
+        outcome = play_and_explain(game, action)
+        if cards:
+            result = dict(index=index, actor=actor, revealed=revealed,
+                          played=[card_name(c) for c in cards],
+                          pile_after=[card_name(c) for c in game.pile],
+                          outcome=outcome, next_player=None if game.finished else game.turn)
+            if actor == 0:
+                last_human = result
+            elif decision is not None:
+                decision['result'] = result
         for event in getattr(game,'automatic_pickups',[])[pickup_count:]:
-            decisions.append(inspect_pickup(event,index))
+            pickup = inspect_pickup(event, index)
+            pickup['last_human'] = last_human
+            if actor == 1 and cards:
+                pickup['result'] = result
+            decisions.append(pickup)
         if was_preparing and not getattr(game,'preparing',False):
             prepared=[[card_name(c) for c in hand] for hand in game.hands]
     if not game.finished and game.turn==1:
-        decisions.append(inspect_decision(game,network,len(moves)))
+        decisions.append(dict(inspect_decision(game,network,len(moves)), last_human=last_human))
     start=getattr(game,'start_info',None)
     if start is None:
         start=dict(reason='Previous rules: the deal assigned the starting player without comparing hands.',winner=seed%2)
     return dict(seed=seed,deck=deck,rules=rules,model=model,variant=getattr(game,'variant',"classic"),three_mode=getattr(game,"three_mode","transparent"),discards=getattr(game,'discards',[]),initial=initial,initial_faceup=initial_faceup,
                 prepared=prepared,current=[[card_name(c) for c in hand] for hand in game.hands],
-                start=start,decisions=decisions,
+                start=start,decisions=decisions,last_human=last_human,
                 note='Actual state inspection. Opponent hands and hidden cards are not network inputs. Scores are not percentages.')
 
 

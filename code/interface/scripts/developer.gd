@@ -8,6 +8,9 @@ var details: RichTextLabel
 var table: Tree
 var training: RichTextLabel
 var ranking: RichTextLabel
+var decision_scroll: ScrollContainer
+var section_picker: OptionButton
+var close_button: Button
 
 func _ready() -> void:
 	transient = true
@@ -24,7 +27,9 @@ func _ready() -> void:
 	var tabs = TabContainer.new()
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	margin.add_child(tabs)
+	var layout = VBoxContainer.new()
+	margin.add_child(layout)
+	layout.add_child(tabs)
 	summary = RichTextLabel.new()
 	summary.name = tr("Hands and starting player")
 	summary.selection_enabled = true
@@ -54,6 +59,84 @@ func _ready() -> void:
 	training.selection_enabled = true
 	tabs.add_child(training)
 	create_extra_tabs(tabs)
+	if Locale.mobile_view:
+		configure_mobile(layout, tabs)
+
+func mobile_button(button: BaseButton) -> void:
+	button.custom_minimum_size.y = 84
+	button.add_theme_font_size_override("font_size", 26)
+	if button is OptionButton:
+		button.fit_to_longest_item = false
+		button.clip_text = true
+		button.get_popup().add_theme_font_size_override("font_size", 26)
+		button.get_popup().add_theme_constant_override("v_separation", 38)
+
+func configure_mobile(layout: VBoxContainer, tabs: TabContainer) -> void:
+	borderless = true
+	layout.add_theme_constant_override("separation", 14)
+	var bar = HBoxContainer.new()
+	layout.add_child(bar)
+	layout.move_child(bar, 0)
+	section_picker = OptionButton.new()
+	section_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mobile_button(section_picker)
+	bar.add_child(section_picker)
+	close_button = Button.new()
+	close_button.text = tr("Close") + "  ×"
+	close_button.custom_minimum_size.x = 174
+	mobile_button(close_button)
+	close_button.pressed.connect(func(): close_requested.emit())
+	bar.add_child(close_button)
+	tabs.tabs_visible = false
+	table.hide()
+	comparison_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	history_label.add_theme_font_size_override("font_size", 25)
+	for text_box in [summary, details, training, ranking, comparison_label]:
+		text_box.fit_content = true
+		text_box.scroll_active = false
+		text_box.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text_box.add_theme_font_size_override("normal_font_size", 25)
+		text_box.add_theme_constant_override("line_separation", 5)
+	var pages = tabs.get_children()
+	for page in pages:
+		section_picker.add_item(page.name)
+		tabs.remove_child(page)
+		page.show()
+		var scroll = preload("res://scripts/touch_scroll.gd").new()
+		scroll.name = page.name
+		tabs.add_child(scroll)
+		var content = page if page is VBoxContainer else VBoxContainer.new()
+		content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		content.add_theme_constant_override("separation", 16)
+		scroll.add_child(content)
+		if content != page:
+			content.add_child(page)
+		for child in content.get_children():
+			if child is BaseButton:
+				mobile_button(child)
+		if decisions.get_parent() == content:
+			decision_scroll = scroll
+	section_picker.item_selected.connect(func(index): tabs.current_tab = index)
+	tabs.current_tab = 0
+
+func pile_result(move: Dictionary) -> String:
+	var text = Locale.pile_action(move, report.deck)
+	if move.outcome is Dictionary:
+		var event = move.outcome
+		if event.collector == null:
+			text += "\n" + (tr("You burned the pile") if move.actor == 0 else tr("AI burned the pile"))
+		else:
+			text += "\n" + (tr("You picked up the pile (%d)") if event.collector == 0 else tr("AI picked up the pile (%d)")) % int(event.size)
+	text += "\n" + tr("Pile after play") + ": " + names(move.pile_after)
+	if move.next_player != null:
+		text += "\n" + (tr("Next to play · You") if move.next_player == 0 else tr("Next to play · AI"))
+	return text
+
+func human_context(move) -> String:
+	if not move is Dictionary:
+		return ""
+	return tr("Your last move · Step %d") % (int(move.index) + 1) + "\n" + pile_result(move) + "\n\n"
+
 
 func card_text(value: String) -> String:
 	return Locale.text(value, report.get("deck", ""))
@@ -78,12 +161,18 @@ func load_report(data: Dictionary) -> void:
 	text += tr("STARTING PLAYER\n%s\n\n") % Locale.text(data.start.reason)
 	text += tr("CURRENT HANDS\nYou: %s\nModel: %s\n\n") % [names(data.current[0]), names(data.current[1])]
 	text += Locale.text(data.note) + tr("\n\nThe opponent is paused while this window is open.")
-	summary.text = text
+	summary.text = human_context(data.get("last_human")) + text
 	decisions.clear()
 	for d in data.decisions:
-		decisions.add_item((tr("Automatic · You · ") if d.get("player", 1) == 0 else tr("Automatic · AI · ") if d.get("automatic", false) else "") + tr("Step %d · %s · %s") % [int(d.index) + 1, Locale.text(d.phase), tr("Proposed") if d.pending else card_text(d.played)])
+		if Locale.mobile_view:
+			var heading = tr("AI · Step %d")
+			if d.get("automatic", false):
+				heading = tr("You pick up · Step %d") if d.player == 0 else tr("AI picks up · Step %d")
+			decisions.add_item(heading % (int(d.index) + 1) + " · " + Locale.text(d.phase))
+		else:
+			decisions.add_item((tr("Automatic · You · ") if d.get("player", 1) == 0 else tr("Automatic · AI · ") if d.get("automatic", false) else "") + tr("Step %d · %s · %s") % [int(d.index) + 1, Locale.text(d.phase), tr("Proposed") if d.pending else card_text(d.played)])
 	if data.decisions.is_empty():
-		details.text = tr("The model has not chosen yet. Its decisions and scored alternatives will appear here.")
+		details.text = human_context(data.get("last_human")) + tr("The model has not chosen yet. Its decisions and scored alternatives will appear here.")
 		table.clear()
 	else:
 		decisions.select(data.decisions.size() - 1)
@@ -91,9 +180,33 @@ func load_report(data: Dictionary) -> void:
 
 func show_decision(index: int) -> void:
 	var d = report.decisions[index]
+	details.clear()
 	details.text = tr("Hand when choosing: %s\nPile: %s\nEffective rank: %s\n%s\nIllegal hand cards: %s\nThe model chooses the highest value among eligible moves. This is not a probability.") % [names(d.hand), names(d.pile), str(d.effective_rank), tr("Proposed, not played yet") if d.pending else tr("Recorded move: ") + card_text(d.played), names(d.illegal)]
 	if d.get("automatic", false):
 		details.text = tr("Forced pickup: no valid card. No model score.") + "\n" + tr("Hand before pickup: %s\nFace-up: %s\nPile: %s\nEffective rank: %s") % [names(d.hand), names(d.faceup), names(d.pile), str(d.effective_rank)]
+	var context = human_context(d.get("last_human"))
+	if d.get("result") is Dictionary:
+		context += pile_result(d.result) + "\n\n"
+	details.text = context + details.text
+	if Locale.mobile_view:
+		decision_scroll.scroll_vertical = 0
+		if not d.get("automatic", false):
+			for option in d.options:
+				details.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)
+				details.add_text("\n\n")
+				if option.played or option.selected:
+					details.push_color(Color("87edb1"))
+				details.add_text(card_text(option.label) + "\n")
+				var status = tr("Eligible") if option.eligible else tr("Avoidable pickup")
+				if option.played:
+					status += " · " + tr("Played")
+				if option.selected:
+					status += " · " + tr("Highest value")
+				details.add_text(tr("Score") + "  %.6f\n" % option.score + status)
+				if option.played or option.selected:
+					details.pop()
+				details.pop()
+		return
 	table.clear()
 	var root = table.create_item()
 	for option in d.options:

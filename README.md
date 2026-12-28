@@ -5,9 +5,22 @@
 
 **English** · [Español](README.es.md)
 
-[Download Android APK](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.1) · [Build an APK](code/android/README.md)
+## Download and play · 0.5.2
 
-Find your installed version at the bottom of the Shithead menu.
+[![Android APK](code/docs/images/play-android.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2/Cartas-locales-0.5.2.apk)
+[![Windows ZIP](code/docs/images/play-windows.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2/LocalCards-0.5.2-Windows-x64.zip)
+[![Linux ZIP](code/docs/images/play-linux.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2/LocalCards-0.5.2-Linux-x64.zip)
+
+**Windows and Linux (x64)** · Extract the entire ZIP and open the `LocalCards`
+folder. Double-click **Play.cmd** on Windows or **Play** on Linux. Choose your
+language and select **Install**. Use the same launcher to play next time.
+You need Python 3.11 or newer and internet access to install missing dependencies.
+If Linux blocks the launcher, run `chmod +x Play && ./Play` in that folder.
+
+**Android (ARM64)** · Open the APK and choose **Install** or **Update**.
+Keep your existing app installed to preserve your games.
+
+[All downloads and checksums](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.2) · [Update without losing games](code/docs/updates.md) · [Build an APK](code/android/README.md)
 
 ![Playing cards connected to a neural network](code/docs/images/cards-neural-cover.png)
 
@@ -26,17 +39,12 @@ two neural networks.
 
 </details>
 
-## Open and play
+## What’s new in 0.5.2
 
-Download and extract your platform's package into its own folder:
-
-- **Linux:** double-click **Play**.
-- **Windows:** double-click **Play.cmd**.
-- **Android:** install the APK and open **Cartas locales**.
-
-On desktop, you need Python 3.11 or newer. The first launch lets you choose a
-language and install missing dependencies: Godot and NumPy. Installation needs
-Internet; playing afterwards does not. The APK includes its dependencies.
+Watch the deck shuffle and deal. During setup, drag a hand card onto a face-up
+card to swap them. Swipe up to play one card or select a matching group and
+swipe one of the selected cards. The table shows who picked up or cleared
+the pile and who plays next. Find your version at the bottom of the Shithead menu.
 
 The AI comes trained. Games are saved locally with a configurable storage limit.
 Use **Menu** to view your stats or export your history; you decide whether and

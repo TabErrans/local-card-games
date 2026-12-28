@@ -21,6 +21,7 @@ from .network_v3 import Network as NetworkV3
 from .network_v2 import Network as PreviousNetwork
 from .network_inventory import Network as InventoryNetwork
 from .network import Network,BASE,load_policy
+from .inspection import play_and_explain
 from .learning import model_in_scope,active,state,model_path,DATA,MATCHES,STATE,write_json
 
 ROOT=BASE.parents[1]
@@ -85,7 +86,12 @@ def process(request,save=True):
     three_mode=request.get('three_mode','transparent')
     game_type={'automatic-pickup-v7':partial(GameV7,variant=variant,three_mode=three_mode),RULES:partial(Game,variant=variant,three_mode=three_mode),'seven-inclusive-v6':partial(GameV6,variant=variant),'four-in-hand-v5':partial(GameV5,variant=variant),'transparent-start-v4':GameV4,'base-v1':GameV1,'seven-eight-v2':GameV2,'initial-swap-v3':GameV3}[rules]
     p=game_type(seed,kind)
-    for a in moves:p.play(a)
+    pile_event=None
+    for i,a in enumerate(moves):
+        if i==len(moves)-1 and rules==RULES:
+            pile_event=play_and_explain(p,a)
+        else:
+            p.play(a)
     difficulty=request.get('difficulty','adaptive')
     if difficulty not in DIFFICULTIES:raise ValueError('Unknown difficulty')
     default_model=active()['model'] if difficulty=='adaptive' and not save else FIXED_MODELS.get(difficulty,'initial')
@@ -108,13 +114,16 @@ def process(request,save=True):
     action=request.get('action','state')
     revelation=None
     def apply_action(action):
-        nonlocal revelation
+        nonlocal revelation,pile_event
         if action.get('kind')=='blind':
             if action not in p.legal_actions():raise ValueError('Invalid move for this turn')
             card=p.face_down[p.turn][action['index']]
             revelation=dict(player=p.turn,index=action['index'],card=card_info(card),
                             collects=not p.beats_pile(card),pile=[card_info(c) for c in p.pile]+[card_info(card)])
-        p.play(action)
+        if rules==RULES:
+            pile_event=play_and_explain(p,action)
+        else:
+            p.play(action)
         moves.append(action)
     if action=='developer':
         from .inspection import inspect_game
@@ -150,7 +159,7 @@ def process(request,save=True):
                 pile=[card_info(c) for c in v['pile'][-4:]],full_pile=[card_info(c) for c in v['pile']],pile_size=len(v['pile']),
                 stock=v['stock'],burned=len(v['burned']),turn=p.turn,phase=v['phase'],
                 legal_actions=v['legal_actions'],finished=p.finished,winner=p.winner,message=p.message,blocked=getattr(p,'blocked',False),repetitions=v.get('repetitions',0),can_claim_block=v.get('can_claim_block',False),
-                remaining=v['remaining'],model=name,learning=state(),revelation=revelation)
+                remaining=v['remaining'],model=name,learning=state(),revelation=revelation,pile_event=pile_event)
 
 
 if __name__=='__main__':

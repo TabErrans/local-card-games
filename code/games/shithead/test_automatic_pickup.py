@@ -1,7 +1,30 @@
 import unittest
 from .test_rules import scenario,card_id
+from .inspection import play_and_explain
 
 class AutomaticPickupTest(unittest.TestCase):
+    def test_king_causes_opponent_to_collect_and_actor_leads(self):
+        for actor in (0, 1):
+            king = card_id(13, 'spades')
+            five = card_id(5, 'spades')
+            four = card_id(4, 'clubs')
+            game = scenario([], [five])
+            game.turn = actor
+            game.hands[actor] = [king, card_id(6)]
+            game.hands[1-actor] = [four]
+            event = play_and_explain(game, dict(kind='play', cards=[king]))
+            self.assertEqual(event, dict(actor=actor, played=['K of spades'], size=2,
+                                         collector=1-actor, revealed=False))
+            self.assertEqual(game.turn, actor)
+            self.assertCountEqual(game.hands[1-actor], [four, five, king])
+
+    def test_ten_burn_and_failed_eight_are_distinct(self):
+        for rank, collector in ((10, None), (8, 0)):
+            game = scenario([card_id(rank), card_id(4)], [card_id(5)])
+            event = play_and_explain(game, dict(kind='play', cards=[card_id(rank)]))
+            self.assertEqual(event['collector'], collector)
+            self.assertEqual(game.turn, int(rank == 8))
+
     def test_cannot_pick_up_with_a_valid_card(self):
         for variant in ('classic','auto_four'):
             for rank in (2,3,7,10):
