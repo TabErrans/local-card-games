@@ -21,17 +21,21 @@ from .network_v3 import Network as NetworkV3
 from .network_v2 import Network as PreviousNetwork
 from .network_inventory import Network as InventoryNetwork
 from .network import Network,BASE,load_policy
-from .learning import active,state,model_path,DATA,MATCHES,STATE,write_json
+from .learning import model_in_scope,active,state,model_path,DATA,MATCHES,STATE,write_json
 
 ROOT=BASE.parents[1]
 
 
+FIXED_MODELS = {'easy': 'initial', 'medium': 'estratega_v1', 'hard': 'maestro_v1'}
+DIFFICULTIES = {*FIXED_MODELS, 'adaptive'}
+
+
 def prepare_model(seed,difficulty="adaptive"):
-    if difficulty not in ("easy","hard","adaptive"):raise ValueError("Unknown difficulty")
+    if difficulty not in DIFFICULTIES:raise ValueError("Unknown difficulty")
     folder=DATA/'sessions';folder.mkdir(parents=True,exist_ok=True)
     path=folder/f'{seed}.json'
     try:
-        with path.open('x') as f:json.dump(dict(model='initial' if difficulty=='easy' else 'estratega_v1' if difficulty=='hard' else active()['model'],difficulty=difficulty),f)
+        with path.open('x') as f:json.dump(dict(model=active()['model'] if difficulty=='adaptive' else FIXED_MODELS[difficulty],difficulty=difficulty),f)
     except FileExistsError:pass
     return json.loads(path.read_text())['model']
 
@@ -83,12 +87,15 @@ def process(request,save=True):
     p=game_type(seed,kind)
     for a in moves:p.play(a)
     difficulty=request.get('difficulty','adaptive')
-    if difficulty not in ('easy','hard','adaptive'):raise ValueError('Unknown difficulty')
-    default_model='estratega_v1' if difficulty=='hard' else 'initial'
+    if difficulty not in DIFFICULTIES:raise ValueError('Unknown difficulty')
+    default_model=FIXED_MODELS.get(difficulty,'maestro_v1')
     name=prepare_model(seed,difficulty) if save and rules==RULES else request.get('model',default_model)
     if save and rules==RULES:
         session=json.loads((DATA/'sessions'/f'{seed}.json').read_text())
-        difficulty=session.get('difficulty','hard' if name=='estratega_v1' else 'easy' if name=='initial' else 'adaptive')
+        # Saved Hard games from earlier versions stay pinned to Estratega.
+        difficulty=session.get('difficulty','adaptive')
+        if difficulty!='adaptive' or 'difficulty' not in session:
+            difficulty=next((key for key,value in FIXED_MODELS.items() if value==name),difficulty)
     model_file=model_path(name)
     if rules!=RULES:
         data_root=BASE/'data' if rules=='base-v1' else BASE/'data'/rules
@@ -131,9 +138,13 @@ def process(request,save=True):
                       winner=p.winner,result='blocked' if getattr(p,'blocked',False) else 'win',model=name,difficulty=difficulty)
         from .history import save,enrich
         history_result=save(enrich(record,game_type),destination)
-        if history_result['new'] and rules==RULES:start_learning()
+        if history_result['new'] and rules==RULES and difficulty=='adaptive' and model_in_scope(name,'maestro_v1'):start_learning()
     v=p.observe(0)
-    return dict(difficulty=difficulty,opponent_name='Adaptive · Estratega' if difficulty=="adaptive" and rules==RULES and (name=="estratega_v1" or load_policy(model_file).parameters[0].shape[0]==78) else "Estratega" if name=="estratega_v1" else "Base" if name=='initial' else 'Adaptive',history=history_result,variant=variant,three_mode=three_mode,discards=getattr(p,'discards',[]),preparing=v.get('preparing',False),prepared=v.get('prepared',(True,True)),rules=rules,deck=kind,moves=moves,hand=[card_info(c) for c in v['hand']],
+    if difficulty=='adaptive':
+        opponent='Adaptive · Maestro' if model_in_scope(name,'maestro_v1') else 'Adaptive'
+    else:
+        opponent={'initial':'Base','estratega_v1':'Estratega','maestro_v1':'Maestro'}.get(name,'Adaptive')
+    return dict(difficulty=difficulty,opponent_name=opponent,history=history_result,variant=variant,three_mode=three_mode,discards=getattr(p,'discards',[]),preparing=v.get('preparing',False),prepared=v.get('prepared',(True,True)),rules=rules,deck=kind,moves=moves,hand=[card_info(c) for c in v['hand']],
                 face_up=[[card_info(c) for c in row] for row in v['face_up']],
                 face_down=v['face_down'],opponent_hand=v['opponent_hand'],
                 pile=[card_info(c) for c in v['pile'][-4:]],full_pile=[card_info(c) for c in v['pile']],pile_size=len(v['pile']),

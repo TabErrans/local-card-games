@@ -10,7 +10,7 @@
     {
       "id": "estratega_v1",
       "name": "Estratega",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "wins": 542,
       "losses": 286,
       "sha256": "6c35fae219d26d237f6ac3b971dc94f87314e2c18a471954006f6a8aa2955856"

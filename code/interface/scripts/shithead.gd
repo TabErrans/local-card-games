@@ -19,6 +19,7 @@ var current_variant: String = "classic"
 var variant_selector: OptionButton
 var three_selector: OptionButton
 var three_mode: String = "transparent"
+const DIFFICULTIES = ["easy", "medium", "hard", "adaptive"]
 var difficulty: String = "easy"
 var difficulty_selector: OptionButton
 var swap: Dictionary = {}
@@ -101,7 +102,7 @@ func _ready() -> void:
 	three_selector.item_selected.connect(change_three)
 	manager.add_child(three_selector)
 	difficulty_selector = OptionButton.new()
-	for label in [tr("Easy · Base"), tr("Hard · Estratega"), tr("Adaptive · your games")]:
+	for label in [tr("Easy · Base"), tr("Medium · Estratega"), tr("Hard · Maestro"), tr("Adaptive · your games")]:
 		difficulty_selector.add_item(label)
 	difficulty_selector.item_selected.connect(change_difficulty)
 	manager.add_child(difficulty_selector)
@@ -197,7 +198,7 @@ func _ready() -> void:
 				message.text = tr("Could not archive the previous game; it has been preserved unchanged.")
 		elif saved is Dictionary and saved.has("seed") and saved.has("moves"):
 			difficulty = saved.get("difficulty", "adaptive")
-			difficulty_selector.select(["easy", "hard", "adaptive"].find(difficulty))
+			difficulty_selector.select(DIFFICULTIES.find(difficulty))
 			seed = int(saved.seed)
 			three_mode = saved.get("three_mode", "transparent")
 			three_selector.select(1 if three_mode == "copy_effect" else 0)
@@ -375,7 +376,7 @@ func request_action(action: String, move: Dictionary = {}) -> void:
 func apply_result(result: Dictionary) -> void:
 	live = result
 	difficulty = live.get("difficulty", difficulty)
-	difficulty_selector.select(["easy", "hard", "adaptive"].find(difficulty))
+	difficulty_selector.select(DIFFICULTIES.find(difficulty))
 	swap.clear()
 	moves = live.moves
 	selection = []
@@ -852,7 +853,7 @@ func change_three(index: int) -> void:
 
 func change_difficulty(index: int) -> void:
 	menu.hide()
-	var selected = ["easy", "hard", "adaptive"][index]
+	var selected = DIFFICULTIES[index]
 	if selected == difficulty:
 		return
 	if live.is_empty() or live.finished:
@@ -866,7 +867,7 @@ func change_difficulty(index: int) -> void:
 	add_child(dialog)
 	dialog.confirmed.connect(func(): difficulty = selected; new_game(); dialog.queue_free())
 	dialog.canceled.connect(func():
-		difficulty_selector.select(["easy", "hard", "adaptive"].find(difficulty))
+		difficulty_selector.select(DIFFICULTIES.find(difficulty))
 		if not live.finished and live.turn == 1:
 			timer.start()
 		dialog.queue_free())

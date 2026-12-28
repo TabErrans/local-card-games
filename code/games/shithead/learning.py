@@ -15,8 +15,8 @@ from .training import fit,save
 DATA=BASE/'data'/'blocked-faceup-v8'
 MATCHES=DATA/'matches'
 MODEL_FILES=BASE/'models'/'blocked-faceup-v8'
-ACTIVE=DATA/'activo.json'
-STATE=DATA/'aprendizaje.json'
+ACTIVE=DATA/'activo-maestro.json'
+STATE=DATA/'aprendizaje-maestro.json'
 
 
 def write_json(path,value):
@@ -29,13 +29,15 @@ def write_json(path,value):
 def active():
     previous=json.loads(ACTIVE.read_text()) if ACTIVE.exists() else None
     if previous and previous.get('family')=='inventory':return previous
-    return dict(model='estratega_v1',processed=[],family='inventory',legacy_active=previous)
+    return dict(model='maestro_v1',processed=[],family='inventory',legacy_active=previous,
+                objective='terminal_draw_01',human_only=True,
+                training_scope=dict(id='maestro-v1',root_model='maestro_v1'))
 
 
 def model_path(name):
     if name=='taberrans_v1':return BASE/'models'/'taberrans_v1.npz'
     if name=='initial':return BASE_MODEL
-    if name=='estratega_v1':return BASE/'models'/'estratega_v1.npz'
+    if name in ('estratega_v1','maestro_v1'):return BASE/'models'/(name+'.npz')
     if not name.startswith('aprendido-') or Path(name).name!=name or not name.endswith('.npz'):
         raise ValueError('Invalid model name')
     return MODEL_FILES/name
@@ -77,6 +79,7 @@ def training_files():
     for path in files:
         try:record=json.loads(path.read_text())
         except (OSError,ValueError):continue
+        if root=='maestro_v1' and record.get('difficulty')!='adaptive':continue
         name=record.get('model')
         if name not in models:models[name]=model_in_scope(name,root)
         if record.get('game_name')=='shithead' and models[name]:eligible.append(path)

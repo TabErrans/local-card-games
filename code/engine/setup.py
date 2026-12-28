@@ -19,6 +19,7 @@ def check():
             Network(model_path(active()['model']))
             from games.shithead.network_inventory import Network as InventoryNetwork
             InventoryNetwork(model_path('estratega_v1'))
+            InventoryNetwork(model_path('maestro_v1'))
         except Exception as exc:ready=False;error=str(exc)
     return dict(ready=ready,python=True,numpy=numpy,godot=bool(shutil.which('godot') or os.environ.get('CARD_GODOT')),model=model.is_file(),replay=replay.is_file(),rules=RULES,error=error)
 

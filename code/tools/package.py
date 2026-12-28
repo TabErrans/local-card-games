@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = {'experience_terminal_draw_01.npz', 'experience_inventory.npz',
-          'experience_blocked_faceup.npz', 'estratega_v1.npz', 'model_ranking.json',
+          'experience_blocked_faceup.npz', 'estratega_v1.npz', 'maestro_v1.npz', 'model_ranking.json',
           'taberrans_v1.npz', 'taberrans_v1.json', 'initial_v6.npz',
           'modelo_inicial.npz', 'modelo_10000.npz', 'modelo_brisca.npz', 'modelo_mixto.npz'}
 

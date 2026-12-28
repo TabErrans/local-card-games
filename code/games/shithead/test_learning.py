@@ -33,7 +33,7 @@ class LearningTest(unittest.TestCase):
             path.write_text(json.dumps(old))
             with patch.object(module,'ACTIVE',path):
                 current=module.active()
-            self.assertEqual(current['model'],'estratega_v1')
+            self.assertEqual(current['model'],'maestro_v1')
             self.assertEqual(current['legacy_active'],old)
             self.assertEqual(json.loads(path.read_text()),old)
 
@@ -47,13 +47,13 @@ class LearningTest(unittest.TestCase):
             root=Path(folder);data=root/'data';matches=data/'matches';models=root/'models'
             matches.mkdir(parents=True)
             file=matches/'prueba.json'
-            file.write_text(json.dumps(dict(game_name='shithead',rules='blocked-faceup-v8',seed=85,variant='auto_four',moves=move)))
+            file.write_text(json.dumps(dict(game_name='shithead',rules='blocked-faceup-v8',seed=85,model='maestro_v1',difficulty='adaptive',variant='auto_four',moves=move)))
             values=dict(DATA=data,MATCHES=matches,MODEL_FILES=models,ACTIVE=data/'activo.json',STATE=data/'aprendizaje.json')
             with patch.multiple(module,**values),contextlib.redirect_stdout(io.StringIO()):
                 module.learn()
                 state=module.state()
                 self.assertEqual(state['state'],'ready')
-                self.assertEqual(state['previous_model'],'estratega_v1')
+                self.assertEqual(state['previous_model'],'maestro_v1')
                 self.assertEqual(module.active()['family'],'inventory')
                 self.assertEqual(module.Network(models/state['model']).parameters[0].shape[0],78)
                 self.assertEqual(state['human_matches'],1)

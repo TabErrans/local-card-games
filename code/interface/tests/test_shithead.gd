@@ -104,6 +104,17 @@ func check() -> void:
 	scene.timer.stop()
 	assert(scene.live.model == "estratega_v1")
 	assert(scene.live.opponent_name == "Estratega")
+	scene.live.finished = true
+	scene.change_difficulty(2)
+	scene.timer.stop()
+	assert(scene.live.model == "maestro_v1")
+	assert(scene.live.opponent_name == "Maestro")
+	scene.live.finished = true
+	scene.change_difficulty(3)
+	scene.timer.stop()
+	assert(scene.live.difficulty == "adaptive")
+	assert(scene.live.model == "maestro_v1")
+	assert(scene.live.opponent_name == "Adaptive · Maestro")
 	scene.open_developer()
 	assert("542" in scene.developer_window.ranking.text)
 	assert("286" in scene.developer_window.ranking.text)
