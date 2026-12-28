@@ -18,14 +18,33 @@
 [![Windows ZIP](code/docs/images/play-windows.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Windows-x64.zip)
 [![Linux ZIP](code/docs/images/play-linux.svg)](https://github.com/TabErrans/local-card-games/releases/download/v0.5.2.1/LocalCards-0.5.2.1-Linux-x64.zip)
 
-**Windows y Linux (x64)** · Extrae todo el ZIP y abre la carpeta `LocalCards`.
+**Sin anuncios. Sin cuentas. Sin rastreo. Juega sin conexión.**
+
+La APK de Android no solicita permiso de acceso a Internet. Las partidas se guardan
+en tu dispositivo y la IA adaptativa aprende allí mismo. Tú decides si exportas
+y compartes tu historial.
+
+La APK oficial está firmada digitalmente. Puedes [verificar la firma](SECURITY.md#verify-the-official-android-app),
+[consultar el análisis de VirusTotal](https://www.virustotal.com/gui/file/c42e928b4fa10f4e8e1db0751cae9b34c46426ed2c80c979a4085360846480a8) o leer la [política de privacidad](PRIVACY.md).
+
+### Instalar en Android 7.0 o posterior (ARM64)
+
+1. Pulsa **Android** arriba y abre **Cartas-locales-0.5.2.1.apk** desde **Descargas**.
+2. Como la APK se distribuye desde GitHub, Android puede pedir permiso para instalarla.
+   Si aparece el aviso, pulsa **Ajustes**, permite temporalmente la instalación desde
+   el navegador o gestor de archivos que usaste y vuelve a la instalación. En Android 7,
+   la opción se llama **Orígenes desconocidos**. Mantén Play Protect activado.
+3. Pulsa **Instalar** o **Actualizar**. Si ya juegas, conserva la aplicación instalada
+   para mantener tus partidas y el aprendizaje de la IA.
+4. Si concediste el permiso, vuelve a desactivarlo en **Ajustes**. Abre **Cartas locales** y elige tu idioma.
+
+### Windows y Linux (x64)
+
+Extrae todo el ZIP y abre la carpeta `LocalCards`.
 Haz doble clic en **Play.cmd** en Windows o **Play** en Linux. Elige el idioma
 y pulsa **Instalar**. El mismo botón abre el juego en las siguientes partidas.
 Necesitas Python 3.11 o posterior e Internet para instalar las dependencias que falten.
 Si Linux no permite abrir el archivo, ejecuta `chmod +x Play && ./Play` en esa carpeta.
-
-**Android (ARM64)** · Abre la APK y elige **Instalar** o **Actualizar**.
-Para conservar tus partidas, deja instalada la versión anterior.
 
 [Todos los archivos y sumas de verificación](https://github.com/TabErrans/local-card-games/releases/tag/v0.5.2.1) · [Actualizar sin perder partidas](code/docs/updates.es.md) · [Compilar una APK](code/android/README.es.md)
 
