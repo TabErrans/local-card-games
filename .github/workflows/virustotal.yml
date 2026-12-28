@@ -13,6 +13,8 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      badges: ${{ steps.reports.outputs.badges }}
     steps:
       - name: Download public release files and verify their checksums
         env:
@@ -28,7 +30,9 @@ jobs:
           sha256sum -- *.apk *.zip | sort >actual
           sort SHA256SUMS.txt | diff - actual
       - name: Check existing reports and submit missing files
+        id: reports
         env:
+          TAG: ${{ inputs.tag }}
           VT_KEY: ${{ secrets.VT_API_KEY }}
         run: |
           set -euo pipefail
@@ -38,6 +42,8 @@ jobs:
             sleep 17
             curl -sS --max-time 180 -H "x-apikey: $VT_KEY" "$@"
           }
+          declare -A badges
+          version=${TAG#v}
           for file in *.apk *.zip; do
             [[ "$file" =~ ^[a-zA-Z0-9._-]+$ ]]
             hash=$(sha256sum -- "$file" | cut -d' ' -f1)
@@ -63,4 +69,57 @@ jobs:
             fi
             stats=$(jq -er '.data.attributes.last_analysis_stats | "Malicious: \(.malicious), suspicious: \(.suspicious), undetected: \(.undetected)"' report.json)
             echo "[$file]($url) — $stats" | tee -a "$GITHUB_STEP_SUMMARY"
+            case "$file" in
+              "Cartas-locales-$version.apk") platform=Android ;;
+              "LocalCards-$version-Windows-x64.zip") platform=Windows ;;
+              "LocalCards-$version-Linux-x64.zip") platform=Linux ;;
+              *) continue ;;
+            esac
+            counts=$(jq -er --arg hash "$hash" '
+              select(.data.id == $hash) | .data.attributes.last_analysis_stats |
+              [.malicious, .suspicious, .undetected, .harmless] |
+              select(all(.[]; type == "number" and . >= 0 and . == floor)) |
+              select(add > 0) | [.[0] + .[1], add] | @tsv' report.json)
+            read -r flagged total <<< "$counts"
+            color=brightgreen
+            if (( flagged > 0 )); then color=red; fi
+            image="https://img.shields.io/badge/VirusTotal_${platform}-$flagged%2F$total-$color"
+            badges[$platform]="[![VirusTotal $platform $flagged/$total]($image)]($url)"
           done
+          if [[ ${#badges[@]} == 3 ]]; then
+            echo "badges=${badges[Android]} ${badges[Windows]} ${badges[Linux]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Three complete platform reports are required to update badges"
+            exit 1
+          fi
+
+  publish:
+    needs: scan
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Update badges only for the downloads shown on main
+        env:
+          BADGES: ${{ needs.scan.outputs.badges }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          test -n "$BADGES"
+          for doc in README.md README.es.md; do
+            if [[ $(grep -Fc "/releases/download/$TAG/" "$doc") != 3 ]]; then
+              echo "Skipping badge update for a different release"
+              exit 0
+            fi
+            test "$(grep -c '^\[!\[VirusTotal' "$doc")" = 1
+            sed -i "/^\\[!\\[VirusTotal/c\\$BADGES" "$doc"
+          done
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh VirusTotal badges for $TAG" -- README.md README.es.md
+          git push origin HEAD:main
